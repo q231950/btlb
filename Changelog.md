@@ -4,8 +4,11 @@
 
 • Export a bookmark, all bookmarks or a search result: choose text, Markdown or Zotero, then share it. The Zotero file imports in Zotero on your Mac
 • Search starts with the Staatsbibliothek zu Berlin until you choose another library
+• Sign in to the Staatsbibliothek und Universitätsbibliothek Hamburg works again, via PAIA
 
 #### What's new (English)
+
+Welcome, students of Universität Hamburg! Access to the Staatsbibliothek und Universitätsbibliothek Hamburg has been fixed, so you can sign in to your account in BTLB again. We're happily awaiting your feedback!
 
 New in BTLB: export your bookmarks and search results.
 
@@ -19,6 +22,8 @@ Thanks for using BTLB, and good luck with your studies!
 
 #### Neu in dieser Version (Deutsch)
 
+Willkommen, Studierende der Universität Hamburg! Der Zugang zur Staatsbibliothek und Universitätsbibliothek Hamburg wurde repariert: Du kannst dich in BTLB wieder mit deinem Konto anmelden. Wir freuen uns auf dein Feedback!
+
 Neu in BTLB: Exportiere deine Lesezeichen und Suchergebnisse.
 
 Tippe bei einem Lesezeichen, in deiner Lesezeichenliste oder bei einem Suchergebnis auf den Teilen-Button und wähle ein Format: Text, Markdown oder Zotero. Dann teilst du es mit einer anderen App, in einer Nachricht oder per AirDrop mit deinem Mac.
@@ -30,6 +35,8 @@ Neu bei BTLB? Die Suche startet jetzt mit der Staatsbibliothek zu Berlin. Tippe 
 Danke, dass du BTLB nutzt, und viel Erfolg im Studium!
 
 #### Novedades (Español)
+
+¡Bienvenidos, estudiantes de la Universität Hamburg! Hemos arreglado el acceso a la Staatsbibliothek und Universitätsbibliothek Hamburg: ya puedes volver a iniciar sesión con tu cuenta en BTLB. ¡Esperamos tus comentarios con mucha ilusión!
 
 Novedad en BTLB: exporta tus marcadores y resultados de búsqueda.
 
@@ -43,6 +50,8 @@ El archivo de Zotero se importa directamente en Zotero en tu Mac, así tus fuent
 
 #### Nouveautés (Français)
 
+Bienvenue aux étudiantes et étudiants de l'Universität Hamburg ! L'accès à la Staatsbibliothek und Universitätsbibliothek Hamburg a été corrigé : vous pouvez de nouveau vous connecter à votre compte dans BTLB. Nous attendons vos retours avec plaisir !
+
 Nouveau dans BTLB : exportez vos signets et vos résultats de recherche.
 
 Touchez le bouton de partage sur un signet, dans votre liste de signets ou sur un résultat de recherche, puis choisissez un format : texte, Markdown ou Zotero. Partagez-le ensuite avec une autre app, dans un message ou par AirDrop vers votre Mac.
@@ -55,6 +64,8 @@ Merci d'utiliser BTLB, et bonne réussite dans vos études !
 
 #### Yenilikler (Türkçe)
 
+Universität Hamburg öğrencileri, hoş geldiniz! Staatsbibliothek und Universitätsbibliothek Hamburg erişimi düzeltildi: BTLB'de hesabınıza yeniden giriş yapabilirsiniz. Geri bildirimlerinizi heyecanla bekliyoruz!
+
 BTLB'de yeni: Yer işaretlerinizi ve arama sonuçlarınızı dışa aktarın.
 
 Bir yer işaretinde, yer işaretleri listenizde veya bir arama sonucunda paylaş düğmesine dokunun ve bir biçim seçin: metin, Markdown veya Zotero. Ardından başka bir uygulamayla, bir mesajla ya da AirDrop ile Mac'inizle paylaşın.
@@ -66,6 +77,8 @@ BTLB'de yeni misiniz? Arama artık Staatsbibliothek zu Berlin ile başlıyor. Ba
 BTLB'yi kullandığınız için teşekkürler, derslerinizde başarılar!
 
 #### Що нового (Українська)
+
+Ласкаво просимо, студенти Universität Hamburg! Доступ до Staatsbibliothek und Universitätsbibliothek Hamburg виправлено: ви знову можете входити у свій обліковий запис у BTLB. З радістю чекаємо на ваші відгуки!
 
 Нове в BTLB: експортуйте закладки та результати пошуку.
 
