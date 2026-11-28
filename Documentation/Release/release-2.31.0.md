@@ -55,6 +55,7 @@ User-facing, as listed in `Changelog.md` 2.31.0:
 |---|---|
 | Export a bookmark, all bookmarks or a search result as text, Markdown or Zotero RDF, via the share sheet | #40 (open) |
 | Search starts with "Berlin – Staatsbibliothek Preußischer Kulturbesitz" until the user chooses another library (was "Hamburg – Bücherhallen") | default-search-library-berlin |
+| Sign in to "Hamburg – Staats und Universitätsbibliothek Hamburg" works again, via PAIA (`paper` pinned to `6738dfd`, q231950/paper#22) | #47, merged via #46 |
 
 Not user-facing:
 
@@ -83,8 +84,10 @@ Not user-facing:
 
 ## 2. App Store "What's New" texts
 
-Copied verbatim from `Changelog.md` → 2.31.0. They are about the export and, in one line for new
-users, the Berlin default search library. All are far below the 4000-character limit.
+Copied verbatim from `Changelog.md` → 2.31.0. They open with a welcome to students of Universität
+Hamburg (sign-in to the Staatsbibliothek und Universitätsbibliothek Hamburg is fixed), then cover
+the export and, in one line for new users, the Berlin default search library. All are far below
+the 4000-character limit.
 
 PR #40 also adds a `### 2.31.0` section to `Changelog.md` with the same bullet, word for word.
 Whichever of the two PRs is merged second gets a trivial conflict in `Changelog.md`: keep this
@@ -95,6 +98,8 @@ PR's section (bullet plus What's New texts) and drop the duplicate.
 ### English (en)
 
 ```text
+Welcome, students of Universität Hamburg! Access to the Staatsbibliothek und Universitätsbibliothek Hamburg has been fixed, so you can sign in to your account in BTLB again. We're happily awaiting your feedback!
+
 New in BTLB: export your bookmarks and search results.
 
 Tap the share button on a bookmark, in your list of bookmarks or on a search result and choose a format: text, Markdown or Zotero. Then share it with another app, in a message or via AirDrop to your Mac.
@@ -109,6 +114,8 @@ Thanks for using BTLB, and good luck with your studies!
 ### German (de)
 
 ```text
+Willkommen, Studierende der Universität Hamburg! Der Zugang zur Staatsbibliothek und Universitätsbibliothek Hamburg wurde repariert: Du kannst dich in BTLB wieder mit deinem Konto anmelden. Wir freuen uns auf dein Feedback!
+
 Neu in BTLB: Exportiere deine Lesezeichen und Suchergebnisse.
 
 Tippe bei einem Lesezeichen, in deiner Lesezeichenliste oder bei einem Suchergebnis auf den Teilen-Button und wähle ein Format: Text, Markdown oder Zotero. Dann teilst du es mit einer anderen App, in einer Nachricht oder per AirDrop mit deinem Mac.
@@ -123,6 +130,8 @@ Danke, dass du BTLB nutzt, und viel Erfolg im Studium!
 ### Spanish (es) – needs native-speaker check
 
 ```text
+¡Bienvenidos, estudiantes de la Universität Hamburg! Hemos arreglado el acceso a la Staatsbibliothek und Universitätsbibliothek Hamburg: ya puedes volver a iniciar sesión con tu cuenta en BTLB. ¡Esperamos tus comentarios con mucha ilusión!
+
 Novedad en BTLB: exporta tus marcadores y resultados de búsqueda.
 
 Toca el botón de compartir en un marcador, en tu lista de marcadores o en un resultado de búsqueda y elige un formato: texto, Markdown o Zotero. Después compártelo con otra app, en un mensaje o por AirDrop con tu Mac.
@@ -137,6 +146,8 @@ El archivo de Zotero se importa directamente en Zotero en tu Mac, así tus fuent
 ### French (fr) – needs native-speaker check
 
 ```text
+Bienvenue aux étudiantes et étudiants de l'Universität Hamburg ! L'accès à la Staatsbibliothek und Universitätsbibliothek Hamburg a été corrigé : vous pouvez de nouveau vous connecter à votre compte dans BTLB. Nous attendons vos retours avec plaisir !
+
 Nouveau dans BTLB : exportez vos signets et vos résultats de recherche.
 
 Touchez le bouton de partage sur un signet, dans votre liste de signets ou sur un résultat de recherche, puis choisissez un format : texte, Markdown ou Zotero. Partagez-le ensuite avec une autre app, dans un message ou par AirDrop vers votre Mac.
@@ -151,6 +162,8 @@ Merci d'utiliser BTLB, et bonne réussite dans vos études !
 ### Turkish (tr) – needs native-speaker check
 
 ```text
+Universität Hamburg öğrencileri, hoş geldiniz! Staatsbibliothek und Universitätsbibliothek Hamburg erişimi düzeltildi: BTLB'de hesabınıza yeniden giriş yapabilirsiniz. Geri bildirimlerinizi heyecanla bekliyoruz!
+
 BTLB'de yeni: Yer işaretlerinizi ve arama sonuçlarınızı dışa aktarın.
 
 Bir yer işaretinde, yer işaretleri listenizde veya bir arama sonucunda paylaş düğmesine dokunun ve bir biçim seçin: metin, Markdown veya Zotero. Ardından başka bir uygulamayla, bir mesajla ya da AirDrop ile Mac'inizle paylaşın.
@@ -165,6 +178,8 @@ BTLB'yi kullandığınız için teşekkürler, derslerinizde başarılar!
 ### Ukrainian (uk) – needs native-speaker check
 
 ```text
+Ласкаво просимо, студенти Universität Hamburg! Доступ до Staatsbibliothek und Universitätsbibliothek Hamburg виправлено: ви знову можете входити у свій обліковий запис у BTLB. З радістю чекаємо на ваші відгуки!
+
 Нове в BTLB: експортуйте закладки та результати пошуку.
 
 Торкніться кнопки «Поділитися» в закладці, у списку закладок або в результаті пошуку та виберіть формат: текст, Markdown або Zotero. Потім поділіться ним з іншою програмою, у повідомленні або через AirDrop зі своїм Mac.
