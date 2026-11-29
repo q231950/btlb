@@ -56,14 +56,18 @@ struct AvatarSelectionView: View {
     }
 
     private func tabContent(avatarImageName: String) -> some View {
-        VStack {
+        let isSelected = viewModel.isSelected(imageName: avatarImageName)
+
+        return VStack {
             Button(action: {
                 self.viewModel.onAvatarSelection(avatarImageName)
             }) {
                 HStack {
-                    AvatarView(avatarImageName, size: .large, selected: viewModel.isSelected(imageName: avatarImageName))
+                    AvatarView(avatarImageName, size: .large, selected: isSelected)
                 }
             }
+            .accessibilityLabel(AccountTemplate.avatarName(imageName: avatarImageName) ?? "")
+            .accessibilityAddTraits(isSelected ? .isSelected : [])
             .padding(.top, 80)
 
             Spacer()

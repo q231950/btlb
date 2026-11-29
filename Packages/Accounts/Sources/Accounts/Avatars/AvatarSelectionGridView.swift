@@ -25,14 +25,20 @@ struct AvatarSelectionGridView: View {
             ScrollView {
                 LazyVGrid(columns: columns, spacing: 30) {
                     ForEach(availableAvatars, id: \.self) { avatar in
-                        AvatarGridItem(
-                            avatar: avatar,
-                            isSelected: viewModel.isSelected(imageName: avatar)
-                        )
-                        .id(avatar)
-                        .onTapGesture {
+                        let isSelected = viewModel.isSelected(imageName: avatar)
+
+                        Button {
                             viewModel.onAvatarSelection(avatar)
+                        } label: {
+                            AvatarGridItem(
+                                avatar: avatar,
+                                isSelected: isSelected
+                            )
                         }
+                        .buttonStyle(.plain)
+                        .accessibilityLabel(AccountTemplate.avatarName(imageName: avatar) ?? "")
+                        .accessibilityAddTraits(isSelected ? .isSelected : [])
+                        .id(avatar)
                     }
                 }
                 .padding()
@@ -83,6 +89,9 @@ struct AvatarGridItem: View {
                 Image(systemName: "checkmark.circle.fill")
 
                     .foregroundColor(.accentColor)
+
+                    // The selection is the button's selected trait.
+                    .accessibilityHidden(true)
 
             }
 

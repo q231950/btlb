@@ -13,6 +13,47 @@
     "%llu" : {
       "shouldTranslate" : false
     },
+    "change avatar accessibility label" : {
+      "comment" : "VoiceOver label of the button that opens the avatar selection of an account.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avatar ändern"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Change avatar"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Cambiar avatar"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Changer d’avatar"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Avatarı değiştir"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Змінити аватар"
+          }
+        }
+      }
+    },
     "export format text" : {
       "extractionState" : "manual",
       "localizations" : {
