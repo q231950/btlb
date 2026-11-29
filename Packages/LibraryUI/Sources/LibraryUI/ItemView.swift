@@ -29,13 +29,17 @@ public struct ItemView: View {
     let subtitle1: String?
     let subtitle2: String?
     let subtitleSystemImageName: String?
+    let status: String?
     let badgeInfo: BadgeInfo?
 
-    public init(title: String, subtitle1: String? = nil, subtitle2: String? = nil, subtitleSystemImageName: String? = nil, badgeInfo: BadgeInfo? = nil) {
+    /// - Parameters:
+    ///   - status: a short status below the subtitles, for example "Due tomorrow"
+    public init(title: String, subtitle1: String? = nil, subtitle2: String? = nil, subtitleSystemImageName: String? = nil, status: String? = nil, badgeInfo: BadgeInfo? = nil) {
         self.title = title
         self.subtitle1 = subtitle1
         self.subtitle2 = subtitle2
         self.subtitleSystemImageName = subtitleSystemImageName
+        self.status = status
         self.badgeInfo = badgeInfo
     }
 
@@ -63,6 +67,13 @@ public struct ItemView: View {
                 }
                 .padding(.top, 2)
             }
+
+            status.map {
+                Text($0)
+                    .font(.footnote)
+                    .bold()
+                    .padding(.top, 2)
+            }
         }
         .badge(
             badgeInfo.map {
@@ -81,6 +92,7 @@ struct ItemViewProvider_Previews: PreviewProvider {
                      subtitle1: "Subtitle 1",
                      subtitle2: "Subtitle 2",
                      subtitleSystemImageName: "calendar",
+                     status: "Due tomorrow",
                      badgeInfo: .init(systemImageName: "bookmark"))
 
             ItemView(title: "Title",

@@ -51,7 +51,9 @@ struct AccountOverviewSection: View {
 
             Spacer()
 
+            // Decoration, the account's name is read instead of the avatar's asset name.
             AvatarView(account.avatar, size: .small)
+                .accessibilityHidden(true)
         }
         .listRowSeparator(.hidden)
         .padding(.bottom, 10)
