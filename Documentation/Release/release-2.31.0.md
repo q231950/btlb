@@ -56,6 +56,7 @@ User-facing, as listed in `Changelog.md` 2.31.0:
 | Export a bookmark, all bookmarks or a search result as text, Markdown or Zotero RDF, via the share sheet | #40 (open) |
 | Search starts with "Berlin – Staatsbibliothek Preußischer Kulturbesitz" until the user chooses another library (was "Hamburg – Bücherhallen") | default-search-library-berlin |
 | Sign in to "Hamburg – Staats und Universitätsbibliothek Hamburg" works again, via PAIA (`paper` pinned to `6738dfd`, q231950/paper#22) | #47, merged via #46 |
+| Sign in and search work at many other GBV libraries that support PAIA, not only Hamburg (`paper` at `b8a3264`, q231950/paper#23) | #50 |
 
 Not user-facing:
 
@@ -85,7 +86,8 @@ Not user-facing:
 ## 2. App Store "What's New" texts
 
 Copied verbatim from `Changelog.md` → 2.31.0. They open with a welcome to students of Universität
-Hamburg (sign-in to the Staatsbibliothek und Universitätsbibliothek Hamburg is fixed), then cover
+Hamburg (sign-in to the Staatsbibliothek und Universitätsbibliothek Hamburg is fixed) and to the many
+other libraries that now work too, then cover
 the export and, in one line for new users, the Berlin default search library. All are far below
 the 4000-character limit.
 
@@ -98,7 +100,7 @@ PR's section (bullet plus What's New texts) and drop the duplicate.
 ### English (en)
 
 ```text
-Welcome, students of Universität Hamburg! Access to the Staatsbibliothek und Universitätsbibliothek Hamburg has been fixed, so you can sign in to your account in BTLB again. We're happily awaiting your feedback!
+Welcome, students of Universität Hamburg! Access to the Staatsbibliothek und Universitätsbibliothek Hamburg has been fixed, so you can sign in to your account in BTLB again. And Hamburg isn't alone: signing in and searching now work at many other libraries, too. Welcome to all of you! We're happily awaiting your feedback!
 
 New in BTLB: export your bookmarks and search results.
 
@@ -114,7 +116,7 @@ Thanks for using BTLB, and good luck with your studies!
 ### German (de)
 
 ```text
-Willkommen, Studierende der Universität Hamburg! Der Zugang zur Staatsbibliothek und Universitätsbibliothek Hamburg wurde repariert: Du kannst dich in BTLB wieder mit deinem Konto anmelden. Wir freuen uns auf dein Feedback!
+Willkommen, Studierende der Universität Hamburg! Der Zugang zur Staatsbibliothek und Universitätsbibliothek Hamburg wurde repariert: Du kannst dich in BTLB wieder mit deinem Konto anmelden. Und Hamburg ist nicht allein: Anmelden und Suchen funktioniert jetzt auch bei vielen weiteren Bibliotheken. Herzlich willkommen an alle! Wir freuen uns auf dein Feedback!
 
 Neu in BTLB: Exportiere deine Lesezeichen und Suchergebnisse.
 
@@ -130,7 +132,7 @@ Danke, dass du BTLB nutzt, und viel Erfolg im Studium!
 ### Spanish (es) – needs native-speaker check
 
 ```text
-¡Bienvenidos, estudiantes de la Universität Hamburg! Hemos arreglado el acceso a la Staatsbibliothek und Universitätsbibliothek Hamburg: ya puedes volver a iniciar sesión con tu cuenta en BTLB. ¡Esperamos tus comentarios con mucha ilusión!
+¡Bienvenidos, estudiantes de la Universität Hamburg! Hemos arreglado el acceso a la Staatsbibliothek und Universitätsbibliothek Hamburg: ya puedes volver a iniciar sesión con tu cuenta en BTLB. Y Hamburgo no está solo: iniciar sesión y buscar ya funciona también en muchas otras bibliotecas. ¡Bienvenidos todos! ¡Esperamos tus comentarios con mucha ilusión!
 
 Novedad en BTLB: exporta tus marcadores y resultados de búsqueda.
 
@@ -146,7 +148,7 @@ El archivo de Zotero se importa directamente en Zotero en tu Mac, así tus fuent
 ### French (fr) – needs native-speaker check
 
 ```text
-Bienvenue aux étudiantes et étudiants de l'Universität Hamburg ! L'accès à la Staatsbibliothek und Universitätsbibliothek Hamburg a été corrigé : vous pouvez de nouveau vous connecter à votre compte dans BTLB. Nous attendons vos retours avec plaisir !
+Bienvenue aux étudiantes et étudiants de l'Universität Hamburg ! L'accès à la Staatsbibliothek und Universitätsbibliothek Hamburg a été corrigé : vous pouvez de nouveau vous connecter à votre compte dans BTLB. Et Hambourg n'est pas seul : la connexion et la recherche fonctionnent désormais aussi dans de nombreuses autres bibliothèques. Bienvenue à toutes et à tous ! Nous attendons vos retours avec plaisir !
 
 Nouveau dans BTLB : exportez vos signets et vos résultats de recherche.
 
@@ -162,7 +164,7 @@ Merci d'utiliser BTLB, et bonne réussite dans vos études !
 ### Turkish (tr) – needs native-speaker check
 
 ```text
-Universität Hamburg öğrencileri, hoş geldiniz! Staatsbibliothek und Universitätsbibliothek Hamburg erişimi düzeltildi: BTLB'de hesabınıza yeniden giriş yapabilirsiniz. Geri bildirimlerinizi heyecanla bekliyoruz!
+Universität Hamburg öğrencileri, hoş geldiniz! Staatsbibliothek und Universitätsbibliothek Hamburg erişimi düzeltildi: BTLB'de hesabınıza yeniden giriş yapabilirsiniz. Hamburg yalnız değil: giriş yapmak ve arama yapmak artık pek çok başka kütüphanede de çalışıyor. Hepiniz hoş geldiniz! Geri bildirimlerinizi heyecanla bekliyoruz!
 
 BTLB'de yeni: Yer işaretlerinizi ve arama sonuçlarınızı dışa aktarın.
 
@@ -178,7 +180,7 @@ BTLB'yi kullandığınız için teşekkürler, derslerinizde başarılar!
 ### Ukrainian (uk) – needs native-speaker check
 
 ```text
-Ласкаво просимо, студенти Universität Hamburg! Доступ до Staatsbibliothek und Universitätsbibliothek Hamburg виправлено: ви знову можете входити у свій обліковий запис у BTLB. З радістю чекаємо на ваші відгуки!
+Ласкаво просимо, студенти Universität Hamburg! Доступ до Staatsbibliothek und Universitätsbibliothek Hamburg виправлено: ви знову можете входити у свій обліковий запис у BTLB. І Гамбург не один: вхід і пошук тепер працюють також у багатьох інших бібліотеках. Ласкаво просимо всіх! З радістю чекаємо на ваші відгуки!
 
 Нове в BTLB: експортуйте закладки та результати пошуку.
 
