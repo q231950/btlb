@@ -34,15 +34,16 @@ public struct RoundedButton<Content: View>: View {
             HStack {
                 Spacer()
 
-                Group {
-                    if loading {
-                        loadingView
-                    } else {
-                        labelView
+                // The label stays while loading, invisible behind the indicator, so VoiceOver still reads the button's name.
+                labelView
+                    .overlay {
+                        if loading {
+                            loadingView
+                                .accessibilityHidden(true)
+                        }
                     }
-                }
-                .padding()
-                .opacity(isEnabled ? 1 : 0.7)
+                    .padding()
+                    .opacity(isEnabled ? 1 : 0.7)
 
                 Spacer()
             }
@@ -57,6 +58,7 @@ public struct RoundedButton<Content: View>: View {
             )
         }
         .disabled(loadingOrDisabled)
+        .accessibilityValue(loading ? Text("rounded button in progress accessibility value", bundle: .module) : Text(verbatim: ""))
     }
 
     private var loadingOrDisabled: Bool {
@@ -66,7 +68,18 @@ public struct RoundedButton<Content: View>: View {
     @ViewBuilder private var labelView: some View {
         label()
             .bold()
-            .foregroundStyle(style == .primary ? Color(.primaryButtonForeground) : Color(.secondaryButtonForeground))
+            .foregroundStyle(labelColor)
+    }
+
+    /// Clear while loading, so the indicator shows instead, while the label keeps the button's size and accessibility label.
+    private var labelColor: Color {
+        if loading {
+            .clear
+        } else if style == .primary {
+            Color(.primaryButtonForeground)
+        } else {
+            Color(.secondaryButtonForeground)
+        }
     }
 
     @ViewBuilder private var loadingView: some View {

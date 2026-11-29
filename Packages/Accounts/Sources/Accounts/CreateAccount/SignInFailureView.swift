@@ -52,54 +52,60 @@ struct SignInFailureView: View {
     }
 
     var body: some View {
-        VStack {
-            Image(systemName: "rectangle.and.pencil.and.ellipsis")
-                .symbolRenderingMode(.palette)
-                .foregroundStyle(Color.primary, Color.red)
-                .font(.system(size: 60))
-                .padding(.top, 60)
-
-            Text(Localization.CreateAccount.Failure.title)
-                .font(.title)
-                .bold()
-                .padding()
-
-            Spacer()
-                .frame(height: 10)
-
+        // Scrolls, so the hints can be read to the end at large text sizes, while the buttons stay reachable below.
+        ScrollView {
             VStack {
-                ForEach(viewModel.hints, id: \.self) { bullet in
-                    Text(bullet)
-                        .font(.body)
-                        .multilineTextAlignment(.leading)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .padding(.bottom, 15)
-                        .padding([.leading, .trailing], 10)
+                Image(systemName: "rectangle.and.pencil.and.ellipsis")
+                    .symbolRenderingMode(.palette)
+                    .foregroundStyle(Color.primary, Color.red)
+                    .font(.system(size: 60))
+                    .padding(.top, 60)
+
+                Text(Localization.CreateAccount.Failure.title)
+                    .font(.title)
+                    .bold()
+                    .padding()
+                    .accessibilityAddTraits(.isHeader)
+
+                Spacer()
+                    .frame(height: 10)
+
+                VStack {
+                    ForEach(viewModel.hints, id: \.self) { bullet in
+                        Text(bullet)
+                            .font(.body)
+                            .multilineTextAlignment(.leading)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .padding(.bottom, 15)
+                            .padding([.leading, .trailing], 10)
+                    }
+                }
+                .padding()
+            }
+            .padding()
+        }
+        .safeAreaInset(edge: .bottom) {
+            VStack {
+                RoundedButton({
+                    dismiss()
+                }) {
+                    Text(Localization.CreateAccount.Failure.dismissButtonTitle)
+                }
+                .padding(.bottom)
+
+                contentIf(viewModel.shouldShowPasswordReset) {
+                    Button {
+                        viewModel.showPasswordResetPage.toggle()
+                    } label: {
+                        Text(Localization.CreateAccount.Failure.resetPasswordButtonTitle)
+                            .bold()
+                    }
                 }
             }
             .padding()
-
-            Spacer()
-
-            RoundedButton({
-                dismiss()
-                
-            }) {
-                Text(Localization.CreateAccount.Failure.dismissButtonTitle)
-            }
-            .padding(.bottom)
-
-            contentIf(viewModel.shouldShowPasswordReset) {
-                Button {
-                    viewModel.showPasswordResetPage.toggle()
-                } label: {
-                    Text(Localization.CreateAccount.Failure.resetPasswordButtonTitle)
-                        .bold()
-                }
-            }
+            .background(.bar)
         }
-        .padding()
         .sheet(isPresented: $viewModel.showPasswordResetPage) {
             if let url = viewModel.passwordResetUrl {
                 SafariViewWrapper(url: url)
@@ -110,4 +116,9 @@ struct SignInFailureView: View {
 
 #Preview {
     SignInFailureView(viewModel: SignInFailureView.ViewModel(library: LibraryModel(name: "", subtitle: "", identifier: "HAMBURG_PUBLIC")))
+}
+
+#Preview("Largest text") {
+    SignInFailureView(viewModel: SignInFailureView.ViewModel(library: LibraryModel(name: "", subtitle: "", identifier: "HAMBURG_PUBLIC")))
+        .environment(\.dynamicTypeSize, .accessibility5)
 }
