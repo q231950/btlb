@@ -14,3 +14,4 @@
 "accessibility renew" = "renovar";
 "accessibility not renewable" = "no renovable";
 "accessibility renewed" = "renovado";
+"accessibility renewal failed" = "no se pudo renovar";

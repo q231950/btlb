@@ -100,6 +100,7 @@ public struct LoanDetailView<ViewModel: LibraryCore.LoanViewModel>: View {
                 viewModel.showsRenewalConfirmation = true
             }
             .accessibilityLabel(Text(renewButtonAccessibilityLabel))
+            .accessibilityValue(renewButtonAccessibilityValue)
             .disabled(!viewModel.loan.canRenew)
             .confirmationDialog(Localization.Detail.renewalConfirmationTitle, isPresented: $viewModel.showsRenewalConfirmation) {
                 Button(action: {
@@ -146,6 +147,7 @@ public struct LoanDetailView<ViewModel: LibraryCore.LoanViewModel>: View {
                 viewModel.showsRenewalConfirmation = true
             }
             .accessibilityLabel(Text(renewButtonAccessibilityLabel))
+            .accessibilityValue(renewButtonAccessibilityValue)
             .disabled(!viewModel.loan.canRenew)
             .confirmationDialog(Localization.Detail.renewalConfirmationTitle, isPresented: $viewModel.showsRenewalConfirmation) {
                 Button(action: {
@@ -186,6 +188,15 @@ public struct LoanDetailView<ViewModel: LibraryCore.LoanViewModel>: View {
             return LocalizedStringKey(Localization.Loans.Accessibility.renew)
         } else {
             return LocalizedStringKey(Localization.Loans.Accessibility.notRenewable)
+        }
+    }
+
+    /// Says that the last renewal failed, the button only turns red otherwise. Empty, and not read, in every other state.
+    private var renewButtonAccessibilityValue: String {
+        if case ProgressButtonState.failure = viewModel.progressButtonState {
+            return Localization.Loans.Accessibility.renewalFailed
+        } else {
+            return ""
         }
     }
 }

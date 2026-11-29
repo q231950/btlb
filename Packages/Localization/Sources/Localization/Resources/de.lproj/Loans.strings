@@ -14,3 +14,4 @@
 "accessibility renew" = "verlängern";
 "accessibility not renewable" = "nicht verlängerbar";
 "accessibility renewed" = "verlängert";
+"accessibility renewal failed" = "Verlängerung fehlgeschlagen";

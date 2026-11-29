@@ -33,12 +33,20 @@ public final class LoanViewModel: LibraryCore.LoanViewModel {
     @Published public var progressButtonState: ProgressButtonState = .idle(systemImageName: "clock.arrow.2.circlepath")
     @Published public var shouldRequestAppReview = false
     private let notificationScheduler: NotificationScheduling
+    private let announce: @MainActor (String, AnnouncementPriority) -> Void
 
-    public init(loanService: any LoanService, appReviewService: any AppReviewService, notificationScheduler: NotificationScheduling, loan: any Loan) {
+    /// - Parameters:
+    ///   - announce: speaks a localized message with VoiceOver, for example the result of a renewal
+    public init(loanService: any LoanService,
+                appReviewService: any AppReviewService,
+                notificationScheduler: NotificationScheduling,
+                loan: any Loan,
+                announce: @escaping @MainActor (String, AnnouncementPriority) -> Void = { Announcer.announce($0, priority: $1) }) {
         self.service = loanService
         self.appReviewService = appReviewService
         self.notificationScheduler = notificationScheduler
         self.loan = loan
+        self.announce = announce
     }
 
     public func updateAsyncProperties() {
@@ -79,9 +87,22 @@ public final class LoanViewModel: LibraryCore.LoanViewModel {
         }
     }
 
+    /// Renews the loan and announces the result with VoiceOver.
+    ///
+    /// A renewal that throws is a failed renewal, so the renew button stops spinning and can be tapped again.
+    /// Doesn't throw, the signature follows `LibraryCore.LoanViewModel`.
     @MainActor public func renew() async throws {
         progressButtonState = .animating(systemImageName: "arrow.triangle.2.circlepath")
-        switch try await service.renew(loan: loan) {
+
+        let result: Result<any LibraryCore.Loan, Error>
+        do {
+            result = try await service.renew(loan: loan)
+        } catch {
+            result = .failure(error)
+        }
+
+        let announcement: RenewalAnnouncement
+        switch result {
         case .success(let newLoan):
             loan = newLoan
             appReviewService.increaseLatestSuccessfulRenewalCount(by: 1)
@@ -89,9 +110,13 @@ public final class LoanViewModel: LibraryCore.LoanViewModel {
             progressButtonState = .success(systemImageName: "checkmark.circle")
             notificationDescription = notificationDescription(expirationDate: newLoan.dueDate, notificationDate: newLoan.notificationScheduledDate)
             FeedbackController.generateRenewalSuccessFeedback()
+            announcement = .renewed(newDueDate: newLoan.dueDate)
         case .failure:
             progressButtonState = .failure(systemImageName: "exclamationmark.arrow.triangle.2.circlepath")
             FeedbackController.generateRenewalErrorFeedback()
+            announcement = .failed
         }
+
+        announce(announcement.message, announcement.priority)
     }
 }
