@@ -67,6 +67,54 @@ final class AccountsSectionViewModelTests: XCTestCase {
         XCTAssertFalse(viewModel.isShowingErrors)
     }
 
+    @MainActor func testRefreshWithoutErrorsAnnouncesTheUpdate() async {
+        let announcements = AnnouncementRecorder()
+        let viewModel = AccountsSectionViewModel {
+            .finished(hasChanges: true, renewableItems: [], returnedItems: [], errors: [])
+        } onLoanSelection: { _, _ in
+        } notificationDaysThreshold: {
+            3
+        } announce: {
+            announcements.messages.append($0)
+        }
+
+        await viewModel.refresh()
+
+        XCTAssertEqual(announcements.messages, [RefreshAnnouncement.updated.message])
+    }
+
+    @MainActor func testRefreshWithErrorsAnnouncesNothing() async {
+        let announcements = AnnouncementRecorder()
+        let viewModel = AccountsSectionViewModel {
+            .finished(hasChanges: false, renewableItems: [], returnedItems: [], errors: [.accountUpdateFailed])
+        } onLoanSelection: { _, _ in
+        } notificationDaysThreshold: {
+            3
+        } announce: {
+            announcements.messages.append($0)
+        }
+
+        await viewModel.refresh()
+
+        XCTAssertEqual(announcements.messages, [])
+    }
+
+    @MainActor func testRefreshThatThrowsAnnouncesNothing() async {
+        let announcements = AnnouncementRecorder()
+        let viewModel = AccountsSectionViewModel {
+            throw UnexpectedError()
+        } onLoanSelection: { _, _ in
+        } notificationDaysThreshold: {
+            3
+        } announce: {
+            announcements.messages.append($0)
+        }
+
+        await viewModel.refresh()
+
+        XCTAssertEqual(announcements.messages, [])
+    }
+
     /// The editor stays open while the list behind it updates, because the navigation finds the edit view model it pushed by its value.
     @MainActor func testEditViewModelsOfTheSameAccountAreEqual() throws {
         let (dataStackProvider, accounts) = try Self.dataStackWithAccounts()
@@ -152,4 +200,9 @@ private struct AccountActivatingStub: AccountActivating {
 
         return .finished(hasChanges: true, renewableItems: [], returnedItems: [], errors: [])
     }
+}
+
+/// Keeps the messages announced with VoiceOver.
+@MainActor private final class AnnouncementRecorder {
+    var messages: [String] = []
 }
