@@ -37,6 +37,7 @@ public struct OpenSourceSectionView: View {
             HStack {
                 Link(String(localized: "GitHub Repository", bundle: .module, locale: locale), destination: URL(string: "https://github.com/q231950/BTLB")!)
                 Image(systemName: "arrow.up.forward")
+                    .accessibilityHidden(true)
             }
 
             HStack {
@@ -44,10 +45,13 @@ public struct OpenSourceSectionView: View {
                     VersionNumberProvider.gitString,
                     destination: URL(string: "https://github.com/q231950/btlb/commit/\(VersionNumberProvider.gitCommit)")!
                 )
+                .accessibilityHint(Text("open commit on github accessibility hint", bundle: .module))
                 Image(systemName: "arrow.up.forward")
+                    .accessibilityHidden(true)
             }
         } header: {
             ItemView(title: String(localized: "Links", bundle: .module, locale: locale))
+                .accessibilityAddTraits(.isHeader)
         }
     }
 
@@ -57,6 +61,7 @@ public struct OpenSourceSectionView: View {
         } header: {
             HStack {
                 ItemView(title: String(localized: "License", bundle: .module, locale: locale))
+                    .accessibilityAddTraits(.isHeader)
 
                 Spacer()
 
