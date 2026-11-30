@@ -196,6 +196,9 @@ final class AccountEditViewModel: ObservableObject, @MainActor AccountEditViewMo
                     self.isAuthenticated = true
                     self.activationState = .activated(account)
 
+                    // The toolbar button changes its text while focus is elsewhere. A failure opens a sheet, which VoiceOver reads.
+                    Announcer.announce(ActivationAnnouncement.activated.message, priority: ActivationAnnouncement.activated.priority)
+
                 } else {
                     Logger.editAccount.info("saveAndActivateAccount: authentication failure")
                     self.showSignInFailure = true

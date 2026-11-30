@@ -27,7 +27,7 @@ struct AvatarSelectionContainerView: View {
                             } label: {
                                 Image(systemName: "squares.below.rectangle")
                             }
-                            .accessibilityLabel("Switch to list view")
+                            .accessibilityLabel(Text("Switch to list view", bundle: .module))
                         }
                     }
             } else {
@@ -39,7 +39,7 @@ struct AvatarSelectionContainerView: View {
                             } label: {
                                 Image(systemName: "rectangle.grid.2x2")
                             }
-                            .accessibilityLabel("Switch to grid view")
+                            .accessibilityLabel(Text("Switch to grid view", bundle: .module))
                         }
                     }
             }

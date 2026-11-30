@@ -21,6 +21,7 @@ public struct ExpirationNotificationView: View {
             if let text = text {
                 HStack {
                     Image(systemName: "clock.badge")
+                        .accessibilityHidden(true)
 
                     Text(text)
 

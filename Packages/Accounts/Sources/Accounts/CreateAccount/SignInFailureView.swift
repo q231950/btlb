@@ -45,6 +45,7 @@ struct SignInFailureView: View {
     }
 
     @Environment(\.dismiss) var dismiss: DismissAction
+    @ScaledMetric(relativeTo: .largeTitle) private var symbolSize: CGFloat = 60
     @ObservedObject private var viewModel: ViewModel
     
     init(viewModel: ViewModel) {
@@ -58,8 +59,10 @@ struct SignInFailureView: View {
                 Image(systemName: "rectangle.and.pencil.and.ellipsis")
                     .symbolRenderingMode(.palette)
                     .foregroundStyle(Color.primary, Color.red)
-                    .font(.system(size: 60))
+                    .font(.system(size: symbolSize))
                     .padding(.top, 60)
+                    // Decoration, the title below says it.
+                    .accessibilityHidden(true)
 
                 Text(Localization.CreateAccount.Failure.title)
                     .font(.title)

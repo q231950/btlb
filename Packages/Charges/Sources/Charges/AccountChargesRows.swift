@@ -74,7 +74,8 @@ struct ChargeRows<ChargeType: LibraryCore.Charge>: View {
 
     @ViewBuilder private func list(of charges: [ChargeType]) -> some View {
         ForEach(charges) { charge in
-            HStack {
+            // The reason and the amount stack at accessibility text sizes and are read as one element.
+            AdaptiveStack {
                 charge.reason.map { text in
                     Group {
                         if charge.chargeAmount > 0 {
@@ -90,19 +91,21 @@ struct ChargeRows<ChargeType: LibraryCore.Charge>: View {
                 Text("\(charge.chargeAmount, format: .currency(code: "EUR"))")
             }
             .font(.subheadline)
+            .accessibilityElement(children: .combine)
         }
     }
 
     @ViewBuilder private func footer(sum: Float?) -> some View {
         Group {
             if let sum {
-                HStack {
+                AdaptiveStack {
                     Text(Localization.Charges.Text.sum)
                         .bold()
                     Spacer()
                     Text("\(sum, format: .currency(code: "EUR"))")
                         .bold()
                 }
+                .accessibilityElement(children: .combine)
             } else {
                 Text(Localization.Charges.Text.zeroCharges)
                     .font(.subheadline)

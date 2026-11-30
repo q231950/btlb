@@ -15,6 +15,7 @@ public struct ProgressButton: View {
             .repeatForever(autoreverses: false)
     }
     @State private var isAnimating = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     let state: ProgressButtonState
     let action: () -> Void
@@ -33,9 +34,10 @@ public struct ProgressButton: View {
                 case .idle(let imageName):
                     Image(systemName: imageName)
                 case .animating(let imageName):
+                    // With Reduce Motion the symbol stays still, the button is disabled while it runs.
                     Image(systemName: imageName)
-                        .rotationEffect(isAnimating ? .degrees(360) : .degrees(0))
-                        .animation(animation, value: isAnimating)
+                        .rotationEffect(isAnimating && !reduceMotion ? .degrees(360) : .degrees(0))
+                        .animation(reduceMotion ? nil : animation, value: isAnimating)
                         .onAppear { self.isAnimating = true }
                         .onDisappear { self.isAnimating = false }
                 case .success(systemImageName: let imageName):

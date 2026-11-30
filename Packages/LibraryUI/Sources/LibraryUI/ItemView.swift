@@ -69,15 +69,18 @@ public struct ItemView: View {
             }
 
             subtitle2.map { text in
-                Group {
-                    Text(Image(systemName: subtitleSystemImageName ?? ""))
-                        .font(.footnote)
-                        .foregroundColor(.gray)
-                    +
-                    Text(" \(text)")
-                        .font(.footnote)
-                        .foregroundColor(.gray)
+                // The symbol is decoration and a separate image, so VoiceOver reads "December 3" and not "calendar, December 3".
+                HStack(alignment: .firstTextBaseline, spacing: 4) {
+                    if let subtitleSystemImageName, !subtitleSystemImageName.isEmpty {
+                        Image(systemName: subtitleSystemImageName)
+                            .accessibilityHidden(true)
+                    }
+
+                    Text(text)
                 }
+                .font(.footnote)
+                // Secondary adapts to Dark Mode and Increase Contrast, plain gray doesn't.
+                .foregroundStyle(.secondary)
                 .padding(.top, 2)
             }
 

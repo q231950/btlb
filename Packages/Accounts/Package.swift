@@ -38,6 +38,6 @@ let package = Package(
             ]),
         .testTarget(
             name: "AccountsTests",
-            dependencies: ["Accounts", "LibraryCore", "Mocks", "Persistence"]),
+            dependencies: ["Accounts", "LibraryCore", "LibraryUI", "Mocks", "Persistence"]),
     ]
 )

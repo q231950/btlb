@@ -12,13 +12,16 @@ import Localization
 
 struct SignInErrorView: View {
     @Environment(\.dismiss) private var dismiss
+    @ScaledMetric(relativeTo: .largeTitle) private var symbolSize: CGFloat = 60
 
     var body: some View {
         // Scrolls, so the message can be read to the end at large text sizes, while the button stays reachable below.
         ScrollView {
             VStack {
                 Image(systemName: "person.crop.circle.badge.exclamationmark")
-                    .font(.system(size: 60))
+                    .font(.system(size: symbolSize))
+                    // Decoration, the title below says it.
+                    .accessibilityHidden(true)
                     .symbolRenderingMode(.palette)
                     .foregroundStyle(Color.yellow, Color.secondary)
                     .padding(.top, 60)
