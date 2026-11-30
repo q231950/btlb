@@ -11,6 +11,7 @@ import SwiftUI
 
 import LibraryCore
 import LibraryUI
+import Loans
 import Localization
 import Persistence
 
@@ -33,6 +34,14 @@ struct AccountsSectionView: View {
                           SortDescriptor(\.accountName, order: .forward)]
     )
     private var accounts: SectionedFetchResults<String, EDAccount>
+
+    /// The loans shown in the list, of every active account, for the "Due soon" rotor.
+    @FetchRequest(
+        sortDescriptors: [SortDescriptor(\.loanExpiryDate, order: .forward),
+                          SortDescriptor(\.loanTitle, order: .forward)],
+        predicate: NSPredicate(format: "loanAccount.activated == YES AND loanExpiryDate != nil")
+    )
+    private var loansOfActiveAccounts: FetchedResults<Persistence.Loan>
 
     init(viewModel: AccountsSectionViewModel) {
         self.viewModel = viewModel
@@ -116,6 +125,27 @@ struct AccountsSectionView: View {
         .refreshable { [viewModel] in
             await viewModel.refresh()
         }
+        // VoiceOver jumps between the overdue loans and those due within the notification threshold, across all accounts.
+        // The entries' identifiers are those of the loan rows' `ForEach`, so rows that are scrolled out of the list are found too.
+        .accessibilityRotor(Text("accounts rotor due soon", bundle: .module)) {
+            ForEach(dueSoonLoans) { loan in
+                AccessibilityRotorEntry(Text(dueSoonRotorEntryLabel(for: loan)), id: loan.id)
+            }
+        }
+    }
+
+    /// The loans that are overdue or due within the notification threshold, earliest first.
+    private var dueSoonLoans: [Persistence.Loan] {
+        let days = viewModel.dueSoonDaysThreshold
+
+        return loansOfActiveAccounts.filter { loan in
+            DueStatus(dueDate: loan.dueDate).isDueSoon(withinDays: days)
+        }
+    }
+
+    /// For example "Neuromancer, Due tomorrow".
+    private func dueSoonRotorEntryLabel(for loan: Persistence.Loan) -> String {
+        [loan.title, DueStatus(dueDate: loan.dueDate).text].filter { !$0.isEmpty }.joined(separator: ", ")
     }
 
     private func editViewModel(for account: EDAccount) -> AccountEditViewModel {

@@ -54,6 +54,21 @@ final class DueStatusTests: XCTestCase {
         XCTAssertEqual(DueStatus(dueDate: autumn, now: summer, calendar: calendar), .dueIn(days: 14))
     }
 
+    func testOverdueAndDueTodayAreAlwaysDueSoon() {
+        XCTAssertTrue(DueStatus.overdue(days: 30).isDueSoon(withinDays: 0))
+        XCTAssertTrue(DueStatus.dueToday.isDueSoon(withinDays: 0))
+    }
+
+    func testDueSoonWithinTheThreshold() {
+        XCTAssertTrue(DueStatus.dueTomorrow.isDueSoon(withinDays: 1))
+        XCTAssertTrue(DueStatus.dueIn(days: 3).isDueSoon(withinDays: 3))
+    }
+
+    func testNotDueSoonAfterTheThreshold() {
+        XCTAssertFalse(DueStatus.dueTomorrow.isDueSoon(withinDays: 0))
+        XCTAssertFalse(DueStatus.dueIn(days: 4).isDueSoon(withinDays: 3))
+    }
+
     func testEveryStatusHasAText() {
         let statuses: [DueStatus] = [.overdue(days: 1), .overdue(days: 3), .dueToday, .dueTomorrow, .dueIn(days: 2), .dueIn(days: 12)]
 
