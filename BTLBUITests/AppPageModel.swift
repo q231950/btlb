@@ -113,11 +113,12 @@ struct LoanPage: PageModel {
     }
 
     func bookmark() {
-        app.navigationBars.buttons["Lesezeichen hinzufügen"].tap()
+        // The bookmark button is a toggle with the stable label "Lesezeichen", so it is found by its identifier.
+        app.navigationBars.buttons["bookmark/unbookmark"].tap()
     }
 
     func removeBookmark() {
-        app.navigationBars.buttons["Lesezeichen entfernen"].tap()
+        app.navigationBars.buttons["bookmark/unbookmark"].tap()
     }
 
     func tapDone() {
