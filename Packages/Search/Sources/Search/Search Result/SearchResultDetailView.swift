@@ -17,6 +17,8 @@ enum BookmarkState {
 
 struct SearchResultDetailView: View {
     @ObservedObject var viewModel: SearchResultInfoViewModel
+    /// The position of the detail that has VoiceOver focus
+    @AccessibilityFocusState private var focusedPairIndex: Int?
 
     var body: some View {
         GeometryReader { proxy in
@@ -33,6 +35,7 @@ struct SearchResultDetailView: View {
                         .font(.title)
                         .padding([.leading, .trailing, .bottom], 20)
                         .multilineTextAlignment(.leading)
+                        .accessibilityAddTraits(.isHeader)
 
                     Spacer()
                 }
@@ -47,11 +50,15 @@ struct SearchResultDetailView: View {
                 }
 
                 if viewModel.loading {
-                    ActivityIndicator(shouldAnimate: $viewModel.loading)
+                    ProgressView()
+                        .accessibilityLabel(Text("loading details accessibility label", tableName: "Search", bundle: .module))
                 } else {
                     if let details = viewModel.details {
-                        ForEach(details.content, id: \.self) { pair in
+                        // Identified by position: `content` can create new pairs on every access, which would give the
+                        // rows a new identity on every update and lose VoiceOver focus.
+                        ForEach(Array(details.content.enumerated()), id: \.offset) { index, pair in
                             PairView(key: pair.key.localized, value: pair.value)
+                                .accessibilityFocused($focusedPairIndex, equals: index)
                         }
                     }
                 }
@@ -59,6 +66,14 @@ struct SearchResultDetailView: View {
             .onAppear(perform: {
                 viewModel.updateBookmarkState()
             })
+            .task(id: viewModel.loading) {
+                // The details replace the loading indicator in place, so VoiceOver focus moves to the first of them.
+                // The short wait lets them reach the accessibility tree before focus is set.
+                guard !viewModel.loading, viewModel.details?.content.isEmpty == false else { return }
+                guard (try? await Task.sleep(for: .milliseconds(500))) != nil else { return }
+
+                focusedPairIndex = 0
+            }
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
 #if swift(>=6.2)
@@ -133,6 +148,9 @@ struct SearchResultDetailView: View {
                     Image(systemName: title)
                 }
                 .accessibilityIdentifier("bookmark/unbookmark")
+                // A toggle with a stable name, so VoiceOver says "Bookmark, toggle, on" and speaks the new state itself.
+                .accessibilityLabel(Text("search result bookmark button accessibility label", tableName: "Search", bundle: .module))
+                .accessibilityAddTraits(bookmarked ? [.isToggle, .isSelected] : [.isToggle])
             } else {
                 ProgressView()
             }
@@ -147,6 +165,23 @@ struct SearchResultDetailView: View {
         }
         .disabled(viewModel.details == nil)
         .tint(availabilitiesButtonTint)
+        // The symbol variant shows how many copies are available, so the value says it in words.
+        .accessibilityLabel(Text("search result availability button accessibility label", tableName: "Search", bundle: .module))
+        .accessibilityValue(availabilitiesButtonAccessibilityValue)
+    }
+
+    /// The availability in words once the details are loaded, nothing while the button is disabled
+    private var availabilitiesButtonAccessibilityValue: Text {
+        guard viewModel.details != nil else { return Text(verbatim: "") }
+
+        return switch viewModel.availabilityStatus {
+        case .noneAvailable:
+            Text("search result availability none available", tableName: "Search", bundle: .module)
+        case .someAvailable:
+            Text("search result availability some available", tableName: "Search", bundle: .module)
+        case .allAvailable:
+            Text("search result availability all available", tableName: "Search", bundle: .module)
+        }
     }
 
     /// Exports the search result in a format to choose, once its details are loaded

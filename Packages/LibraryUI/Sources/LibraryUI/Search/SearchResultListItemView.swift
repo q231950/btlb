@@ -60,6 +60,8 @@ public struct SearchResultListItemView: View {
         }
         .frame(width: 60, height: 90, alignment: .center)
         .clipShape(RoundedRectangle(cornerRadius: 6))
+        // The row's title says what the cover shows.
+        .accessibilityHidden(true)
     }
 }
 
