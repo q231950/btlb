@@ -44,6 +44,7 @@ struct AboutSectionView: View {
                 }, label: {
                     Image(systemName: "star.bubble")
                 })
+                .accessibilityLabel(Text("write a review accessibility label", bundle: .module))
             }
         }
     }
@@ -67,6 +68,7 @@ struct AboutSectionView: View {
     private var aboutSection: some View = {
         Section {
             Text("ABOUT_TITLE", bundle: .module)
+                .accessibilityAddTraits(.isHeader)
                 .listRowSeparator(.hidden)
 
             Text("ABOUT_TEXT", bundle: .module)
@@ -82,6 +84,7 @@ struct AboutSectionView: View {
                 .listRowSeparator(.hidden)
         }, header: {
             ItemView(title: "INFO_VIEW_LIBRARIES_TITLE".localized(bundle: .module))
+                .accessibilityAddTraits(.isHeader)
         })
     }()
 
@@ -93,6 +96,7 @@ struct AboutSectionView: View {
                 .listRowSeparator(.hidden)
         }, header: {
             ItemView(title: "PRIVACY_POLICY_TITLE".localized(bundle: .module))
+                .accessibilityAddTraits(.isHeader)
         })
     }()
 
@@ -109,6 +113,7 @@ struct AboutSectionView: View {
                 .listRowSeparator(.hidden)
         }, header: {
             ItemView(title: "LIBRARIES_TITLE".localized(bundle: .module))
+                .accessibilityAddTraits(.isHeader)
         })
     }
 
@@ -120,6 +125,7 @@ struct AboutSectionView: View {
                 .listRowSeparator(.hidden)
         } header: {
             ItemView(title: "SECURITY_TITLE".localized(bundle: .module))
+                .accessibilityAddTraits(.isHeader)
         }
     }
 

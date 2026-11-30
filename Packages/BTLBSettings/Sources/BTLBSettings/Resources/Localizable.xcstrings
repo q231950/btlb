@@ -2218,6 +2218,47 @@
         }
       }
     },
+    "notifications not allowed accessibility hint" : {
+      "comment" : "VoiceOver hint of the notifications toggle in Settings while it is disabled because notifications aren't allowed in iOS. Read before the toggle's description.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mitteilungen sind für BTLB in der Einstellungen-App ausgeschaltet."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notifications are turned off for BTLB in the Settings app."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Las notificaciones de BTLB están desactivadas en la app Ajustes."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Les notifications de BTLB sont désactivées dans l’app Réglages."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "BTLB için bildirimler Ayarlar uygulamasında kapalı."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Сповіщення для BTLB вимкнено в програмі «Параметри»."
+          }
+        }
+      }
+    },
     "NOTIFICATIONS_NOT_ALLOWED" : {
       "localizations" : {
         "de" : {
@@ -2375,6 +2416,88 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Сповіщення"
+          }
+        }
+      }
+    },
+    "open commit on github accessibility hint" : {
+      "comment" : "VoiceOver hint of the version number in Settings and the commit link in Open Source, which open the app version's commit on GitHub.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Öffnet den Commit dieser Version auf GitHub."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opens this version’s commit on GitHub."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Abre el commit de esta versión en GitHub."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ouvre le commit de cette version sur GitHub."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bu sürümün GitHub’daki commit’ini açar."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Відкриває коміт цієї версії на GitHub."
+          }
+        }
+      }
+    },
+    "open settings accessibility hint" : {
+      "comment" : "VoiceOver hint of the button in Settings that opens the iOS Settings app to allow notifications.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Öffnet die Einstellungen-App."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opens the Settings app."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Abre la app Ajustes."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ouvre l’app Réglages."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ayarlar uygulamasını açar."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Відкриває програму «Параметри»."
           }
         }
       }
@@ -2735,6 +2858,47 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Версія"
+          }
+        }
+      }
+    },
+    "write a review accessibility label" : {
+      "comment" : "VoiceOver label of the star bubble button on the About screen, which opens the App Store to write a review.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bewertung schreiben"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Write a review"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Escribir una reseña"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Écrire un avis"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Değerlendirme yaz"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Написати відгук"
           }
         }
       }

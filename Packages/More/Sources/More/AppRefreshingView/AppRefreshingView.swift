@@ -10,6 +10,7 @@ import SwiftUI
 public struct AppRefreshingView: View {
 
     @State private var isAnimating = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     public init() {
     }
@@ -17,6 +18,8 @@ public struct AppRefreshingView: View {
     public var body: some View {
         VStack {
             Text("bɪtlɪb")
+                // The phonetic spelling would be read letter by letter
+                .accessibilityLabel(Text(verbatim: "BTLB"))
 
             Spacer()
 
@@ -26,10 +29,10 @@ public struct AppRefreshingView: View {
                     .primary
                 )
                 .scaleEffect(
-                    isAnimating ? 1 : 0.9
+                    isAnimating || reduceMotion ? 1 : 0.9
                 )
                 .animation(
-                    Animation.spring(
+                    reduceMotion ? nil : Animation.spring(
                         duration: 2,
                         bounce: 3
                     ).repeatForever(),
@@ -38,6 +41,7 @@ public struct AppRefreshingView: View {
                 .onAppear {
                     self.isAnimating = true
                 }
+                .accessibilityHidden(true)
 
             Spacer()
 
