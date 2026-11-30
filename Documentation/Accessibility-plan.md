@@ -67,8 +67,8 @@ Medium
 Low
 
 - **A10.** ✅ Empty state: `PlaceholderView.swift:35-36` shows a 60 pt symbol that is read ("tray fill"). Hide it, and size it with `@ScaledMetric` or a text style instead of `.system(size: 60)`.
-- **A11.** Custom actions on loan rows: offer "Renew" and "Bookmark" via `.accessibilityActions` (or real `.swipeActions` / `.contextMenu`, which VoiceOver exposes as actions for free) so a VoiceOver user can renew from the list without opening the detail.
-- **A12.** A custom rotor "Due soon" (`.accessibilityRotor`) over the loans of all accounts, once A1 exists.
+- **A11.** ✅ Custom actions on loan rows: offer "Renew" and "Bookmark" via `.accessibilityActions` (or real `.swipeActions` / `.contextMenu`, which VoiceOver exposes as actions for free) so a VoiceOver user can renew from the list without opening the detail.
+- **A12.** ✅ A custom rotor "Due soon" (`.accessibilityRotor`) over the loans of all accounts, once A1 exists.
 
 Loan detail (sheet from a loan row, or from Spotlight via `BTLBApp.swift:207-219`): `Packages/Loans/Sources/Loans/Loan/LoanDetailView.swift`, `LoanViewModel.swift`, `Packages/LibraryUI/Sources/LibraryUI/ProgressButton.swift`, `PairView.swift`, `BlurredAsyncImage.swift`, `ExpirationNotificationView.swift`.
 
@@ -192,13 +192,13 @@ Low
 
 ### App-wide, widgets and App Intents
 
-- **W1 (High). Widget numbers without context.** `BTLBWidget/Widgets/TinyEntryView.swift:39-46` (circular) shows only the day count digits and a book symbol: VoiceOver reads "3, book". Give the whole widget one label ("3 days until next return"). Small, medium and large (`SmallEntryView.swift`, `MediumEntryView.swift`, `LargeEntryView.swift`) should `.accessibilityElement(children: .combine)` the count and subtitle, and hide the `book` symbols (`SmallEntryView.swift:63`, `MediumEntryView.swift:70`, `LargeEntryView.swift:123`, `ErrorView.swift:70`).
-- **W2 (High). Panda emoji when there is no loan.** `Packages/Utilities/Sources/Utilities/Widget/WidgetState.swift:55,71` return a panda emoji, which VoiceOver reads as "panda face". Label it "No loans".
-- **W3 (Medium). Overdue reads as a negative number.** `daysUntilNextReturnDateDigits` and `Localization.daysText` (`WidgetState.swift:70-87`) don't handle past dates, so an overdue loan likely reads "minus 2 days" (*verify*). Say "Overdue" in text (also helps sighted users).
-- **W4 (Medium). "Updated" time.** `Text(viewModel.lastUpdate, style: .offset)` (`SmallEntryView.swift:55`, `MediumEntryView.swift:62`, `LargeEntryView.swift:115`) reads "plus 2 hours". `.relative` reads "2 hours ago".
-- **W5 (Low).** Large widget rows (`LargeEntryView.swift:93`) read "3. Dec.: Title"; fine, but `…` (`:102`) is read as "ellipsis": label it "and N more".
-- **I1 (Medium). Renew intent answers with a view only.** `Intents/RenewIntent.swift:42,47,77` return `.result(view:)` without a dialog. With Siri on AirPods, CarPlay or "Type to Siri" with VoiceOver, there is nothing spoken. Return `.result(dialog:view:)` with the same sentence the snippet shows. The snippet icons (`Packages/BTLBIntents/Sources/BTLBIntents/Renew*View.swift`) should be hidden from accessibility.
-- **G1 (Medium). Launch refresh swaps the whole UI.** `BTLBApp.swift:123-124` shows `AppRefreshingView` while `BTLBAppViewModel.swift:88-106` refreshes, then replaces it with the tabs. Post `ScreenChanged` when the tabs appear so VoiceOver focus doesn't stay on a removed element (R4).
+- **W1 (High). Widget numbers without context.** ✅ `BTLBWidget/Widgets/TinyEntryView.swift:39-46` (circular) shows only the day count digits and a book symbol: VoiceOver reads "3, book". Give the whole widget one label ("3 days until next return"). Small, medium and large (`SmallEntryView.swift`, `MediumEntryView.swift`, `LargeEntryView.swift`) should `.accessibilityElement(children: .combine)` the count and subtitle, and hide the `book` symbols (`SmallEntryView.swift:63`, `MediumEntryView.swift:70`, `LargeEntryView.swift:123`, `ErrorView.swift:70`).
+- **W2 (High). Panda emoji when there is no loan.** ✅ `Packages/Utilities/Sources/Utilities/Widget/WidgetState.swift:55,71` return a panda emoji, which VoiceOver reads as "panda face". Label it "No loans".
+- **W3 (Medium). Overdue reads as a negative number.** ✅ `daysUntilNextReturnDateDigits` and `Localization.daysText` (`WidgetState.swift:70-87`) don't handle past dates, so an overdue loan likely reads "minus 2 days" (*verify*). Say "Overdue" in text (also helps sighted users).
+- **W4 (Medium). "Updated" time.** ✅ `Text(viewModel.lastUpdate, style: .offset)` (`SmallEntryView.swift:55`, `MediumEntryView.swift:62`, `LargeEntryView.swift:115`) reads "plus 2 hours". `.relative` reads "2 hours ago".
+- **W5 (Low).** ✅ Large widget rows (`LargeEntryView.swift:93`) read "3. Dec.: Title"; fine, but `…` (`:102`) is read as "ellipsis": label it "and N more".
+- **I1 (Medium). Renew intent answers with a view only.** ✅ `Intents/RenewIntent.swift:42,47,77` return `.result(view:)` without a dialog. With Siri on AirPods, CarPlay or "Type to Siri" with VoiceOver, there is nothing spoken. Return `.result(dialog:view:)` with the same sentence the snippet shows. The snippet icons (`Packages/BTLBIntents/Sources/BTLBIntents/Renew*View.swift`) should be hidden from accessibility.
+- **G1 (Medium). Launch refresh swaps the whole UI.** ✅ `BTLBApp.swift:123-124` shows `AppRefreshingView` while `BTLBAppViewModel.swift:88-106` refreshes, then replaces it with the tabs. Post `ScreenChanged` when the tabs appear so VoiceOver focus doesn't stay on a removed element (R4).
 - **G2 (Low).** ✅ `AppRefreshingView.swift` in the app target (a `UIView` stub not in the project file) has the same name as the SwiftUI view in `More`. Not an accessibility issue; delete when touching this area to avoid confusion.
 
 ## Announcements guidance
@@ -243,9 +243,9 @@ Build the message in the view model as a pure function of the result (for exampl
 | R1 ✅ | Pull-to-refresh on Accounts finishes **without errors** | **Announce** a one-line summary. The system refresh control gives a start cue but nothing on completion (*verify*), and the list changes under the person's focus. Examples: "Accounts updated. 2 loans due within 3 days." / "Accounts updated. No changes." Use `UpdateResult.hasChanges` and the loans data; keep it to one sentence, don't list titles. | `Packages/Accounts/Sources/Accounts/Section/AccountsSectionViewModel.swift:31-42`, after `errors` is set and only if `errors.isEmpty` | `.default` |
 | R1b ✅ | Pull-to-refresh finishes **with errors** | **Don't announce.** The `ErrorView` sheet opens (`AccountsSectionView.swift:67-69`) and VoiceOver moves into it. Do make the sheet title a heading and its text meaningful (A38). | | |
 | R2 ✅ | Renewal in loan detail succeeds / fails | **Announce.** Focus is on the renew button after the confirmation dialog closes, the change is a colour and icon swap and a haptic. Success: "Renewed. Now due December 20." Failure: "Renewal failed. <reason if known>". Also fix the label (A13) so re-reading the button agrees. | `Packages/Loans/Sources/Loans/Loan/LoanViewModel.swift:85-91` (success, after `loan = newLoan`), `:92-94` (failure), and the new catch for thrown errors (A14) | success `.default`, failure `.high` |
-| R2b | Renew App Intent (Siri, Shortcuts) | **No announcement**, use the intent's `dialog` (I1). | `Intents/RenewIntent.swift:42,47,77` | |
+| R2b ✅ | Renew App Intent (Siri, Shortcuts) | **No announcement**, use the intent's `dialog` (I1). | `Intents/RenewIntent.swift:42,47,77` | |
 | R3 ✅ | Search finishes | **Announce the count**, focus stays in the search field. "23 results for Neuromancer" / "No results for Neuromancer". Not for further pages loaded while scrolling (that would be chatty). Errors: the "Technical Error" alert appears, so no announcement. | `Packages/Search/Sources/Search/SearchSectionViewModel.swift:69-72`, after `state = .results`, using `currentSearchResultList?.maxResults` | `.default` |
-| R4 | Launch refresh finishes (`AppRefreshingView` replaced by tabs) | **Post `ScreenChanged`**, not an announcement. On failure the "Refresh Error" alert appears already. | `BTLBAppViewModel.swift:95-104`, when `state = .idle` | |
+| R4 ✅ | Launch refresh finishes (`AppRefreshingView` replaced by tabs) | **Post `ScreenChanged`**, not an announcement. On failure the "Refresh Error" alert appears already. | `BTLBAppViewModel.swift:95-104`, when `state = .idle` | |
 | R5 ✅ | Account activation finishes (account editor toolbar, inactive account row) | **Announce success** ("Signed in. Account activated."), the toolbar button changes text but focus is elsewhere. Failure opens `SignInFailureView` / `SignInErrorView` sheets in the editor, so no announcement there. In `InactiveAccountView` failure is shown in place as text, so **announce** that text. | `Packages/Accounts/Sources/Accounts/EditAccount/AccountEditViewModel.swift:197` (success), `Packages/LibraryUI/Sources/LibraryUI/InactiveAccountView.swift:46-48` (after `await accountActivating.activate`) | success `.default`, in-place failure `.high` |
 | R5b ✅ | Adding an account (sign-in sheet) succeeds | **Move focus**, don't announce. `CreateAccountView` replaces `SignInView` with `SignInSuccessView` in the same sheet (`CreateAccountView.swift:79-88`). Put `@AccessibilityFocusState` on the success title (`SignInSuccessView.swift:78`) and make it a heading. | | |
 | R5c ✅ | Sign-in fails / errors | **Nothing extra.** Sheets open (`SignInView.swift:86-91`) and VoiceOver reads them. Make their titles headings and make them scroll (A23). | | |
@@ -255,8 +255,8 @@ Build the message in the view model as a pure function of the result (for exampl
 | R8 ✅ | AI selection limit reached | **Announce** "You can select up to 10 titles" when a tap is ignored. | `AiRecommendationBookmarkSelectionCoordinator.swift:104` (`else` branch) | `.default` |
 | R9 ✅ | Bookmark filter result count | **Mostly silent.** Optionally announce "No matching bookmarks" once when the filter goes to zero, debounced. Don't announce every count change while typing. | `BookmarkListView.swift:48-50` | `.low` |
 | R10 ✅ | Search history entry deleted | **Silent** if deleting is a custom action or swipe action (VoiceOver confirms those). If it stays a button, `.low` "Deleted". | `SearchSectionView.swift:140-142` | `.low` |
-| R11 | Background account sync (`AppDelegate`, `BTLBNotificationService`) | **Never announce.** The person isn't in the app. Results go through local notifications, which VoiceOver reads on the lock screen. Make those texts self-contained ("2 loans due tomorrow at Bücherhallen Hamburg"). | | |
-| R12 | Settings toggles, slider | **Silent.** The system speaks toggle state and slider value (once M1 gives the slider a real value). | | |
+| R11 ✅ | Background account sync (`AppDelegate`, `BTLBNotificationService`) | **Never announce.** The person isn't in the app. Results go through local notifications, which VoiceOver reads on the lock screen. Make those texts self-contained ("2 loans due tomorrow at Bücherhallen Hamburg"). (no change needed, nothing announces in `AppDelegate` or `BTLBNotificationService`) | | |
+| R12 ✅ | Settings toggles, slider | **Silent.** The system speaks toggle state and slider value (once M1 gives the slider a real value). (no change needed, nothing announces in Settings) | | |
 
 ## Cross-cutting work
 
@@ -277,7 +277,7 @@ Build the message in the view model as a pure function of the result (for exampl
 0. **Foundations** (no visible change)
    1. ✅ Raise `LibraryUI` (and the other packages that will get accessibility code) to `.iOS(.v17)` or higher in `Package.swift`.
    2. ✅ Add `Announcer` to `LibraryUI`.
-   3. Add an accessibility audit UI test (see "Testing") and get the UI tests into a test plan, so there is a baseline.
+   3. ✅ Add an accessibility audit UI test (see "Testing") and get the UI tests into a test plan, so there is a baseline.
 1. **High**: everything a VoiceOver user can't do or is misled by.
    - Labels: B1, S1, S3, M3, A2, A26, W1, W2.
    - Renewal: A13, A14 and announcements R2.
