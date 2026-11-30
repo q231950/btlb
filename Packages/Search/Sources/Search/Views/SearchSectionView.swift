@@ -136,19 +136,35 @@ struct SearchSectionView: View {
             Section {
                 ForEach(viewModel.suggestions) { suggestion in
                     SearchSuggestionListItem(suggestion, deleteButtonLabel: deleteLabel(for: suggestion), onSelect: {
-                        isSearchFieldFocused = false
-
-                        viewModel.searchText = suggestion.searchTerm
-
-                        viewModel.search()
+                        searchAgain(suggestion)
                     }) {
                         viewModel.deleteSuggestion(suggestion)
                     }
                     .foregroundColor(Color("textColor"))
+                    // One element per previous search instead of four: activating it searches again, and deleting
+                    // is an action of the row. The plan keeps deleting with an action silent (R10).
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel(SearchHistoryEntryAccessibility.label(for: suggestion))
+                    .accessibilityAddTraits(.isButton)
+                    .accessibilityAction {
+                        searchAgain(suggestion)
+                    }
+                    .accessibilityAction(named: deleteLabel(for: suggestion)) {
+                        viewModel.deleteSuggestion(suggestion)
+                    }
                 }
             }
         }
         .listStyle(.plain)
+    }
+
+    /// Searches for the term of a previous search again
+    private func searchAgain(_ suggestion: SearchSuggestionModel) {
+        isSearchFieldFocused = false
+
+        viewModel.searchText = suggestion.searchTerm
+
+        viewModel.search()
     }
 
     /// "Delete search for Neuromancer"

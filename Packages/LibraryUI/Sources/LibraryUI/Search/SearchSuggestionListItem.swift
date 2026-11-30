@@ -16,6 +16,7 @@ public struct SearchSuggestionListItem: View {
     private let deleteButtonLabel: Text
     private let onSelect: (() -> Void)?
     private let onDelete: (() -> Void)?
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     private var dateFormatter: DateFormatter = {
         let df = DateFormatter()
         df.dateFormat = DateFormatter.dateFormat(fromTemplate: "MMM d, H:mm:ss", options: 0, locale: NSLocale.current)
@@ -57,20 +58,36 @@ public struct SearchSuggestionListItem: View {
                 .accessibilityLabel(deleteButtonLabel)
             }
 
-            HStack {
-                Text(suggestion.date, formatter: dateFormatter)
-                    .font(.subheadline)
-                    .foregroundColor(.gray)
+            // Side by side the date and the hits squeeze at accessibility text sizes, so they are stacked there.
+            if dynamicTypeSize.isAccessibilitySize {
+                VStack(alignment: .leading) {
+                    dateText
+                    hitsText
+                }
+            } else {
+                HStack {
+                    dateText
 
-                Spacer()
+                    Spacer()
 
-                Text(Localization.Search.Text.searchHits(suggestion.resultsCount))
-                    .font(.subheadline)
-                    .foregroundColor(.gray)
+                    hitsText
+                }
             }
         }
-        .padding([.top, .bottom], 10)    
+        .padding([.top, .bottom], 10)
 
+    }
+
+    private var dateText: some View {
+        Text(suggestion.date, formatter: dateFormatter)
+            .font(.subheadline)
+            .foregroundStyle(.secondary)
+    }
+
+    private var hitsText: some View {
+        Text(Localization.Search.Text.searchHits(suggestion.resultsCount))
+            .font(.subheadline)
+            .foregroundStyle(.secondary)
     }
 }
 
@@ -84,6 +101,10 @@ struct SearchSuggestionListItem_Previews: PreviewProvider {
         }
             .preferredColorScheme(.light)
 //            .previewLayout(.fixed(width: 340, height: 100))
+
+        SearchSuggestionListItem(SearchSuggestionModel(searchTerm: "Die drei Sonnen", date: Date(), resultsCount: 23), deleteButtonLabel: Text(verbatim: "Delete search"))
+            .environment(\.dynamicTypeSize, .accessibility5)
+            .previewDisplayName("Accessibility 5")
     }
 }
 #endif
