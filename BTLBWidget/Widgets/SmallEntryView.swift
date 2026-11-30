@@ -35,12 +35,17 @@ private struct SmallContentView: View {
 
             Spacer()
 
-            Text(viewModel.daysUntilNextReturnDateText)
-                .multilineTextAlignment(.trailing)
-                .font(.largeTitle)
+            // the number and what it means are read as one: "3 days, until next expiry date"
+            VStack(alignment: .leading) {
+                Text(viewModel.daysUntilNextReturnDateText)
+                    .multilineTextAlignment(.trailing)
+                    .font(.largeTitle)
+                    .accessibilityLabel(viewModel.daysUntilNextReturnDateTextAccessibilityLabel)
 
-            Text(viewModel.daysUntilNextReturnDateSubtitle(for: widgetFamily))
-                .font(.callout)
+                Text(viewModel.daysUntilNextReturnDateSubtitle(for: widgetFamily))
+                    .font(.callout)
+            }
+            .accessibilityElement(children: .combine)
 
             Spacer()
 
@@ -52,15 +57,17 @@ private struct SmallContentView: View {
                     VStack(alignment: .leading) {
                         Text("currentness of data".localized)
                             .fontWeight(.semibold)
-                        Text(viewModel.lastUpdate, style: .offset)
+                        Text(viewModel.lastUpdate, style: .relative)
 
                     }
                     .font(.caption)
+                    .accessibilityElement(children: .combine)
                 }
 
                 Spacer()
 
                 Image(systemName: "book")
+                    .accessibilityHidden(true)
             }
         }
         .applyBackground()

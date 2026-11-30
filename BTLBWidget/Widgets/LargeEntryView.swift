@@ -73,12 +73,17 @@ private struct LargeContentView: View {
     var body: some View {
         VStack(alignment: .leading) {
 
-            Text(viewModel.daysUntilNextReturnDateText)
-                .multilineTextAlignment(.trailing)
-                .font(.largeTitle)
+            // the number and what it means are read as one: "3 days, until upcoming expiry date"
+            VStack(alignment: .leading) {
+                Text(viewModel.daysUntilNextReturnDateText)
+                    .multilineTextAlignment(.trailing)
+                    .font(.largeTitle)
+                    .accessibilityLabel(viewModel.daysUntilNextReturnDateTextAccessibilityLabel)
 
-            Text(viewModel.daysUntilNextReturnDateSubtitle(for: widgetFamily))
-                .font(.callout)
+                Text(viewModel.daysUntilNextReturnDateSubtitle(for: widgetFamily))
+                    .font(.callout)
+            }
+            .accessibilityElement(children: .combine)
 
             Spacer()
                 .frame(height: 10)
@@ -100,6 +105,7 @@ private struct LargeContentView: View {
 
             contentIf(viewModel.hasMoreItems) {
                 Text("…")
+                    .accessibilityLabel(viewModel.moreItemsAccessibilityLabel)
             }
 
             Spacer()
@@ -112,15 +118,17 @@ private struct LargeContentView: View {
                     VStack(alignment: .leading) {
                         Text("currentness of data", bundle: .localization)
                             .fontWeight(.semibold)
-                        Text(viewModel.lastUpdate, style: .offset)
+                        Text(viewModel.lastUpdate, style: .relative)
 
                     }
                     .font(.caption)
+                    .accessibilityElement(children: .combine)
                 }
 
                 Spacer()
 
                 Image(systemName: "book")
+                    .accessibilityHidden(true)
             }
         }
         .applyBackground()
