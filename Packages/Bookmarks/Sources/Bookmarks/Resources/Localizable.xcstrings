@@ -657,6 +657,48 @@
         }
       }
     },
+    "recommender button accessibility label" : {
+      "comment" : "VoiceOver and Voice Control name of the sparkles button in the bookmarks list that starts the book recommender.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Buchempfehlungen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Book recommendations"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Recomendaciones de libros"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Recommandations de livres"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Kitap önerileri"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Рекомендації книжок"
+          }
+        }
+      }
+    },
     "Recommender Error Device Clock" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -940,6 +982,48 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Рекомендації книг зараз недоступні. Спробуйте пізніше."
+          }
+        }
+      }
+    },
+    "Recommender Feedback Button" : {
+      "comment" : "Title of the button in the recommender info sheet that opens an email to send feedback about the recommender.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Feedback"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Feedback"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Comentarios"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Commentaires"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Geri bildirim"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Відгук"
           }
         }
       }

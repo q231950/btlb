@@ -66,6 +66,7 @@ struct BookmarkList<ViewModel: BookmarkListViewModelProtocol>: View {
                     } label: {
                         Image(systemName: "sparkles")
                     }
+                    .accessibilityLabel(Text("recommender button accessibility label", bundle: .module))
                 }
             }
         }
