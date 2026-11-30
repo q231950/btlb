@@ -26,10 +26,10 @@ public struct ItemAvailabilityListView: View {
                     }
                     .listStyle(.plain)
                 } else {
-                    Text("No availability information available.")
+                    Text("No availability information available.", tableName: "Search", bundle: .module)
                 }
             }
-            .navigationTitle("Availabilities")
+            .navigationTitle(Text("Availabilities", tableName: "Search", bundle: .module))
             .navigationBarTitleDisplayMode(NavigationBarItem.TitleDisplayMode.inline)
         }
     }

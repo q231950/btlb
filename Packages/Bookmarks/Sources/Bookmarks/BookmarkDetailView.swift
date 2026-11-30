@@ -28,6 +28,8 @@ struct BookmarkDetailView<ViewModel: BookmarkViewModelProtocol>: View {
                     BlurredAsyncImage(edgeLength: proxy.size.width, url: URL(string: imageUrl)) { _ in
                         EmptyView()
                     }
+                    // The cover is drawn twice and has no description; the title below says what it is.
+                    .accessibilityHidden(true)
                 }
 
                 if let title = self.viewModel.bookmark.bookmarkTitle {
@@ -36,6 +38,7 @@ struct BookmarkDetailView<ViewModel: BookmarkViewModelProtocol>: View {
                             .font(.title)
                             .padding([.leading, .trailing, .bottom], 20)
                             .multilineTextAlignment(.leading)
+                            .accessibilityAddTraits(.isHeader)
 
                         Spacer()
                     }

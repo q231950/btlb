@@ -17,9 +17,22 @@ public extension BookmarkType {
 
 public struct BadgeInfo {
     let systemImageName: String?
+    let accessibilityLabel: String?
 
-    public init(systemImageName: String?) {
+    /// - Parameters:
+    ///   - systemImageName: the symbol shown as the badge
+    ///   - accessibilityLabel: what VoiceOver says for the badge instead of the symbol's name, for example "From a loan"
+    public init(systemImageName: String?, accessibilityLabel: String? = nil) {
         self.systemImageName = systemImageName
+        self.accessibilityLabel = accessibilityLabel
+    }
+
+    var text: Text {
+        let symbol = Text("\(Image(systemName: systemImageName ?? "questionmark.app"))")
+
+        guard let accessibilityLabel else { return symbol }
+
+        return symbol.accessibilityLabel(accessibilityLabel)
     }
 }
 
@@ -75,11 +88,7 @@ public struct ItemView: View {
                     .padding(.top, 2)
             }
         }
-        .badge(
-            badgeInfo.map {
-                Text("\(Image(systemName: $0.systemImageName ?? "questionmark.app"))")
-            }
-        )
+        .badge(badgeInfo?.text)
     }
 }
 

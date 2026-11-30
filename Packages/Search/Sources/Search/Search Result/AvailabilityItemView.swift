@@ -17,6 +17,8 @@ struct AvailabilityItemView: View {
     var body: some View {
         HStack {
             Image(systemName: availability.systemName)
+                // The text says the status already.
+                .accessibilityHidden(true)
             Text(availability.label, tableName: "Search", bundle: .module)
                 .foregroundStyle(availability.textColor)
 

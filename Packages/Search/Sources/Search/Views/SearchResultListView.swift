@@ -39,14 +39,26 @@ struct SearchResultListView: View {
                     HStack {
                         Spacer()
                         ProgressView()
+                            .accessibilityLabel(progressAccessibilityLabel)
                         Spacer()
                     }
                     .listRowSeparator(.hidden)
-                    .id(UUID()) // Forces view update
+                    // A new indicator for every page that loads, so it animates again in a reused row. A new identity
+                    // on every update made VoiceOver lose its focus on the indicator.
+                    .id(viewModel.searchResults.count)
                 }
             }
         }
         .listSectionSeparator(.hidden)
         .listStyle(.plain)
+    }
+
+    /// "Searching" for the first page, "Loading more results" for the next ones
+    private var progressAccessibilityLabel: Text {
+        if viewModel.searchResults.isEmpty {
+            Text("searching accessibility label", tableName: "Search", bundle: .module)
+        } else {
+            Text("loading more results accessibility label", tableName: "Search", bundle: .module)
+        }
     }
 }

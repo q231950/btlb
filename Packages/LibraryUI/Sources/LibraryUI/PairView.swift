@@ -37,11 +37,17 @@ public struct PairView: View {
                 .handleOpenURLInApp()
         }
         .padding([.leading, .trailing, .bottom], 20)
+        // Key and value are read as one element, for example "Barcode, 123456". Links stay separately focusable.
+        .accessibilityElement(children: containsLinks ? .contain : .combine)
+    }
+
+    private var containsLinks: Bool {
+        value.hasPrefix("http://") || value.hasPrefix("https://")
     }
 
     @ViewBuilder private func valueView(_ value: String) -> some View {
         Group {
-            if value.hasPrefix("http://") || value.hasPrefix("https://") {
+            if containsLinks {
                 ForEach(value.components(separatedBy: .whitespacesAndNewlines)) { component in
                     if component.hasPrefix("http") {
                         Link(component, destination: URL(string: component)!)

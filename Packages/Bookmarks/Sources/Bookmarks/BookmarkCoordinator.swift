@@ -46,11 +46,8 @@ import Utilities
             Task { @MainActor in
                 dismiss()
 
-                guard let managedBookmark = bookmark as? NSManagedObject, let context = managedBookmark.managedObjectContext else { return }
-                let controller = BookmarkService(managedObjectContext: context)
-                try await context.perform {
-                    try controller.removeBookmark(identifier: self.bookmark.bookmarkIdentifier, title: self.bookmark.bookmarkTitle)
-                }
+                // Announces "Bookmark removed.", because the detail closes and focus lands in the list (R6).
+                await BookmarkRemover().remove(bookmark)
             }
         }
     }

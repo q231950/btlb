@@ -17,6 +17,7 @@ let package = Package(
         .package(path: "../LibraryCore"),
         .package(path: "../Persistence"),
         .package(path: "../Libraries"),
+        .package(path: "../LibraryUI"),
         .package(path: "../Localization"),
         .package(path: "../Mocks"),
         .package(path: "../TestUtilitiesCore")
@@ -28,6 +29,7 @@ let package = Package(
                 .product(name: "ArchitectureX", package: "architecture-x"),
                 "LibraryCore",
                 "Libraries",
+                "LibraryUI",
                 "Localization",
                 "Persistence"
             ]),

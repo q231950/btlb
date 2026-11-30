@@ -16,25 +16,30 @@ struct AIRecommendationInfoView: View {
 
     var body: some View {
         NavigationView {
-            VStack(alignment: .leading, spacing: 16) {
-                Text("How AI Book Recommendation Works", bundle: .module)
-                    .font(.title2)
-                    .fontWeight(.semibold)
-                    .padding(.bottom, 8)
-                
-                Text("AI Recommender Description", bundle: .module)
-                    .font(.body)
-                
-                Spacer()
+            // Scrolls, so the description can be read to the end at large text sizes, while the button stays reachable below.
+            ScrollView {
+                VStack(alignment: .leading, spacing: 16) {
+                    Text("How AI Book Recommendation Works", bundle: .module)
+                        .font(.title2)
+                        .fontWeight(.semibold)
+                        .padding(.bottom, 8)
+                        .accessibilityAddTraits(.isHeader)
 
+                    Text("AI Recommender Description", bundle: .module)
+                        .font(.body)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding()
+            }
+            .safeAreaInset(edge: .bottom) {
                 RoundedButton(style: .secondary) {
                     showsMailComposeView.toggle()
                 } _: {
-                    Text("Feedback")
+                    Text("Recommender Feedback Button", bundle: .module)
                 }
-
+                .padding()
+                .background(.bar)
             }
-            .padding()
             .navigationTitle("Recommender Title".localized(bundle: .module))
             .navigationBarTitleDisplayMode(.inline)
             .sheet(isPresented: $showsMailComposeView) {
@@ -110,6 +115,11 @@ struct AIRecommendationInfoView: View {
 #Preview {
     AIRecommendationInfoView()
         .environment(\.locale, Locale(identifier: "de"))
+}
+
+#Preview("Largest text") {
+    AIRecommendationInfoView()
+        .environment(\.dynamicTypeSize, .accessibility5)
 }
 
 #Preview("Email Content") {
