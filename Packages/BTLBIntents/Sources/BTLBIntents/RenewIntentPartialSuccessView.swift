@@ -22,6 +22,7 @@ struct RenewIntentPartialSuccessView: View {
                 .foregroundColor(Color.yellow)
                 .font(.system(size: imageSize))
                 .alignmentGuide(VerticalAlignment.firstTextBaseline) { d in d.height * offsetFactor }
+                .accessibilityHidden(true)
 
             VStack {
                 Text("only \(renewedCount) of the \(renewAttemptedCount) selected items have been renewed", bundle: .module)

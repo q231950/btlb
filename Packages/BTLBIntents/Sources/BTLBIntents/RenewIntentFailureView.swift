@@ -21,6 +21,7 @@ struct RenewIntentFailureView: View {
                 .foregroundColor(Color.red)
                 .font(.system(size: imageSize))
                 .alignmentGuide(VerticalAlignment.firstTextBaseline) { d in d.height * offsetFactor }
+                .accessibilityHidden(true)
 
             VStack {
                 Text("none of the \(renewAttemptedCount) selected items have been renewed", bundle: .module)
