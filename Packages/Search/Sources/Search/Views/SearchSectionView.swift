@@ -140,7 +140,9 @@ struct SearchSectionView: View {
                     }) {
                         viewModel.deleteSuggestion(suggestion)
                     }
-                    .foregroundColor(Color("textColor"))
+                    // Black and white like the app's "textColor", which the package could only look up in the main
+                    // bundle. Primary also keeps the most contrast with Increase Contrast.
+                    .foregroundStyle(Color.primary)
                     // One element per previous search instead of four: activating it searches again, and deleting
                     // is an action of the row. The plan keeps deleting with an action silent (R10).
                     .accessibilityElement(children: .ignore)
