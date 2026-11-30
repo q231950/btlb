@@ -22,6 +22,7 @@ struct AccountDecorationEditView<Model: AccountEditViewModeling>: View where Mod
     @State private var showsDeleteConfirmation = false
     @State var isShowingAvatarSelection = false
     @FocusState private var displayNameFieldIsFocused: Bool
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     private let onSave: () -> Void
 
     public init(_ viewModel: Model, onSave: @escaping () -> Void) {
@@ -61,7 +62,8 @@ struct AccountDecorationEditView<Model: AccountEditViewModeling>: View where Mod
             viewModel.updateValues()
         }
         .onAppear {
-            displayNameFieldIsFocused = true
+            // Focusing the field opens the keyboard and moves VoiceOver into it, which is abrupt for a person who didn't ask for it.
+            displayNameFieldIsFocused = !UIAccessibility.isVoiceOverRunning
         }
         .onDisappear {
             viewModel.save()
@@ -76,7 +78,7 @@ struct AccountDecorationEditView<Model: AccountEditViewModeling>: View where Mod
             AvatarSelectionCoordinator(currentlySelected: viewModel.avatarName, onCancel: {
                 isShowingAvatarSelection = false
             }) { avatar in
-                withAnimation(.smooth) {
+                withAnimation(reduceMotion ? nil : .smooth) {
                     viewModel.updateAvatarName(avatar)
                     isShowingAvatarSelection = false
                 }
