@@ -11,6 +11,7 @@ import SwiftUI
 import os.log
 import ArchitectureX
 import LibraryCore
+import LibraryUI
 import Persistence
 import Utilities
 
@@ -44,12 +45,20 @@ class SearchSectionViewModel: ObservableObject {
     let coordinator: SearchSectionCoordinator
     private let dependencies: SearchDependencies
     private let searchHistoryController: SearchHistoryController
+    private let announce: @MainActor (String, AnnouncementPriority) -> Void
     var currentSearchResultList: SearchResultList?
 
-    init(coordinator: SearchSectionCoordinator, library: LibraryModel, searchHistoryController: SearchHistoryController, dependencies: SearchDependencies) {
+    /// - Parameters:
+    ///   - announce: speaks a localized message with VoiceOver, for example the number of results when a search finishes
+    init(coordinator: SearchSectionCoordinator,
+         library: LibraryModel,
+         searchHistoryController: SearchHistoryController,
+         dependencies: SearchDependencies,
+         announce: @escaping @MainActor (String, AnnouncementPriority) -> Void = { Announcer.announce($0, priority: $1) }) {
         self.coordinator = coordinator
         self.library = library
         self.dependencies = dependencies
+        self.announce = announce
         self.searchHistoryController = searchHistoryController
         self.suggestions = searchHistoryController.searches.map({ SearchSuggestionModel(from: $0) })
         self.previousSearchCount = searchHistoryController.searches.count
@@ -65,15 +74,25 @@ class SearchSectionViewModel: ObservableObject {
 
         state = .searching
 
+        let searchTerm = searchText
         Task {
-            do {
-                try await self.search(for: self.searchText)
+            await performSearch(for: searchTerm)
+        }
+    }
 
-                self.state = .results
-            } catch {
-                self.technicalError = error.localizedDescription
-                state = .idle
-            }
+    /// Searches, shows the first page of results and announces how many there are, because focus stays in the
+    /// search field. A failure shows the technical error alert instead, which VoiceOver reads.
+    @MainActor func performSearch(for searchTerm: String) async {
+        do {
+            try await search(for: searchTerm)
+
+            state = .results
+
+            let announcement = SearchResultsAnnouncement(searchTerm: searchTerm, resultCount: currentSearchResultList?.maxResults ?? 0)
+            announce(announcement.message, .default)
+        } catch {
+            technicalError = error.localizedDescription
+            state = .idle
         }
     }
 

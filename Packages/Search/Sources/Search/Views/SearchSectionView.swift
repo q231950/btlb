@@ -83,23 +83,27 @@ struct SearchSectionView: View {
             }
         })
         .alert(
-            "Technical Error",
+            Text("Technical Error", tableName: "Search", bundle: .module),
             isPresented: $viewModel.showsTechnicalError,
             actions: {
-                Button("OK") {}
+                Button {} label: {
+                    Text("OK", tableName: "Search", bundle: .module)
+                }
             },
             message: {
-                Text("Search failed in this library (\(viewModel.technicalError ?? "n/a").")
+                Text("Search failed in this library (\(viewModel.technicalError ?? "")).", tableName: "Search", bundle: .module)
             }
         )
         .alert(
-            "Unsupported Library",
+            Text("Unsupported Library", tableName: "Search", bundle: .module),
             isPresented: $viewModel.showsLibrarySupportHint,
             actions: {
-                Button("OK") {}
+                Button {} label: {
+                    Text("OK", tableName: "Search", bundle: .module)
+                }
             },
             message: {
-                Text("The selected library is not supported by this app at this moment. Please select a supported library.")
+                Text("The selected library is not supported by this app at this moment. Please select a supported library.", tableName: "Search", bundle: .module)
             }
         )
         .toolbar {
@@ -131,7 +135,7 @@ struct SearchSectionView: View {
         List {
             Section {
                 ForEach(viewModel.suggestions) { suggestion in
-                    SearchSuggestionListItem(suggestion, onSelect: {
+                    SearchSuggestionListItem(suggestion, deleteButtonLabel: deleteLabel(for: suggestion), onSelect: {
                         isSearchFieldFocused = false
 
                         viewModel.searchText = suggestion.searchTerm
@@ -145,5 +149,10 @@ struct SearchSectionView: View {
             }
         }
         .listStyle(.plain)
+    }
+
+    /// "Delete search for Neuromancer"
+    private func deleteLabel(for suggestion: SearchSuggestionModel) -> Text {
+        Text("delete search history entry \(suggestion.searchTerm)", tableName: "Search", bundle: .module)
     }
 }

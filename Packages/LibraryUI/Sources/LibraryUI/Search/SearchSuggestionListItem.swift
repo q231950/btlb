@@ -13,6 +13,7 @@ import Localization
 public struct SearchSuggestionListItem: View {
 
     private let suggestion: SearchSuggestionModel
+    private let deleteButtonLabel: Text
     private let onSelect: (() -> Void)?
     private let onDelete: (() -> Void)?
     private var dateFormatter: DateFormatter = {
@@ -22,8 +23,11 @@ public struct SearchSuggestionListItem: View {
         return df
     }()
 
-    public init(_ suggestion: SearchSuggestionModel, onSelect: (() -> Void)? = nil, onDelete: (() -> Void)? = nil) {
+    /// - Parameters:
+    ///   - deleteButtonLabel: the localized name of the delete button for VoiceOver and Voice Control, for example "Delete search for Neuromancer"
+    public init(_ suggestion: SearchSuggestionModel, deleteButtonLabel: Text, onSelect: (() -> Void)? = nil, onDelete: (() -> Void)? = nil) {
         self.suggestion = suggestion
+        self.deleteButtonLabel = deleteButtonLabel
         self.onSelect = onSelect
         self.onDelete = onDelete
     }
@@ -45,8 +49,12 @@ public struct SearchSuggestionListItem: View {
                     onDelete?()
                 }) {
                     Image(systemName: "xmark.circle.fill")
+                        // At least 44 x 44 pt to tap, with the symbol where it was.
+                        .frame(minWidth: 44, minHeight: 44, alignment: .topTrailing)
+                        .contentShape(Rectangle())
                 }
                 .buttonStyle(BorderlessButtonStyle())
+                .accessibilityLabel(deleteButtonLabel)
             }
 
             HStack {
@@ -70,9 +78,9 @@ public struct SearchSuggestionListItem: View {
 struct SearchSuggestionListItem_Previews: PreviewProvider {
     static var previews: some View {
         VStack(spacing: 0) {
-            SearchSuggestionListItem(SearchSuggestionModel(searchTerm: "Die drei Sonnen Die drei Sonnen Die drei Sonnen Die drei Sonnen", date: Date(), resultsCount: 23))
+            SearchSuggestionListItem(SearchSuggestionModel(searchTerm: "Die drei Sonnen Die drei Sonnen Die drei Sonnen Die drei Sonnen", date: Date(), resultsCount: 23), deleteButtonLabel: Text(verbatim: "Delete search"))
 
-            SearchSuggestionListItem(SearchSuggestionModel(searchTerm: "Die drei Sonnen", date: Date(), resultsCount: 23))
+            SearchSuggestionListItem(SearchSuggestionModel(searchTerm: "Die drei Sonnen", date: Date(), resultsCount: 23), deleteButtonLabel: Text(verbatim: "Delete search"))
         }
             .preferredColorScheme(.light)
 //            .previewLayout(.fixed(width: 340, height: 100))

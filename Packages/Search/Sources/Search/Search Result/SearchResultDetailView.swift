@@ -133,6 +133,9 @@ struct SearchResultDetailView: View {
                     Image(systemName: title)
                 }
                 .accessibilityIdentifier("bookmark/unbookmark")
+                // A toggle with a stable name, so VoiceOver says "Bookmark, toggle, on" and speaks the new state itself.
+                .accessibilityLabel(Text("search result bookmark button accessibility label", tableName: "Search", bundle: .module))
+                .accessibilityAddTraits(bookmarked ? [.isToggle, .isSelected] : [.isToggle])
             } else {
                 ProgressView()
             }
@@ -147,6 +150,23 @@ struct SearchResultDetailView: View {
         }
         .disabled(viewModel.details == nil)
         .tint(availabilitiesButtonTint)
+        // The symbol variant shows how many copies are available, so the value says it in words.
+        .accessibilityLabel(Text("search result availability button accessibility label", tableName: "Search", bundle: .module))
+        .accessibilityValue(availabilitiesButtonAccessibilityValue)
+    }
+
+    /// The availability in words once the details are loaded, nothing while the button is disabled
+    private var availabilitiesButtonAccessibilityValue: Text {
+        guard viewModel.details != nil else { return Text(verbatim: "") }
+
+        return switch viewModel.availabilityStatus {
+        case .noneAvailable:
+            Text("search result availability none available", tableName: "Search", bundle: .module)
+        case .someAvailable:
+            Text("search result availability some available", tableName: "Search", bundle: .module)
+        case .allAvailable:
+            Text("search result availability all available", tableName: "Search", bundle: .module)
+        }
     }
 
     /// Exports the search result in a format to choose, once its details are loaded
