@@ -22,6 +22,6 @@ let package = Package(
             dependencies: ["LibraryCore", "Localization", "Persistence", "Utilities"]),
         .testTarget(
             name: "LibraryUITests",
-            dependencies: ["LibraryUI"]),
+            dependencies: ["LibraryUI", "LibraryCore"]),
     ]
 )

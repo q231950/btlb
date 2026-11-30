@@ -24,8 +24,11 @@ public struct ErrorView: View {
         NavigationView {
             ScrollView {
                 ForEach(errors) { error in
-                    HStack {
-                        Text("• \(error.localizedDescription)")
+                    HStack(alignment: .firstTextBaseline) {
+                        // The bullet is decoration, VoiceOver would read it as "bullet".
+                        Text(verbatim: "•")
+                            .accessibilityHidden(true)
+                        Text(error.localizedDescription)
                         Spacer()
                     }
                 }
@@ -43,7 +46,8 @@ public struct ErrorView: View {
             .navigationTitle(title)
         }
         .presentationDragIndicator(.visible)
-        .presentationDetents([.fraction(0.4)])
+        // Large as well, so the errors can be read at large text sizes.
+        .presentationDetents([.fraction(0.4), .large])
     }
 
     private var title: String {
@@ -67,7 +71,8 @@ extension PaperErrorInternal {
             Localization.localized(
                 "The network request has failed.",
                 in: .module)
-        default: "\(self)"
+        default:
+            Localization.localized("unknown error description", in: .module)
         }
     }
 }

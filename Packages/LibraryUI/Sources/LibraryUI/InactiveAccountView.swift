@@ -31,12 +31,13 @@ public struct InactiveAccountView: View {
         case .error:
             activationRow(text: "activation failed copy", actionTitle: "activate account retry button title")
         case .signInFailed:
-            Text("activation sign in failed".localized)
+            Text(ActivationAnnouncement.signInFailed.message)
         }
     }
 
     @ViewBuilder private func activationRow(text: String, actionTitle: String) -> some View {
-        HStack {
+        // Stacked at accessibility text sizes, where the text and the button side by side squeeze each other.
+        AdaptiveStack {
             Text(text.localized)
 
             Spacer()
@@ -45,6 +46,11 @@ public struct InactiveAccountView: View {
                 isActivating = .activating
                 Task { @MainActor in
                     isActivating = await accountActivating.activate(account)
+
+                    // The row changes its text or disappears while focus is elsewhere, so the result is announced.
+                    if let announcement = ActivationAnnouncement(state: isActivating) {
+                        Announcer.announce(announcement.message, priority: announcement.priority)
+                    }
                 }
             } label: {
                 Text(actionTitle.localized)
