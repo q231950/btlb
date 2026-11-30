@@ -4,6 +4,47 @@
     "bɪtlɪb" : {
       "shouldTranslate" : false
     },
+    "Open Source" : {
+      "comment" : "Title of the entry in the More tab that opens the Open Source screen.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open Source"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open Source"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Código abierto"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Open source"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Açık Kaynak"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Відкритий код"
+          }
+        }
+      }
+    },
     "refreshing accounts…" : {
       "extractionState" : "manual",
       "localizations" : {

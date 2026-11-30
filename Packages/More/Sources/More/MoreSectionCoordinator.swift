@@ -87,7 +87,7 @@ public enum Entry: Hashable, Identifiable {
         case .settings:
             return Localization.Titles.settings
         case .openSource:
-            return "Open Source"
+            return String(localized: "Open Source", bundle: .module)
         }
     }
 }
