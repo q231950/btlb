@@ -168,6 +168,48 @@
         }
       }
     },
+    "bookmarks filter announcement no matches" : {
+      "comment" : "Spoken by VoiceOver, at low priority, when filtering the bookmarks list leaves no bookmarks.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keine passenden Lesezeichen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No matching bookmarks."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "No hay marcadores que coincidan."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Aucun signet correspondant."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Eşleşen yer işareti yok."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Немає відповідних закладок."
+          }
+        }
+      }
+    },
     "cancel delete bookmark button" : {
       "extractionState" : "manual",
       "localizations" : {

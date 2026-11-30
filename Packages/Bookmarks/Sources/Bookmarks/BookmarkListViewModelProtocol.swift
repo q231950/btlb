@@ -17,4 +17,7 @@ public protocol BookmarkListViewModelProtocol: ObservableObject {
     func show(_ bookmark: any Bookmark, coordinator: any Coordinator)
 
     func onRecommendationButtonTap(coordinator: BookmarkListCoordinator<some BookmarkListViewModelProtocol>, bookmarks: [any LibraryCore.Bookmark])
+
+    /// Deletes the bookmark, for example from the list's swipe action, and announces it with VoiceOver.
+    @MainActor func delete(_ bookmark: any Bookmark) async
 }
