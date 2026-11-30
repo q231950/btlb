@@ -32,6 +32,7 @@ struct SignInView: View {
     @FetchRequest private var libraries: FetchedResults<Persistence.Library>
     @Environment(\.dismiss) private var dismiss
     @Environment(\.dataStackProvider) private var dataStackProvider
+    @ScaledMetric(relativeTo: .largeTitle) private var symbolSize: CGFloat = 60
 
     init(viewModel: SignInViewModel) {
         self.viewModel = viewModel
@@ -46,8 +47,10 @@ struct SignInView: View {
                     Image(systemName: "person.crop.circle.badge.plus")
                         .symbolRenderingMode(.palette)
                         .foregroundStyle(Color.init(white: 0.4), Color.secondary)
-                        .font(.system(size: 60))
+                        .font(.system(size: symbolSize))
                         .padding(.top, 60)
+                        // Decoration, the title below says what this is.
+                        .accessibilityHidden(true)
 
 
                     Text(Localization.CreateAccount.SignIn.title, bundle: .module)
@@ -58,20 +61,33 @@ struct SignInView: View {
                     librarySelectionButton
                         .padding(.bottom)
 
-                    TextField(Localization.CreateAccount.SignIn.usernamePlaceholder, text: $username)
-                        .focused($focusedField, equals: .username)
-                        .padding(.bottom)
+                    VStack(alignment: .leading, spacing: 2) {
+                        floatingLabel(Localization.CreateAccount.SignIn.usernamePlaceholder, isVisible: !username.isEmpty)
 
-                    SecureField(Localization.CreateAccount.SignIn.passwordPlaceholder, text: $password)
-                        .focused($focusedField, equals: .password)
+                        TextField(Localization.CreateAccount.SignIn.usernamePlaceholder, text: $username)
+                            .textContentType(.username)
+                            .focused($focusedField, equals: .username)
+                    }
+                    .padding(.bottom)
+
+                    VStack(alignment: .leading, spacing: 2) {
+                        floatingLabel(Localization.CreateAccount.SignIn.passwordPlaceholder, isVisible: !password.isEmpty)
+
+                        SecureField(Localization.CreateAccount.SignIn.passwordPlaceholder, text: $password)
+                            .textContentType(.password)
+                            .focused($focusedField, equals: .password)
+                    }
 
                     Spacer()
                         .frame(minHeight: 20, maxHeight: .infinity)
 
                     signInButton
                         .padding(.bottom)
-                        .disabled(viewModel.isAuthenticating ||
-                                  viewModel.library == nil || username.isEmpty || password.isEmpty)
+                        .disabled(isSignInDisabled)
+                        // Says what is missing while the button is dimmed.
+                        .accessibilityHint(isSignInDisabled && !viewModel.isAuthenticating
+                                           ? Text("account creation sign in button disabled accessibility hint", bundle: .module)
+                                           : Text(verbatim: ""))
                 }
                 .padding()
                 .frame(minHeight: geometry.size.height)
@@ -100,6 +116,20 @@ struct SignInView: View {
                 }
             }
         }
+    }
+
+    private var isSignInDisabled: Bool {
+        viewModel.isAuthenticating || viewModel.library == nil || username.isEmpty || password.isEmpty
+    }
+
+    /// The title of a field stays visible above it once there is text, a placeholder alone disappears when typing.
+    /// VoiceOver already reads the field's title, so the label is hidden from it.
+    @ViewBuilder private func floatingLabel(_ title: String, isVisible: Bool) -> some View {
+        Text(title)
+            .font(.footnote)
+            .foregroundStyle(.secondary)
+            .opacity(isVisible ? 1 : 0)
+            .accessibilityHidden(true)
     }
 
     @ViewBuilder private var signInButton: some View {

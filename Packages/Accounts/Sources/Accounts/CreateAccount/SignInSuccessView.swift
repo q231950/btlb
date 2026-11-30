@@ -52,6 +52,8 @@ struct SignInSuccessView: View {
     @Environment(\.accountActivating) private var accountActivating: AccountActivating
     @Environment(\.accountCredentialStore) private var accountCredentialStore: AccountCredentialStoring
     @Environment(\.dataStackProvider) private var dataStackProvider
+    @AccessibilityFocusState private var titleHasFocus: Bool
+    @ScaledMetric(relativeTo: .largeTitle) private var symbolSize: CGFloat = 60
 
     init(viewModel: @autoclosure @escaping () -> SignInSuccessViewModel, done: @escaping () -> Void) {
         _viewModel = StateObject(wrappedValue: viewModel())
@@ -68,8 +70,10 @@ struct SignInSuccessView: View {
                             Image(systemName: "person.crop.circle.badge.checkmark")
                                 .symbolRenderingMode(.palette)
                                 .foregroundStyle(Color.green, Color.secondary)
-                                .font(.system(size: 60))
+                                .font(.system(size: symbolSize))
                                 .padding(.top, 60)
+                                // Decoration, the title below says it.
+                                .accessibilityHidden(true)
                             Spacer()
                         }
 
@@ -79,6 +83,9 @@ struct SignInSuccessView: View {
                                 .font(.title)
                                 .bold()
                                 .padding(.bottom)
+                                // The sheet shows this screen in place of the sign in, so focus goes here instead of an announcement.
+                                .accessibilityAddTraits(.isHeader)
+                                .accessibilityFocused($titleHasFocus)
                             Spacer()
                         }
 
@@ -124,6 +131,8 @@ struct SignInSuccessView: View {
                                     Text("\(viewModel.displayName) • \(viewModel.libraryName)")
                                         .font(.caption)
                                         .italic()
+                                        // Without the bullet, which VoiceOver would read out.
+                                        .accessibilityLabel(Text(verbatim: [viewModel.displayName, viewModel.libraryName].filter { !$0.isEmpty }.joined(separator: ", ")))
                                     Spacer()
                                 }
                             }
@@ -143,7 +152,7 @@ struct SignInSuccessView: View {
                         }
 
                         if let amount = viewModel.sumOfCharges {
-                            Text(Localization.CreateAccount.Success.amountOfCharges(formattedAmount: "\(amount)€"), bundle: .module)
+                            Text(Localization.CreateAccount.Success.amountOfCharges(formattedAmount: amount.formatted(.currency(code: "EUR"))), bundle: .module)
                                 .padding([.leading, .trailing], 10)
                         } else {
                             Text(Localization.CreateAccount.Success.noChargesMessage, bundle: .module)
@@ -154,6 +163,9 @@ struct SignInSuccessView: View {
                 }
             }
             .listStyle(.plain)
+            .task {
+                titleHasFocus = true
+            }
             .navigationDestination(for: AccountEditViewModel.self, destination: { accountEditViewModel in
                 AccountDecorationEditView(accountEditViewModel) {
                     Task { @MainActor in
