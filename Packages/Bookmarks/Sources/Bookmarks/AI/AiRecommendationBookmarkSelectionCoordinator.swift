@@ -93,6 +93,7 @@ struct AiRecommendationBookmarkSelectionCoordinatorView: View {
                         } label: {
                             Image(systemName: "info.circle")
                         }
+                        .accessibilityLabel(Text("recommender info button accessibility label", bundle: .module))
                     }
                 }
                 .sheet(isPresented: $showInfo) {

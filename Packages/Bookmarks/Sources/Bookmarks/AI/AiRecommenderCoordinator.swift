@@ -41,18 +41,28 @@ class AiRecommenderViewModel: ObservableObject {
     @Published var recommendation: Recommendation?
     @Published var isLoading = true
     @Published var errorMessage: String?
+    private let announce: @MainActor (String, AnnouncementPriority) -> Void
 
-    init(_ recommender: RecommenderProtocol, titles: [String], onRecommendationSelection: @escaping (Recommendation?, BookRecommendation, CoordinatorProviding) -> Void) {
+    /// - Parameters:
+    ///   - announce: speaks a localized message with VoiceOver, for example an error that replaces the loading text
+    init(_ recommender: RecommenderProtocol,
+         titles: [String],
+         onRecommendationSelection: @escaping (Recommendation?, BookRecommendation, CoordinatorProviding) -> Void,
+         announce: @escaping @MainActor (String, AnnouncementPriority) -> Void = { Announcer.announce($0, priority: $1) }) {
         self.recommender = recommender
         self.titles = titles
+        self.announce = announce
         self.onRecommendationSelection = onRecommendationSelection
     }
 
+    /// Loads the recommendations. An error or an empty result is shown in place of the loading text, so it is
+    /// also announced; when there are recommendations the view moves focus to the first one.
     @MainActor
     func loadRecommendations() async {
         guard !titles.isEmpty else {
             errorMessage = RecommenderError.noTitles.localizedDescription
             isLoading = false
+            announceResult()
             return
         }
 
@@ -68,6 +78,13 @@ class AiRecommenderViewModel: ObservableObject {
         }
 
         isLoading = false
+        announceResult()
+    }
+
+    @MainActor private func announceResult() {
+        guard let announcement = RecommenderAnnouncement(recommendation: recommendation, errorMessage: errorMessage) else { return }
+
+        announce(announcement.message, announcement.priority)
     }
 }
 
@@ -75,6 +92,7 @@ struct AiRecommenderView: View {
     @ObservedObject var viewModel: AiRecommenderViewModel
     @Environment(\.openURL) private var openURL
     @Environment(\.coordinatorProvider) private var coordinatorProvider
+    @AccessibilityFocusState private var focusedRecommendation: BookRecommendation?
 
     var body: some View {
         VStack {
@@ -95,9 +113,13 @@ struct AiRecommenderView: View {
     }
 
     @ViewBuilder private var loadingView: some View {
-        ProgressView()
-            .padding()
-        Text("Loading recommendations…", bundle: .module)
+        // One element, so VoiceOver reads "Loading recommendations…" with the progress, not two stops.
+        VStack {
+            ProgressView()
+                .padding()
+            Text("Loading recommendations…", bundle: .module)
+        }
+        .accessibilityElement(children: .combine)
     }
 
     @ViewBuilder private var recommendationsView: some View {
@@ -120,16 +142,24 @@ struct AiRecommenderView: View {
 
                             Image(systemName: "text.page.badge.magnifyingglass")
                                 .foregroundColor(.secondary)
+                                .accessibilityHidden(true)
                         }
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
+                    .accessibilityFocused($focusedRecommendation, equals: recommendation)
                 }
             } footer: {
                 Text("Recommendation Result Description", bundle: .module)
                     .font(.footnote)
             }
+        }
+        .task {
+            // The list replaces the loading text in place, so VoiceOver focus moves to the first recommendation (R7).
+            // The short wait lets the list reach the accessibility tree before focus is set.
+            try? await Task.sleep(for: .milliseconds(500))
+            focusedRecommendation = viewModel.recommendation?.recommendations.first
         }
     }
 
@@ -143,6 +173,7 @@ struct AiRecommenderView: View {
             Image(systemName: "exclamationmark.triangle")
                 .font(.largeTitle)
                 .foregroundColor(.orange)
+                .accessibilityHidden(true)
             Text(message)
                 .multilineTextAlignment(.center)
         }
