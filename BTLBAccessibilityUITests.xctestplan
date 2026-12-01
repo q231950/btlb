@@ -26,7 +26,11 @@
   "testTargets" : [
     {
       "selectedTests" : [
-        "AccessibilityAuditTests"
+        "AccessibilityAuditTests",
+        "AccountsListAccessibilityTests",
+        "AddAccountAccessibilityTests",
+        "EditAccountAccessibilityTests",
+        "LoanDetailAccessibilityTests"
       ],
       "target" : {
         "containerPath" : "container:BTLB.xcodeproj",
