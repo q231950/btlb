@@ -3,6 +3,9 @@
 # Allow Xcode Plugins on ci
 defaults write com.apple.dt.Xcode IDESkipMacroFingerprintValidation -bool YES
 
+# Keep tap gestures from standing in for buttons, before spending time on the dependencies
+./lint_tap_gestures.sh || exit 1
+
 # Install Dependencies
 brew install rust
 
