@@ -138,6 +138,19 @@ class MockCharge: LibraryCore.Charge {
 struct ChargeRows_Previews: PreviewProvider {
 
     static var previews: some View {
+        rows
+
+        // Reason and amount are stacked from the first accessibility text size on.
+        rows
+            .environment(\.dynamicTypeSize, .accessibility3)
+            .previewDisplayName("Accessibility 3")
+
+        rows
+            .environment(\.dynamicTypeSize, .accessibility5)
+            .previewDisplayName("Accessibility 5")
+    }
+
+    private static var rows: some View {
         List {
             Section("abc") {
                 ChargeRows(charges: [

@@ -74,6 +74,8 @@ struct BookmarkDetailView<ViewModel: BookmarkViewModelProtocol>: View {
                         Image(systemName: "trash")
                     }
                     .accessibilityLabel(Text("delete bookmark button", bundle: .module))
+                    // A short name to say with Voice Control, the label works too.
+                    .accessibilityInputLabels([Text("delete bookmark button input label", bundle: .module), Text("delete bookmark button", bundle: .module)])
                     .confirmationDialog(Text("delete bookmark confirmation title", bundle: .module), isPresented: $viewModel.showsDeleteConfirmation) {
                         Button(action: {
                             Task {

@@ -54,6 +54,48 @@
         }
       }
     },
+    "change avatar button input label" : {
+      "comment" : "Short name Voice Control users can say to tap the button that changes an account's avatar.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avatar"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avatar"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Avatar"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Avatar"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Avatar"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Аватар"
+          }
+        }
+      }
+    },
     "descriptive slider accessibility value %lld days" : {
       "comment" : "VoiceOver value of a slider that selects a number of days, for example the notification time in Settings.",
       "localizations" : {

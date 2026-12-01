@@ -99,6 +99,18 @@ public struct ItemView: View {
 struct ItemViewProvider_Previews: PreviewProvider {
 
     static var previews: some View {
+        items
+
+        items
+            .environment(\.dynamicTypeSize, .accessibility3)
+            .previewDisplayName("Accessibility 3")
+
+        items
+            .environment(\.dynamicTypeSize, .accessibility5)
+            .previewDisplayName("Accessibility 5")
+    }
+
+    private static var items: some View {
         List {
             ItemView(title: "Title",
                      subtitle1: "Subtitle 1",

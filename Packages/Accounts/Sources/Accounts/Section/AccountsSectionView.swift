@@ -65,6 +65,8 @@ struct AccountsSectionView: View {
                     Image(systemName: "person.crop.circle.badge.plus")
                 }
                 .accessibilityLabel(Localization.List.newAccountButtonAccessibilityLabel)
+                // A short name to say with Voice Control, the label works too.
+                .accessibilityInputLabels([Text("add account button input label", bundle: .module), Text(Localization.List.newAccountButtonAccessibilityLabel)])
             }
         }
         .navigationDestination(for: AccountEditViewModel.self) { editViewModel in

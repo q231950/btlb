@@ -196,6 +196,15 @@ import Mocks
     .environment(\.dataStackProvider, dataStackProvider)
 }
 
+#Preview("Largest text") {
+    let dataStackProvider = DataStackProvider()
+    let inMemoryContext = dataStackProvider.inMemory()
+    return SignInSuccessView(viewModel: SignInSuccessViewModel(account: AccountMock(), identifier: inMemoryContext.0)) {
+    }
+    .environment(\.dataStackProvider, dataStackProvider)
+    .environment(\.dynamicTypeSize, .accessibility5)
+}
+
 extension DataStackProvider {
     func inMemory() -> (NSManagedObjectID, NSManagedObjectContext) {
         loadInMemory()

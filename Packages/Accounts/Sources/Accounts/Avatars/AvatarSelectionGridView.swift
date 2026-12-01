@@ -11,6 +11,7 @@ import LibraryUI
 struct AvatarSelectionGridView: View {
     @ObservedObject var viewModel: AvatarSelectionViewModel
     @Namespace private var avatarNamespace
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     
     // Grid configuration
     private let columns = [
@@ -50,7 +51,8 @@ struct AvatarSelectionGridView: View {
             }
             .onChange(of: viewModel.selectedTab) { _, newValue in
                 if let selectedAvatar = newValue {
-                    withAnimation {
+                    // Jumps without scrolling when Reduce Motion is on.
+                    withAnimation(reduceMotion ? nil : .default) {
                         scrollProxy.scrollTo(selectedAvatar, anchor: .center)
                     }
                 }
