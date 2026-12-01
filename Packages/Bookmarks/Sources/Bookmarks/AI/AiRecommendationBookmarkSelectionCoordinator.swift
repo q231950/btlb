@@ -66,7 +66,7 @@ struct AiRecommendationBookmarkSelectionCoordinatorView: View {
                                                 .foregroundColor(.green)
                                         } else {
                                             Image(systemName: "circle")
-                                                .foregroundColor(.gray)
+                                                .foregroundStyle(.secondary)
                                         }
                                     }
                                     .accessibilityHidden(true)
