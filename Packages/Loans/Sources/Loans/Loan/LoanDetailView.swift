@@ -9,6 +9,7 @@ import Foundation
 import StoreKit
 import SwiftUI
 
+import AccessibilityIdentifiers
 import BTLBSettings
 import LibraryCore
 import LibraryUI
@@ -101,6 +102,7 @@ public struct LoanDetailView<ViewModel: LibraryCore.LoanViewModel>: View {
             .accessibilityValue(renewButtonAccessibilityValue)
             // One name to say with Voice Control, while the label changes to "renewed" or "not renewable".
             .accessibilityInputLabels([Text("renew button input label", bundle: .module)])
+            .accessibilityIdentifier(AccessibilityIdentifier.LoanDetail.renew)
             .disabled(!viewModel.loan.canRenew)
             .confirmationDialog(Localization.Detail.renewalConfirmationTitle, isPresented: $viewModel.showsRenewalConfirmation) {
                 Button(action: {
@@ -138,6 +140,7 @@ public struct LoanDetailView<ViewModel: LibraryCore.LoanViewModel>: View {
             .accessibilityValue(renewButtonAccessibilityValue)
             // One name to say with Voice Control, while the label changes to "renewed" or "not renewable".
             .accessibilityInputLabels([Text("renew button input label", bundle: .module)])
+            .accessibilityIdentifier(AccessibilityIdentifier.LoanDetail.renew)
             .disabled(!viewModel.loan.canRenew)
             .confirmationDialog(Localization.Detail.renewalConfirmationTitle, isPresented: $viewModel.showsRenewalConfirmation) {
                 Button(action: {
@@ -168,6 +171,7 @@ public struct LoanDetailView<ViewModel: LibraryCore.LoanViewModel>: View {
                 }) {
                     Text("Done".localized)
                 }
+                .accessibilityIdentifier(AccessibilityIdentifier.LoanDetail.done)
             }
     }
     #endif
@@ -181,7 +185,7 @@ public struct LoanDetailView<ViewModel: LibraryCore.LoanViewModel>: View {
         } label: {
             Image(systemName: viewModel.isBookmarked ? "bookmark.fill" : "bookmark")
         }
-        .accessibilityIdentifier("bookmark/unbookmark")
+        .accessibilityIdentifier(AccessibilityIdentifier.Detail.bookmark)
         .accessibilityLabel(Text(Localization.Loans.Accessibility.bookmark))
         .accessibilityAddTraits(viewModel.isBookmarked ? [.isToggle, .isSelected] : [.isToggle])
     }

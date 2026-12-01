@@ -8,6 +8,7 @@
 import Foundation
 import SwiftUI
 import CoreData
+import AccessibilityIdentifiers
 import LibraryCore
 import LibraryUI
 import Localization
@@ -92,6 +93,7 @@ struct ChargeRows<ChargeType: LibraryCore.Charge>: View {
             }
             .font(.subheadline)
             .accessibilityElement(children: .combine)
+            .accessibilityIdentifier(AccessibilityIdentifier.Accounts.chargeRow)
         }
     }
 
@@ -106,6 +108,7 @@ struct ChargeRows<ChargeType: LibraryCore.Charge>: View {
                         .bold()
                 }
                 .accessibilityElement(children: .combine)
+                .accessibilityIdentifier(AccessibilityIdentifier.Accounts.chargesSum)
             } else {
                 Text(Localization.Charges.Text.zeroCharges)
                     .font(.subheadline)

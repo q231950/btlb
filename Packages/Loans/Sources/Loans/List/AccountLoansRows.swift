@@ -9,6 +9,7 @@ import Foundation
 import SwiftUI
 import CoreData
 
+import AccessibilityIdentifiers
 import BTLBSettings
 import LibraryCore
 import LibraryUI
@@ -55,6 +56,7 @@ private struct LoanRow: View {
         Button(action: onSelection) {
             LoanItemView(loan.objectID)
         }
+        .accessibilityIdentifier(AccessibilityIdentifier.Accounts.loanRow(barcode: loan.barcode))
         .accessibilityActions {
             if loan.canRenew {
                 Button(Localization.localized("loan row action renew")) {

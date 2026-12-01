@@ -9,6 +9,7 @@ import AppIntents
 import CoreData
 import SwiftUI
 
+import AccessibilityIdentifiers
 import LibraryCore
 import LibraryUI
 import Loans
@@ -67,6 +68,7 @@ struct AccountsSectionView: View {
                 .accessibilityLabel(Localization.List.newAccountButtonAccessibilityLabel)
                 // A short name to say with Voice Control, the label works too.
                 .accessibilityInputLabels([Text("add account button input label", bundle: .module), Text(Localization.List.newAccountButtonAccessibilityLabel)])
+                .accessibilityIdentifier(AccessibilityIdentifier.Accounts.add)
             }
         }
         .navigationDestination(for: AccountEditViewModel.self) { editViewModel in

@@ -7,6 +7,8 @@
 
 import SwiftUI
 
+import AccessibilityIdentifiers
+
 /// The header of an account's section, which opens the editor of the account when a person taps it.
 struct AccountHeaderLink<Content: View>: View {
     private let editViewModel: AccountEditViewModel
@@ -37,6 +39,6 @@ struct AccountHeaderLink<Content: View>: View {
         // A heading, so the headings rotor jumps from account to account. The hint says that it opens the account's settings.
         .accessibilityAddTraits(.isHeader)
         .accessibilityHint(Text("account header accessibility hint", bundle: .module))
-        .accessibilityIdentifier("account item")
+        .accessibilityIdentifier(AccessibilityIdentifier.Accounts.listItem)
     }
 }

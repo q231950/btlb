@@ -6,6 +6,8 @@
 //
 
 import SwiftUI
+
+import AccessibilityIdentifiers
 import LibraryUI
 
 struct AvatarSelectionGridView: View {
@@ -39,6 +41,7 @@ struct AvatarSelectionGridView: View {
                         .buttonStyle(.plain)
                         .accessibilityLabel(AccountTemplate.avatarName(imageName: avatar) ?? "")
                         .accessibilityAddTraits(isSelected ? .isSelected : [])
+                        .accessibilityIdentifier(AccessibilityIdentifier.Avatars.item(imageName: avatar))
                         .id(avatar)
                     }
                 }
