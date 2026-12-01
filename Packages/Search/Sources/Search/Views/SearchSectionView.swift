@@ -9,6 +9,7 @@
 import Foundation
 import SwiftUI
 
+import AccessibilityIdentifiers
 import ArchitectureX
 import Libraries
 import LibraryCore
@@ -118,6 +119,7 @@ struct SearchSectionView: View {
                 Text("search catalogue button input label", tableName: "Search", bundle: .module),
                 Text("search catalogue button accessibility label", tableName: "Search", bundle: .module)
             ])
+            .accessibilityIdentifier(AccessibilityIdentifier.Search.catalogue)
         }
         .navigationTitle(Text("SEARCH", tableName: "Search", bundle: .module))
     }
@@ -153,6 +155,7 @@ struct SearchSectionView: View {
                     .accessibilityElement(children: .ignore)
                     .accessibilityLabel(SearchHistoryEntryAccessibility.label(for: suggestion))
                     .accessibilityAddTraits(.isButton)
+                    .accessibilityIdentifier(AccessibilityIdentifier.Search.historyItem)
                     .accessibilityAction {
                         searchAgain(suggestion)
                     }

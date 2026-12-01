@@ -5,6 +5,7 @@
 
 import SwiftUI
 
+import AccessibilityIdentifiers
 import LibraryCore
 
 /// A menu with the formats that bookmarks and search results can be exported in. Choosing a
@@ -31,7 +32,7 @@ public struct BibliographyExportMenu: View {
                     Image(systemName: "textformat")
                 }
             }
-            .accessibilityIdentifier("export as text")
+            .accessibilityIdentifier(AccessibilityIdentifier.Export.text)
 
             // a plain String, which every receiver of text takes
             ShareLink(item: BibliographyFormatter().markdown(for: records), preview: SharePreview(name)) {
@@ -41,7 +42,7 @@ public struct BibliographyExportMenu: View {
                     Image(systemName: "number")
                 }
             }
-            .accessibilityIdentifier("export as markdown")
+            .accessibilityIdentifier(AccessibilityIdentifier.Export.markdown)
 
             let document = RISDocument(name: name, records: records)
 
@@ -52,13 +53,13 @@ public struct BibliographyExportMenu: View {
                     Image(systemName: "books.vertical")
                 }
             }
-            .accessibilityIdentifier("export as ris")
+            .accessibilityIdentifier(AccessibilityIdentifier.Export.ris)
             .accessibilityHint(Text("export format ris hint", bundle: .module))
         } label: {
             Image(systemName: "square.and.arrow.up")
         }
         .disabled(records.isEmpty)
         .accessibilityLabel(Text("export menu", bundle: .module))
-        .accessibilityIdentifier("export")
+        .accessibilityIdentifier(AccessibilityIdentifier.Export.menu)
     }
 }

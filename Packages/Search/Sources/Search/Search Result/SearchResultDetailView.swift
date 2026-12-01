@@ -7,6 +7,8 @@
 //
 
 import SwiftUI
+
+import AccessibilityIdentifiers
 import LibraryCore
 import LibraryUI
 
@@ -147,7 +149,7 @@ struct SearchResultDetailView: View {
                 }) {
                     Image(systemName: title)
                 }
-                .accessibilityIdentifier("bookmark/unbookmark")
+                .accessibilityIdentifier(AccessibilityIdentifier.Detail.bookmark)
                 // A toggle with a stable name, so VoiceOver says "Bookmark, toggle, on" and speaks the new state itself.
                 .accessibilityLabel(Text("search result bookmark button accessibility label", tableName: "Search", bundle: .module))
                 .accessibilityAddTraits(bookmarked ? [.isToggle, .isSelected] : [.isToggle])
@@ -168,6 +170,7 @@ struct SearchResultDetailView: View {
         // The symbol variant shows how many copies are available, so the value says it in words.
         .accessibilityLabel(Text("search result availability button accessibility label", tableName: "Search", bundle: .module))
         .accessibilityValue(availabilitiesButtonAccessibilityValue)
+        .accessibilityIdentifier(AccessibilityIdentifier.Search.detailAvailability)
     }
 
     /// The availability in words once the details are loaded, nothing while the button is disabled
