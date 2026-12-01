@@ -26,8 +26,7 @@ public extension Array<Result<any Loan, Error>> {
     }
 
     var successCount: Int {
-        let successfulRenewalsCount = count - errorCount
-        return Swift.min(0, successfulRenewalsCount)
+        count - errorCount
     }
 }
 

@@ -14,7 +14,8 @@ let package = Package(
     ],
     dependencies: [
         .package(path: "../LibraryCore"),
-        .package(path: "../Persistence")
+        .package(path: "../Persistence"),
+        .package(path: "../Mocks")
     ],
     targets: [
         .target(
@@ -26,6 +27,6 @@ let package = Package(
             resources: [.process("Resources")]),
         .testTarget(
             name: "BTLBIntentsTests",
-            dependencies: ["BTLBIntents"]),
+            dependencies: ["BTLBIntents", "Mocks"]),
     ]
 )
