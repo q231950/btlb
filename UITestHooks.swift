@@ -26,8 +26,8 @@ enum UITestHooks {
 
     /// The launch environment keys of the hooks, shared with the UI tests in the AccessibilityIdentifiers package.
     ///
-    /// `reset` (`YES`) deletes the Core Data store, the UserDefaults suite, the search history and the selected search
-    /// catalogue, and the stored demo password before anything reads them. `seed` names a ``Seed`` to add once the store
+    /// `reset` (`YES`) deletes the Core Data store, the UserDefaults suite, the search history, the selected search
+    /// catalogue and avatar selection style, and the stored demo password before anything reads them. `seed` names a ``Seed`` to add once the store
     /// is loaded, for example `demo`.
     typealias Key = UITestLaunch.Key
 
@@ -64,6 +64,9 @@ enum UITestHooks {
 
         // the search catalogue selection, see `LibraryManager` and `SearchSectionViewModel`
         UserDefaults.standard.removeObject(forKey: "search_Library")
+
+        // grid or page-style list in the avatar selection, see `AvatarSelectionContainerView`
+        UserDefaults.standard.removeObject(forKey: "avatarSelectionViewType")
 
         // the search history, see `SearchHistoryController`
         NSUbiquitousKeyValueStore.default.removeObject(forKey: "searches")
