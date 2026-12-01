@@ -15,7 +15,7 @@ public struct BibliographyExportMenu: View {
     private let records: [BibliographicRecord]
 
     /// - parameter name: the title of what is exported, which names the share preview and the
-    ///   Zotero file
+    ///   RIS file
     /// - parameter records: what is exported, the menu is disabled without any
     public init(name: String, records: [BibliographicRecord]) {
         self.name = name
@@ -43,16 +43,17 @@ public struct BibliographyExportMenu: View {
             }
             .accessibilityIdentifier("export as markdown")
 
-            let document = ZoteroRDFDocument(name: name, records: records)
+            let document = RISDocument(name: name, records: records)
 
             ShareLink(item: document, preview: SharePreview(document.fileName)) {
                 Label {
-                    Text(verbatim: "Zotero")
+                    Text(verbatim: "RIS (Citavi, Zotero)")
                 } icon: {
                     Image(systemName: "books.vertical")
                 }
             }
-            .accessibilityIdentifier("export for zotero")
+            .accessibilityIdentifier("export as ris")
+            .accessibilityHint(Text("export format ris hint", bundle: .module))
         } label: {
             Image(systemName: "square.and.arrow.up")
         }
