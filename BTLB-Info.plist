@@ -141,6 +141,27 @@
 		<dict>
 			<key>UTTypeConformsTo</key>
 			<array>
+				<string>public.text</string>
+			</array>
+			<key>UTTypeDescription</key>
+			<string>RIS reference file</string>
+			<key>UTTypeIdentifier</key>
+			<string>com.researchsoft.ris</string>
+			<key>UTTypeTagSpecification</key>
+			<dict>
+				<key>public.filename-extension</key>
+				<array>
+					<string>ris</string>
+				</array>
+				<key>public.mime-type</key>
+				<array>
+					<string>application/x-research-info-systems</string>
+				</array>
+			</dict>
+		</dict>
+		<dict>
+			<key>UTTypeConformsTo</key>
+			<array>
 				<string>public.xml</string>
 			</array>
 			<key>UTTypeDescription</key>
