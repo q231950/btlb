@@ -53,7 +53,7 @@ User-facing, as listed in `Changelog.md` 2.31.0:
 
 | Change | PR |
 |---|---|
-| Export a bookmark, all bookmarks or a search result as text, Markdown or Zotero RDF, via the share sheet | #40 (open) |
+| Export a bookmark, all bookmarks or a search result as text, Markdown or RIS, via the share sheet | #40 (open) |
 | Search starts with "Berlin – Staatsbibliothek Preußischer Kulturbesitz" until the user chooses another library (was "Hamburg – Bücherhallen") | default-search-library-berlin |
 | Sign in to "Hamburg – Staats und Universitätsbibliothek Hamburg" works again, via PAIA (`paper` pinned to `6738dfd`, q231950/paper#22) | #47, merged via #46 |
 | Sign in and search work at many other GBV libraries that support PAIA, not only Hamburg (`paper` at `b8a3264`, q231950/paper#23) | #50 |
@@ -68,18 +68,18 @@ Not user-facing:
 
 ### What #40 adds (code)
 
-- `LibraryCore/ZoteroRDF/`: `BibliographicRecord`, `BibliographicRecordMapper` (maps the
+- `LibraryCore/Bibliography/`: `BibliographicRecord`, `BibliographicRecordMapper` (maps the
   label/value details of bookmarks and search results to a record: title, creators, ISBN, DOI,
-  publisher, year, call number, library, URL …), `ZoteroRDFWriter`, `ZoteroRDFDocument`
-  (`Transferable`, writes a `.rdf` file).
+  publisher, year, call number, library, URL …), `RISWriter` and `RISDocument` (in `LibraryCore/RIS/`,
+  `Transferable`, writes a `.ris` file).
 - `LibraryCore/Export/`: `BibliographyFormatter` (plain text and Markdown), `BibliographyText`
   (`Transferable`: RTF with bold titles and links, plain text fallback).
 - `LibraryUI/BibliographyExportMenu.swift`: the menu (icon `square.and.arrow.up`, accessibility
-  label "Export") with three `ShareLink`s: **Text**, **Markdown**, **Zotero**. Disabled when there
+  label "Export") with three `ShareLink`s: **Text**, **Markdown**, **RIS**. Disabled when there
   is nothing to export.
 - Placed in `BookmarkListView.swift`, `BookmarkDetailView.swift` and `SearchResultDetailView.swift`.
-- Tests: `BibliographicRecordMapperTests`, `BibliographyFormatterTests`, `ZoteroRDFWriterTests`
-  (LibraryCore). Not run here (see section 7).
+- Tests: `BibliographicRecordMapperTests`, `BibliographyFormatterTests`, `RISWriterTests`,
+  `RISDocumentTests` (LibraryCore). Not run here (see section 7).
 
 ---
 
@@ -104,9 +104,9 @@ Welcome, students of Universität Hamburg! Access to the Staatsbibliothek und Un
 
 New in BTLB: export your bookmarks and search results.
 
-Tap the share button on a bookmark, in your list of bookmarks or on a search result and choose a format: text, Markdown or Zotero. Then share it with another app, in a message or via AirDrop to your Mac.
+Tap the share button on a bookmark, in your list of bookmarks or on a search result and choose a format: text, Markdown or RIS. Then share it with another app, in a message or via AirDrop to your Mac.
 
-The Zotero file imports straight into Zotero on your Mac, so your sources are ready for your next paper.
+The RIS file imports into Citavi, Zotero and other reference managers on your Mac (in Zotero via File > Import), so your sources are ready for your next paper.
 
 New to BTLB? Search now starts with the Staatsbibliothek zu Berlin. Tap the library button to choose another library.
 
@@ -120,9 +120,9 @@ Willkommen, Studierende der Universität Hamburg! Der Zugang zur Staatsbibliothe
 
 Neu in BTLB: Exportiere deine Lesezeichen und Suchergebnisse.
 
-Tippe bei einem Lesezeichen, in deiner Lesezeichenliste oder bei einem Suchergebnis auf den Teilen-Button und wähle ein Format: Text, Markdown oder Zotero. Dann teilst du es mit einer anderen App, in einer Nachricht oder per AirDrop mit deinem Mac.
+Tippe bei einem Lesezeichen, in deiner Lesezeichenliste oder bei einem Suchergebnis auf den Teilen-Button und wähle ein Format: Text, Markdown oder RIS. Dann teilst du es mit einer anderen App, in einer Nachricht oder per AirDrop mit deinem Mac.
 
-Die Zotero-Datei importierst du direkt in Zotero auf deinem Mac, so sind deine Quellen bereit für die nächste Hausarbeit.
+Die RIS-Datei importierst du auf deinem Mac in Citavi, Zotero und andere Literaturverwaltungen (in Zotero über Datei > Importieren), so sind deine Quellen bereit für die nächste Hausarbeit.
 
 Neu bei BTLB? Die Suche startet jetzt mit der Staatsbibliothek zu Berlin. Tippe auf den Bibliotheks-Button, um eine andere Bibliothek zu wählen.
 
@@ -136,9 +136,9 @@ Danke, dass du BTLB nutzt, und viel Erfolg im Studium!
 
 Novedad en BTLB: exporta tus marcadores y resultados de búsqueda.
 
-Toca el botón de compartir en un marcador, en tu lista de marcadores o en un resultado de búsqueda y elige un formato: texto, Markdown o Zotero. Después compártelo con otra app, en un mensaje o por AirDrop con tu Mac.
+Toca el botón de compartir en un marcador, en tu lista de marcadores o en un resultado de búsqueda y elige un formato: texto, Markdown o RIS. Después compártelo con otra app, en un mensaje o por AirDrop con tu Mac.
 
-El archivo de Zotero se importa directamente en Zotero en tu Mac, así tus fuentes están listas para tu próximo trabajo.
+El archivo RIS se importa en tu Mac en Citavi, Zotero y otros gestores de referencias (en Zotero con Archivo > Importar), así tus fuentes están listas para tu próximo trabajo.
 
 ¿Eres nuevo en BTLB? La búsqueda empieza ahora con la Staatsbibliothek zu Berlin. Toca el botón de la biblioteca para elegir otra biblioteca.
 
@@ -152,9 +152,9 @@ Bienvenue aux étudiantes et étudiants de l'Universität Hamburg ! L'accès à 
 
 Nouveau dans BTLB : exportez vos signets et vos résultats de recherche.
 
-Touchez le bouton de partage sur un signet, dans votre liste de signets ou sur un résultat de recherche, puis choisissez un format : texte, Markdown ou Zotero. Partagez-le ensuite avec une autre app, dans un message ou par AirDrop vers votre Mac.
+Touchez le bouton de partage sur un signet, dans votre liste de signets ou sur un résultat de recherche, puis choisissez un format : texte, Markdown ou RIS. Partagez-le ensuite avec une autre app, dans un message ou par AirDrop vers votre Mac.
 
-Le fichier Zotero s'importe directement dans Zotero sur votre Mac : vos sources sont prêtes pour votre prochain travail.
+Le fichier RIS s'importe sur votre Mac dans Citavi, Zotero et d'autres logiciels de gestion bibliographique (dans Zotero via Fichier > Importer) : vos sources sont prêtes pour votre prochain travail.
 
 Nouveau sur BTLB ? La recherche commence désormais avec la Staatsbibliothek zu Berlin. Touchez le bouton de la bibliothèque pour en choisir une autre.
 
@@ -168,9 +168,9 @@ Universität Hamburg öğrencileri, hoş geldiniz! Staatsbibliothek und Universi
 
 BTLB'de yeni: Yer işaretlerinizi ve arama sonuçlarınızı dışa aktarın.
 
-Bir yer işaretinde, yer işaretleri listenizde veya bir arama sonucunda paylaş düğmesine dokunun ve bir biçim seçin: metin, Markdown veya Zotero. Ardından başka bir uygulamayla, bir mesajla ya da AirDrop ile Mac'inizle paylaşın.
+Bir yer işaretinde, yer işaretleri listenizde veya bir arama sonucunda paylaş düğmesine dokunun ve bir biçim seçin: metin, Markdown veya RIS. Ardından başka bir uygulamayla, bir mesajla ya da AirDrop ile Mac'inizle paylaşın.
 
-Zotero dosyası doğrudan Mac'inizdeki Zotero'ya aktarılabilir; böylece kaynaklarınız bir sonraki ödeviniz için hazır olur.
+RIS dosyası Mac'inizde Citavi, Zotero ve diğer kaynak yöneticilerine aktarılabilir (Zotero'da Dosya > İçe Aktar ile); böylece kaynaklarınız bir sonraki ödeviniz için hazır olur.
 
 BTLB'de yeni misiniz? Arama artık Staatsbibliothek zu Berlin ile başlıyor. Başka bir kütüphane seçmek için kütüphane düğmesine dokunun.
 
@@ -184,9 +184,9 @@ BTLB'yi kullandığınız için teşekkürler, derslerinizde başarılar!
 
 Нове в BTLB: експортуйте закладки та результати пошуку.
 
-Торкніться кнопки «Поділитися» в закладці, у списку закладок або в результаті пошуку та виберіть формат: текст, Markdown або Zotero. Потім поділіться ним з іншою програмою, у повідомленні або через AirDrop зі своїм Mac.
+Торкніться кнопки «Поділитися» в закладці, у списку закладок або в результаті пошуку та виберіть формат: текст, Markdown або RIS. Потім поділіться ним з іншою програмою, у повідомленні або через AirDrop зі своїм Mac.
 
-Файл Zotero можна одразу імпортувати в Zotero на вашому Mac, тож ваші джерела будуть готові до наступної роботи.
+Файл RIS можна імпортувати на вашому Mac в Citavi, Zotero та інші менеджери бібліографії (у Zotero через Файл > Імпорт), тож ваші джерела будуть готові до наступної роботи.
 
 Вперше в BTLB? Пошук тепер починається зі Staatsbibliothek zu Berlin. Торкніться кнопки бібліотеки, щоб вибрати іншу бібліотеку.
 
@@ -237,7 +237,7 @@ The texts call the export button the "share button" because it shows the share i
 
 | Where | Button | What's exported |
 |---|---|---|
-| Bookmarks tab, list | share icon in the navigation bar, top right, next to the sparkles (AI) button. Only shown when there is at least one bookmark | all bookmarks **in the list**, i.e. only those matching the search field if there is a search. Name "Bookmarks" (localized), Zotero file e.g. `Bookmarks.rdf` |
+| Bookmarks tab, list | share icon in the navigation bar, top right, next to the sparkles (AI) button. Only shown when there is at least one bookmark | all bookmarks **in the list**, i.e. only those matching the search field if there is a search. Name "Bookmarks" (localized), RIS file e.g. `Bookmarks.ris` |
 | Bookmark detail | share icon in the toolbar, next to the trash button | that bookmark. Name and file name from its title |
 | Search result detail | share icon in the toolbar, top left, after the bookmark and availability buttons | that result. **Disabled (greyed out) until the result's details have loaded** |
 
@@ -247,8 +247,8 @@ Tapping the icon opens a menu with three formats. Each opens the iOS share sheet
   number, URL). Apps that take rich text (Notes, Mail) get bold titles and links (RTF); others
   get plain text.
 - **Markdown**: the same as a Markdown string.
-- **Zotero**: a Zotero RDF file (`<title>.rdf`, `application/rdf+xml`), to save to Files, AirDrop
-  to a Mac and import there via Zotero's File → Import. Zotero isn't needed on the iPhone/iPad.
+- **RIS**: a RIS file (`<title>.ris`, `application/x-research-info-systems`), to save to Files, AirDrop
+  to a Mac and import there into Citavi, Zotero (File → Import) or another reference manager. None of them is needed on the iPhone/iPad.
 
 ### Review notes (ready to paste into "Notes")
 
@@ -256,14 +256,14 @@ Tapping the icon opens a menu with three formats. Each opens the iOS share sheet
 BTLB shows the loans and charges of library accounts at German libraries (Staatsbibliothek zu Berlin and libraries of the GBV network), lets you renew loans and search the library catalogue.
 
 NEW IN 2.31.0: EXPORT
-Bookmarks and search results can be exported as text, Markdown or a Zotero file (Zotero is a free reference manager for researchers). Export happens entirely on the device: the app sends nothing anywhere. The iOS share sheet opens and you choose where the export goes.
+Bookmarks and search results can be exported as text, Markdown or a RIS file (RIS is a file format that reference managers like Citavi and Zotero import). Export happens entirely on the device: the app sends nothing anywhere. The iOS share sheet opens and you choose where the export goes.
 
 How to try it:
 1. Search tab (magnifying glass): search e.g. "Kafka" in "Berlin – Staatsbibliothek Preußischer Kulturbesitz", the library search starts with (the library button shows it), and open a result.
-2. Wait until the details have loaded, then tap the share icon at the top (next to the bookmark and availability buttons). Choose "Text", "Markdown" or "Zotero". The share sheet opens; e.g. tap "Copy", "Notes" or "Save to Files".
+2. Wait until the details have loaded, then tap the share icon at the top (next to the bookmark and availability buttons). Choose "Text", "Markdown" or "RIS". The share sheet opens; e.g. tap "Copy", "Notes" or "Save to Files".
 3. Tap the bookmark button to bookmark the result. You can also bookmark a loan of the demo account (see below).
 4. Bookmarks tab: the share icon at the top right exports all bookmarks shown in the list. Open a bookmark: the share icon next to the trash button exports that bookmark.
-The Zotero option creates an .rdf file which can be imported into the Zotero desktop app (File > Import). Zotero is not needed to test the export; saving the file to Files shows that it works.
+The RIS option creates a .ris file which can be imported into reference managers such as Citavi or the Zotero desktop app (Zotero: File > Import). No reference manager is needed to test the export; saving the file to Files shows that it works.
 
 DEMO ACCOUNT
 You don't need a real library card. A built-in demo account works at every library that can be selected for sign-in. It never contacts a library and shows made-up data.
@@ -315,7 +315,7 @@ end-to-end run with a TestFlight build on a real device.
   only handed to the iOS share sheet, and the user picks the recipient. Apple doesn't count
   user-initiated sharing via the share sheet as collection by the developer. **No change to the
   App Privacy answers** is needed for 2.31.0.
-- The Zotero file is written to `FileManager.default.temporaryDirectory/ZoteroRDF/<UUID>/` and not
+- The RIS file is written to `FileManager.default.temporaryDirectory/RIS/<UUID>/` and not
   deleted afterwards (iOS purges `tmp`). Not a privacy issue (app sandbox), just leftover files.
 - No new permissions or usage-description strings (no photo library, contacts, files access).
 - **`PrivacyInfo.xcprivacy`:** no new required-reason APIs. Writing a file to the temporary
@@ -357,15 +357,15 @@ No analytics, crash reporting, advertising or tracking SDKs, no IDFA.
 
 | Key | Value |
 |---|---|
-| `UTTypeIdentifier` | `org.w3.rdf-xml` |
-| `UTTypeDescription` | RDF/XML |
-| `UTTypeConformsTo` | `public.xml` |
-| extension / MIME | `rdf` / `application/rdf+xml` |
+| `UTTypeIdentifier` | `com.researchsoft.ris` |
+| `UTTypeDescription` | RIS reference file |
+| `UTTypeConformsTo` | `public.text` |
+| extension / MIME | `ris` / `application/x-research-info-systems` |
 
-It matches `UTType(importedAs: "org.w3.rdf-xml", conformingTo: .xml)` in `ZoteroRDFDocument.swift`,
-so shared files get the `.rdf` extension. **Imported**, not exported, is right: BTLB doesn't own
-the RDF format. There's no `CFBundleDocumentTypes` / `LSSupportsOpeningDocumentsInPlace`, so BTLB
-does **not** claim to open `.rdf` files and won't show up in "Open in…". Nothing for App Review to
+It matches `UTType(importedAs: "com.researchsoft.ris", conformingTo: .text)` in `RISDocument.swift`,
+so shared files get the `.ris` extension. **Imported**, not exported, is right: BTLB doesn't own
+the RIS format. There's no `CFBundleDocumentTypes` / `LSSupportsOpeningDocumentsInPlace`, so BTLB
+does **not** claim to open `.ris` files and won't show up in "Open in…". Nothing for App Review to
 ask about. No other plist keys change.
 
 ### Localized strings for the export (#40)
@@ -378,7 +378,7 @@ ask about. No other plist keys change.
 | `export format text` | Text | Text | Texto | Texte | Metin | Текст |
 | `export menu` (VoiceOver label) | Export | Exportieren | Exportar | Exporter | Dışa aktar | Експортувати |
 
-"Markdown" and "Zotero" are shown verbatim (`Text(verbatim:)`, names). The list export's name uses
+"Markdown" and "RIS" are shown verbatim (`Text(verbatim:)`, names). The list export's name uses
 the existing `Localization.Titles.bookmarks`. No missing translations.
 
 ### Export compliance
@@ -416,7 +416,7 @@ the existing `Localization.Titles.bookmarks`. No missing translations.
   data protection. **Check:** App Attest capability enabled on the App ID (#37).
 - `NSAllowsArbitraryLoads = true` (some library servers are plain HTTP). Have a one-line reason
   ready ("library servers that don't support HTTPS").
-- New in 2.31.0: the `org.w3.rdf-xml` imported type (above).
+- New in 2.31.0: the `com.researchsoft.ris` imported type (above).
 
 ### Localizations
 
@@ -434,10 +434,10 @@ the existing `Localization.Titles.bookmarks`. No missing translations.
 - [ ] Merge PR #40 (resolve the trivial `Changelog.md` conflict, section 2) and this PR into `main`
 - [ ] Archive 2.31.0 with Xcode Cloud from `main`; check the version is 2.31.0 and note the build number
 - [ ] Tag the release (e.g. `v2.31.0`)
-- [ ] Run #40's LibraryCore tests (`BibliographicRecordMapperTests`, `BibliographyFormatterTests`, `ZoteroRDFWriterTests`) in Xcode
+- [ ] Run #40's LibraryCore tests (`BibliographicRecordMapperTests`, `BibliographyFormatterTests`, `RISWriterTests`, `RISDocumentTests`) in Xcode
 - [ ] Run `LibraryManagerTests` (Libraries package) in Xcode for the Berlin default search library
 - [ ] Fresh install: the search tab starts with "Berlin – Staatsbibliothek Preußischer Kulturbesitz"; an update from 2.30.0 keeps the search library it had
-- [ ] TestFlight on a real iOS 26 device: export from bookmark list, bookmark detail and a search result in all three formats; Copy, Notes, Mail, Save to Files, AirDrop to a Mac; import the `.rdf` in Zotero on a Mac
+- [ ] TestFlight on a real iOS 26 device: export from bookmark list, bookmark detail and a search result in all three formats; Copy, Notes, Mail, Save to Files, AirDrop to a Mac; import the `.ris` in Citavi and in Zotero on a Mac
 - [ ] TestFlight: demo sign-in, renew, refresh, search (Berlin), bookmark, AI recommendations, widget, Siri renewal (#39 touched the renewal intent view and widget)
 - [ ] Revoke / rotate the **old OpenRouter API key** that shipped inside 2.28.0 / 2.29.0 (#37), if not done yet
 - [ ] Xcode Cloud workflow: delete the old `OPEN_ROUTER_API_KEY` environment variable (#37), if not done yet
@@ -465,14 +465,14 @@ the existing `Localization.Titles.bookmarks`. No missing translations.
    `BibliographyExportMenu` builds the Markdown string, each time the view's body is evaluated,
    not only when the menu is used. Fine for a few dozen bookmarks; could be slow with hundreds.
    Not a review issue.
-4. **Temporary `.rdf` files are never deleted** (`tmp/ZoteroRDF/<UUID>/`). iOS cleans `tmp` up
+4. **Temporary `.ris` files are never deleted** (`tmp/RIS/<UUID>/`). iOS cleans `tmp` up
    eventually. Cosmetic.
-5. **Zotero name in the What's New text.** Naming a third-party product to describe compatibility
-   is normally fine; the texts don't suggest an affiliation. Low risk.
+5. **Citavi and Zotero names in the What's New text.** Naming a third-party product to describe compatibility
+   is normally fine; the texts don't suggest an affiliation. Low risk. (Zotero RDF export was replaced by RIS before release, assuming 2.31.0 has not shipped; if it has, this needs its own release note.)
 6. **Not tested here:** #40's tests and the UI weren't run (no Xcode or simulator on this
    machine; `LibraryCore` now imports `UIKit` and `CoreTransferable`, so it doesn't build on
    Linux). No UI test covers the export menu, though it has accessibility identifiers
-   (`export`, `export as text`, `export as markdown`, `export for zotero`).
+   (`export`, `export as text`, `export as markdown`, `export as ris`).
 7. `Packages/Search` imports `LibraryUI` (already on `main`, now also for the export menu) without
    listing it in `Search/Package.swift`. It builds in the app because Xcode resolves the package
    anyway; `swift build` of the Search package alone would fail. Pre-existing, not new in #40.
@@ -501,5 +501,5 @@ the existing `Localization.Titles.bookmarks`. No missing translations.
 
 Things I could not verify here: building or running the app or tests, the Xcode Cloud workflow,
 App Store Connect and developer portal state, what 2.30.0 was actually built from, the
-neoneon.dev server and OpenRouter retention settings, and an import of the generated `.rdf` file
-into Zotero.
+neoneon.dev server and OpenRouter retention settings, and an import of the generated `.ris` file
+into Citavi and Zotero.
