@@ -102,6 +102,8 @@ struct AccountEditView: View {
                     Image(systemName: "trash")
                 }
                 .accessibilityLabel(Localization.Detail.deleteButtonTitle)
+                // A short name to say with Voice Control, the label works too.
+                .accessibilityInputLabels([Text("delete account button input label", bundle: .module), Text(Localization.Detail.deleteButtonTitle)])
             }
         }
         .navigationTitle(Text(Localization.Detail.title))

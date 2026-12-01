@@ -1918,6 +1918,48 @@
         }
       }
     },
+    "search catalogue button input label" : {
+      "comment" : "Short name Voice Control users can say to tap the button that opens the selection of the library catalogue to search in.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Katalog"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Catalogue"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Catálogo"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Catalogue"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Katalog"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Каталог"
+          }
+        }
+      }
+    },
     "Search failed in this library (%@)." : {
       "comment" : "Message of the alert shown when a search failed. The text in parentheses is the error's description.",
       "extractionState" : "manual",

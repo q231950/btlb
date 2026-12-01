@@ -28,6 +28,8 @@ struct AvatarSelectionContainerView: View {
                                 Image(systemName: "squares.below.rectangle")
                             }
                             .accessibilityLabel(Text("Switch to list view", bundle: .module))
+                            // A short name to say with Voice Control, the label works too.
+                            .accessibilityInputLabels([Text("list view button input label", bundle: .module), Text("Switch to list view", bundle: .module)])
                         }
                     }
             } else {
@@ -40,6 +42,8 @@ struct AvatarSelectionContainerView: View {
                                 Image(systemName: "rectangle.grid.2x2")
                             }
                             .accessibilityLabel(Text("Switch to grid view", bundle: .module))
+                            // A short name to say with Voice Control, the label works too.
+                            .accessibilityInputLabels([Text("grid view button input label", bundle: .module), Text("Switch to grid view", bundle: .module)])
                         }
                     }
             }

@@ -45,6 +45,8 @@ struct AboutSectionView: View {
                     Image(systemName: "star.bubble")
                 })
                 .accessibilityLabel(Text("write a review accessibility label", bundle: .module))
+                // A short name to say with Voice Control, the label works too.
+                .accessibilityInputLabels([Text("write a review button input label", bundle: .module), Text("write a review accessibility label", bundle: .module)])
             }
         }
     }
