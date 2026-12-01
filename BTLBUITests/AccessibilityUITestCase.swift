@@ -131,6 +131,23 @@ class AccessibilityUITestCase: XCTestCase {
         return element
     }
 
+    /// Waits until the element matches a predicate and fails if it doesn't, for example for a label or a selected state
+    /// that changes after a tap: `NSPredicate(format: "label == %@", "verlängert")`, `NSPredicate(format: "isSelected == true")`
+    /// or `NSPredicate(format: "exists == false")`.
+    func waitFor(_ element: XCUIElement,
+                 toMatch predicate: NSPredicate,
+                 timeout: TimeInterval = 10,
+                 file: StaticString = #filePath,
+                 line: UInt = #line) {
+        let expectation = XCTNSPredicateExpectation(predicate: predicate, object: element)
+        let result = XCTWaiter().wait(for: [expectation], timeout: timeout)
+
+        XCTAssertEqual(result, .completed,
+                       "\(element) doesn't match \(predicate.predicateFormat) after \(timeout) seconds",
+                       file: file,
+                       line: line)
+    }
+
     /// Scrolls the first scrollable container until the element can be hit, first up, then down, and fails if it can't be hit.
     ///
     /// - Parameters:
