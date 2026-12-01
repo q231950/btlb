@@ -4,7 +4,7 @@ Status: **implemented, not built or verified on a Mac.** Steps 2 to 6 are done, 
 
 Decisions taken while implementing (the open questions below were not answered by the person, so the plan's defaults were used):
 - RIS **replaces** Zotero RDF (open question 1). The menu is Text, Markdown, RIS.
-- Label "RIS" with the accessibility hint "Imports into Citavi and Zotero" (localized key `export format ris hint`, six languages).
+- Label **"RIS (Citavi, Zotero)"** (open question 2, decided: the menu itself says what the file imports into), verbatim and not localized, with the accessibility hint "Imports into Citavi and Zotero" kept (localized key `export format ris hint`, six languages).
 - Encoding: UTF-8 **without** a byte order mark (a BOM breaks some importers). Line endings: **CRLF**, as the RIS specification says; Citavi and Zotero both read LF as well, so this is the conservative choice, to be confirmed in the spike.
 - Mapping: `TI`, `AU` (authors), `A2` (editors), `PY`, `PB`, `CY`, `SN` (ISBN), `DO`, `LA`, `ET`, `T2` (series), `KW` per tag, `AB`, `CN`, `UR`, `DB`. Translators, contributors, number of pages and series number go to `N1` notes ("Translator: Last, First", "Pages: 299", "Series number: Band 2"), plus one `N1` per line of `extra`. `A2` versus `ED` for editors is unverified.
 - UTType `com.researchsoft.ris` conforming to `public.text`, imported in `BTLB-Info.plist`, extension `ris`, MIME `application/x-research-info-systems`. Fallback file name base "Bibliography".
@@ -45,7 +45,7 @@ Citavi's import assistant reads files in RIS, BibTeX, EndNote (tagged / ENW), an
 | Citavi project / Citavi's own exchange format | Lossless. | Proprietary and undocumented, can change between Citavi versions. Not worth the risk. |
 | Keep Zotero RDF | Richest for Zotero, nothing new to write. | Citavi can't import it, and it would be a second writer and document to maintain. This is the alternative to "replace", see open question 1. |
 
-**Choice: RIS, replacing Zotero RDF.** It is the most reliable route into Citavi, imports into Zotero as well, can be implemented as a small pure writer on the existing `BibliographicRecord`, and is testable on text. The menu entry is labelled "RIS" (proposal, see open question 2) and the file is a plain `.ris`.
+**Choice: RIS, replacing Zotero RDF.** It is the most reliable route into Citavi, imports into Zotero as well, can be implemented as a small pure writer on the existing `BibliographicRecord`, and is testable on text. The menu entry is labelled "RIS (Citavi, Zotero)" (decided, see open question 2) and the file is a plain `.ris`.
 
 ## Proposed code changes
 
@@ -59,18 +59,18 @@ RIS is added in `LibraryCore` and the Zotero RDF code is removed. The format-neu
    - The file name cleaning (`fileName(for:)`) is **kept in `RISDocument`** by moving it over from `ZoteroRDFDocument`, with extension `.ris` and fallback base name "Bibliography" (was "Zotero"; pick a neutral name). With only one document there is nothing to share, so no `ExportFileName` helper and no generic `BibliographyFileDocument`.
 3. UTType for RIS: there is no public Apple type. Use `UTType(importedAs: "com.researchsoft.ris", conformingTo: .text)` or similar, with extension `ris` and MIME `application/x-research-info-systems`. The identifier is to be settled in Step 1 (see risks). Like RDF it is **imported**, with no `CFBundleDocumentTypes`, so BTLB doesn't claim to open `.ris` files.
 4. `BTLB-Info.plist`: **replace** the `org.w3.rdf-xml` entry in `UTImportedTypeDeclarations` by the RIS one (the RDF one is only used by the Zotero export). The array stays with one entry.
-5. `Packages/LibraryUI/Sources/LibraryUI/BibliographyExportMenu.swift`: replace the Zotero `ShareLink` by one with `RISDocument`, label `Text(verbatim: "RIS")`, icon `books.vertical` (the Zotero one can stay), identifier `export as ris` (replaces `export for zotero`, in line with `export as text` and `export as markdown`). Order: text, Markdown, RIS. Add an accessibility hint saying that the file imports into Citavi and Zotero (a localized key, see Localization), and adjust the doc comment ("the Zotero file" becomes "the RIS file"). Nothing else in the repository refers to `export for zotero` (no UI test uses it).
+5. `Packages/LibraryUI/Sources/LibraryUI/BibliographyExportMenu.swift`: replace the Zotero `ShareLink` by one with `RISDocument`, label `Text(verbatim: "RIS (Citavi, Zotero)")`, icon `books.vertical` (the Zotero one can stay), identifier `export as ris` (replaces `export for zotero`, in line with `export as text` and `export as markdown`). Order: text, Markdown, RIS. Add an accessibility hint saying that the file imports into Citavi and Zotero (a localized key, see Localization), and adjust the doc comment ("the Zotero file" becomes "the RIS file"). Nothing else in the repository refers to `export for zotero` (no UI test uses it).
 6. Remove: `ZoteroRDF/ZoteroRDFWriter.swift`, `ZoteroRDF/ZoteroRDFDocument.swift` (its `UTType.rdfXML` goes with it) and `Packages/LibraryCore/Tests/LibraryCoreTests/ZoteroRDFWriterTests.swift`.
 7. Stay unchanged and shared: `BibliographicRecord`, `BibliographicRecordMapper` (and their tests), `Bookmark+BibliographicRecord.swift`, the entry points in `Bookmarks` and `Search`. If a field turns out to be missing (e.g. a separate subtitle, or a reference type), add it to `BibliographicRecord` once and write it in `RISWriter`.
 8. Directory name: with the Zotero writer gone, `LibraryCore/ZoteroRDF/` would hold only `BibliographicRecord` and `BibliographicRecordMapper`, and the name is no longer accurate. Recommended: rename it to `LibraryCore/Bibliography/` in a **separate pure-move commit** (`git mv`, no content changes), done before or after the RIS change but not mixed with it, so that the diff of the RIS change stays readable and the move is easy to check. The new `RIS/` directory could then go under `Bibliography/` as well, or stay a sibling like `Export/`; decide when doing the move. As a Swift package target the move needs no `Package.swift` change (sources are found by directory), but this was not built here.
 
 ## UI changes
 
-Only the menu entry changes: "Zotero" becomes "RIS". The share icon, the places where it appears and its disabled state are unchanged. The share sheet shows the file as `<name>.ris`, e.g. `Bookmarks.ris`.
+Only the menu entry changes: "Zotero" becomes "RIS (Citavi, Zotero)". The share icon, the places where it appears and its disabled state are unchanged. The share sheet shows the file as `<name>.ris`, e.g. `Bookmarks.ris`.
 
 ## Localization
 
-"RIS" is a format name, shown verbatim like "Markdown", so the label needs no new key in `Packages/LibraryUI/Sources/LibraryUI/Resources/Localizable.xcstrings`. The accessibility hint ("imports into Citavi and Zotero", or similar) is new text and needs a key with all six languages (en, de, es, fr, tr, uk), like the existing keys. The What's New text (below) needs all six too.
+"RIS (Citavi, Zotero)" is a format name with product names, shown verbatim like "Markdown", so the label needs no new key in `Packages/LibraryUI/Sources/LibraryUI/Resources/Localizable.xcstrings`. The accessibility hint ("imports into Citavi and Zotero", or similar) is new text and needs a key with all six languages (en, de, es, fr, tr, uk), like the existing keys. The What's New text (below) needs all six too.
 
 ## Tests
 
@@ -104,7 +104,7 @@ In `Packages/LibraryCore/Tests/LibraryCoreTests/` (XCTest, same style as the Zot
 ## Open questions and risks
 
 1. **Replace or keep Zotero RDF as well?** (for the person to decide.) Removing Zotero RDF loses what RIS can't carry well: translator and contributor roles (RIS has no standard tags, see 4), series and series number as their own fields, and the dedicated `bib:Book` typing with Zotero's own item fields. People who rely on RDF import (for example because they check that those fields arrive) lose that, and Zotero users may notice a poorer import. Alternative: keep `ZoteroRDFWriter`/`ZoteroRDFDocument` and the RDF type, add RIS as a fourth menu entry (Text, Markdown, Zotero, RIS) and accept two writers. That is the original plan, costs a bit more code and menu space, and loses nothing. The spike (Step 1) should show how much Zotero users lose with RIS, which helps the decision. If replaced, the RDF code is still in git history.
-2. **Label.** "RIS" (proposal) with an accessibility hint "imports into Citavi and Zotero", or "Citavi" (what students look for, but wrong for Zotero users), or "RIS (Citavi, Zotero)" (long for a menu). Decide with the person. "RIS" is neutral and true for every reference manager.
+2. **Label.** Decided: "RIS (Citavi, Zotero)", so users see what they can import the file with. A subtitle in the `Menu` was not used because it does not render reliably. The accessibility hint "imports into Citavi and Zotero" stays. Rejected: "RIS" alone (neutral, but does not say where it imports) and "Citavi" (wrong for Zotero users).
 3. **Citavi's exact import behaviour** was not verified here (no Citavi, no Mac), nor Zotero's RIS import. The format list above is from Citavi's public documentation as known to the author and should be checked against the current Citavi version (Citavi 6 / Citavi 2x for Windows and Citavi Web) in Step 1.
 4. **Roles.** RIS has no standard tag for translators and little for contributors. They may land under authors in Citavi or Zotero, which would be wrong. Option: write only authors and editors as such and put the rest into a note.
 5. **Encoding.** Citavi's RIS import may ask for or guess the encoding. UTF-8 with a BOM might help, but a BOM breaks some other importers. Decide in the spike.
