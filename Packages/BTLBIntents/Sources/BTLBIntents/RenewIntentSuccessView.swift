@@ -21,6 +21,7 @@ struct RenewIntentSuccessView: View {
                 .foregroundColor(Color.green)
                 .font(.system(size: imageSize))
                 .alignmentGuide(VerticalAlignment.firstTextBaseline) { d in d.height * offsetFactor }
+                .accessibilityHidden(true)
 
             VStack {
                 Text("all \(renewedCount) selected items have been renewed", bundle: .module)

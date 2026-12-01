@@ -44,6 +44,9 @@ private struct TinyContentView: View {
             Image(systemName: "book")
                 .scaleEffect(0.9)
         }
+        // only the number is shown, VoiceOver reads a sentence: "3 days until the next return date"
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(viewModel.daysUntilNextReturnDateAccessibilityLabel)
         .applyBackground()
     }
 }
@@ -56,6 +59,7 @@ private struct TinyRectangularContentView: View {
             .multilineTextAlignment(.trailing)
             .font(.largeTitle)
             .widgetAccentable()
+            .accessibilityLabel(viewModel.daysUntilNextReturnDateAccessibilityLabel)
             .applyBackground()
     }
 }
@@ -68,6 +72,7 @@ private struct TinyAccountErrorView: View {
         VStack {
             Image(systemName: imageName)
                 .scaleEffect(1.2)
+                .accessibilityHidden(true)
 
             Spacer()
                 .frame(height: 3)

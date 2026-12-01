@@ -56,3 +56,8 @@ import Localization
 #Preview {
     PlaceholderView(imageName: "books.vertical", hint: "hint", tableName: nil, bundle: nil)
 }
+
+#Preview("Largest text") {
+    PlaceholderView(imageName: "books.vertical", hint: "hint", tableName: nil, bundle: nil)
+        .environment(\.dynamicTypeSize, .accessibility5)
+}

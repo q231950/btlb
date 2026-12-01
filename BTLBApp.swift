@@ -106,6 +106,10 @@ struct BTLBApp: App {
                         viewModel.updateDebugAlertPresented()
                         viewModel.updateLaunchCount()
                     }
+                    .task {
+                        // after the tabs are on screen
+                        viewModel.postScreenChangedAfterRefresh()
+                    }
                     .sheet(item: $viewModel.deeplinkLoanContainer) { container in
                         loanView(container.loan)
                     }

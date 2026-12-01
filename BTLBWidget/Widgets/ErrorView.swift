@@ -68,6 +68,7 @@ struct AccountErrorView: View {
                 Spacer()
 
                 Image(systemName: "book")
+                    .accessibilityHidden(true)
             }
         }
         .applyBackground()

@@ -45,6 +45,18 @@ public struct AppIntentRenewalResultView: View {
             self.selectedMediaCount = results.count
             self.successCount = results.count - results.errorCount
         }
+
+        /// What Siri says: the same sentence the snippet shows as its title, so the result is spoken where the snippet isn't seen,
+        /// for example with AirPods, in CarPlay or with VoiceOver.
+        public var dialog: LocalizedStringResource {
+            if allSuccessfullyRenewed {
+                LocalizedStringResource("all \(selectedMediaCount) selected items have been renewed", bundle: .atURL(Bundle.module.bundleURL))
+            } else if successCount == 0 {
+                LocalizedStringResource("none of the \(selectedMediaCount) selected items have been renewed", bundle: .atURL(Bundle.module.bundleURL))
+            } else {
+                LocalizedStringResource("only \(successCount) of the \(selectedMediaCount) selected items have been renewed", bundle: .atURL(Bundle.module.bundleURL))
+            }
+        }
     }
 
     @ObservedObject var viewModel: ViewModel

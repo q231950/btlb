@@ -66,7 +66,7 @@ struct AiRecommendationBookmarkSelectionCoordinatorView: View {
                                                 .foregroundColor(.green)
                                         } else {
                                             Image(systemName: "circle")
-                                                .foregroundColor(.gray)
+                                                .foregroundStyle(.secondary)
                                         }
                                     }
                                     .accessibilityHidden(true)
@@ -94,6 +94,8 @@ struct AiRecommendationBookmarkSelectionCoordinatorView: View {
                             Image(systemName: "info.circle")
                         }
                         .accessibilityLabel(Text("recommender info button accessibility label", bundle: .module))
+                        // A short name to say with Voice Control, the label works too.
+                        .accessibilityInputLabels([Text("recommender info button input label", bundle: .module), Text("recommender info button accessibility label", bundle: .module)])
                     }
                 }
                 .sheet(isPresented: $showInfo) {

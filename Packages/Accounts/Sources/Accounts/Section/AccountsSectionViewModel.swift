@@ -60,6 +60,12 @@ import Persistence
         }
     }
 
+    /// How many days before their due date loans count as due soon, for the "Due soon" rotor. The notification threshold from Settings,
+    /// as in the refresh announcement.
+    var dueSoonDaysThreshold: Int {
+        notificationDaysThreshold()
+    }
+
     func show(_ loan: any LibraryCore.Loan, loanService: any LoanService) {
         onLoanSelection(loan, loanService)
     }

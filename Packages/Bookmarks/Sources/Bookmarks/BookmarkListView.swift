@@ -84,6 +84,8 @@ struct BookmarkList<ViewModel: BookmarkListViewModelProtocol>: View {
                         Image(systemName: "sparkles")
                     }
                     .accessibilityLabel(Text("recommender button accessibility label", bundle: .module))
+                    // A short name to say with Voice Control, the label works too.
+                    .accessibilityInputLabels([Text("recommender button input label", bundle: .module), Text("recommender button accessibility label", bundle: .module)])
                 }
             }
         }

@@ -99,6 +99,8 @@ public struct LoanDetailView<ViewModel: LibraryCore.LoanViewModel>: View {
             }
             .accessibilityLabel(Text(renewButtonAccessibilityLabel))
             .accessibilityValue(renewButtonAccessibilityValue)
+            // One name to say with Voice Control, while the label changes to "renewed" or "not renewable".
+            .accessibilityInputLabels([Text("renew button input label", bundle: .module)])
             .disabled(!viewModel.loan.canRenew)
             .confirmationDialog(Localization.Detail.renewalConfirmationTitle, isPresented: $viewModel.showsRenewalConfirmation) {
                 Button(action: {
@@ -134,6 +136,8 @@ public struct LoanDetailView<ViewModel: LibraryCore.LoanViewModel>: View {
             }
             .accessibilityLabel(Text(renewButtonAccessibilityLabel))
             .accessibilityValue(renewButtonAccessibilityValue)
+            // One name to say with Voice Control, while the label changes to "renewed" or "not renewable".
+            .accessibilityInputLabels([Text("renew button input label", bundle: .module)])
             .disabled(!viewModel.loan.canRenew)
             .confirmationDialog(Localization.Detail.renewalConfirmationTitle, isPresented: $viewModel.showsRenewalConfirmation) {
                 Button(action: {

@@ -112,7 +112,12 @@ struct SearchSectionView: View {
             } label: {
                 Image(systemName: "building.columns.circle")
             }
-            .accessibilityLabel(Text("Set_Search_Catalogue", tableName: "Accessibles"))
+            .accessibilityLabel(Text("search catalogue button accessibility label", tableName: "Search", bundle: .module))
+            // A short name to say with Voice Control, the label works too.
+            .accessibilityInputLabels([
+                Text("search catalogue button input label", tableName: "Search", bundle: .module),
+                Text("search catalogue button accessibility label", tableName: "Search", bundle: .module)
+            ])
         }
         .navigationTitle(Text("SEARCH", tableName: "Search", bundle: .module))
     }

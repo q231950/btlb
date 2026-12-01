@@ -42,6 +42,19 @@ public enum DueStatus: Equatable {
         }
     }
 
+    /// Whether the loan is overdue or due within the given number of days, for example the notification threshold in Settings.
+    /// The loans the "Due soon" rotor of the accounts list jumps between.
+    public func isDueSoon(withinDays days: Int) -> Bool {
+        switch self {
+        case .overdue, .dueToday:
+            true
+        case .dueTomorrow:
+            days >= 1
+        case .dueIn(let dueInDays):
+            dueInDays <= days
+        }
+    }
+
     /// The localized status, for example "Due in 12 days".
     public var text: String {
         switch self {

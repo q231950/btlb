@@ -187,3 +187,10 @@ struct SignInView: View {
     }
 }
 
+#Preview("Largest text") {
+    NavigationStack {
+        SignInView(viewModel: SignInViewModel(publisher: CurrentValueSubject<SignInState, Never>(.signedOut)))
+    }
+    .environment(\.dynamicTypeSize, .accessibility5)
+}
+
