@@ -7,6 +7,8 @@
 
 import XCTest
 
+import AccessibilityIdentifiers
+
 /// Runs Xcode's accessibility audit on the main screens of every tab, seeded with the demo account,
 /// so missing labels, too small hit targets, clipped text and the like show up as test failures.
 ///
@@ -26,24 +28,24 @@ final class AccessibilityAuditTests: AccessibilityUITestCase {
     }
 
     func testBookmarksTab() throws {
-        app.tabBars.buttons["Lesezeichen"].tap()
+        app.tapTab(.bookmarks)
         try audit("bookmarks list", ignoring: isKnownIssue)
     }
 
     func testSearchTab() throws {
-        app.tabBars.buttons["Suche"].tap()
+        app.tapTab(.search)
         try audit("search history", ignoring: isKnownIssue)
     }
 
     func testMoreTab() throws {
-        app.tabBars.buttons["Mehr"].tap()
+        app.tapTab(.more)
         try audit("more list", ignoring: isKnownIssue)
 
-        app.buttons["Einstellungen"].tap()
+        app.buttons[AccessibilityIdentifier.More.settings].tap()
         try audit("settings", ignoring: isKnownIssue)
         app.navigationBars.buttons.element(boundBy: 0).tap()
 
-        app.buttons["Informationen"].tap()
+        app.buttons[AccessibilityIdentifier.More.about].tap()
         try audit("about", ignoring: isKnownIssue)
     }
 

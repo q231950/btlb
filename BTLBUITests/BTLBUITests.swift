@@ -10,6 +10,8 @@ import os
 import XCTest
 import Rorschach
 
+import AccessibilityIdentifiers
+
 /// https://developer.apple.com/help/app-store-connect/reference/screenshot-specifications/
 enum ScreenshotSize: String {
 
@@ -117,12 +119,12 @@ class BTLBUITests: XCTestCase {
 //    func testAccountsSnapshot() {
 //        expect {
 //            Given("I create 2 accounts") {
-//                self.login(name: "Laserman", login: "123456789", password: "***", library: "Bücherhallen Hamburg")
-//                self.login(name: "Laserman", login: "123456789", password: "***", library: "Bücherhallen Hamburg")
+//                self.login(name: "Laserman", login: "123456789", password: "***", libraryIdentifier: TestLibrary.hamburgPublic)
+//                self.login(name: "Laserman", login: "123456789", password: "***", libraryIdentifier: TestLibrary.hamburgPublic)
 //            }
 //
 //            When("I rename both accounts") {
-//                let accounts = self.app.buttons.matching(identifier: "account item")
+//                let accounts = self.app.buttons.matching(identifier: AccessibilityIdentifier.Accounts.listItem)
 //                for index in 0..<accounts.count {
 //                    let account = accounts.element(boundBy: index)
 //                    account.tap()
@@ -143,7 +145,7 @@ class BTLBUITests: XCTestCase {
     func testChargesSnapshot() {
         expect {
             When("I login and navigate to the 'Accounts' section, which shows the charges") {
-                self.login(name: "Laserman", login: "123456789", password: "***", library: "Bücherhallen Hamburg")
+                self.login(name: "Laserman", login: "123456789", password: "***", libraryIdentifier: TestLibrary.hamburgPublic)
 
                 _ = self.app.navigateToAccountsSection()
             }
@@ -157,13 +159,13 @@ class BTLBUITests: XCTestCase {
     }
 
     func testSearchSnapshot() {
-        app.tabBars.buttons["Suche"].tap()
+        app.tapTab(.search)
 
         screenshotRecorder?.snapshot(name: "SearchHistoryPortrait")
 
-        app.navigationBars["Suche"]/*@START_MENU_TOKEN@*/.buttons["Katalog für die Suche auswählen"]/*[[".buttons[\"Katalog für die Suche auswählen\"]",".buttons[\"switch library button\"]"],[[[-1,1],[-1,0]]],[1]]@END_MENU_TOKEN@*/.tap()
+        app.navigationBars.buttons[AccessibilityIdentifier.Search.catalogue].tap()
 
-        app.buttons["Bücherhallen Hamburg"].tap()
+        app.buttons[AccessibilityIdentifier.Libraries.listItem(identifier: TestLibrary.hamburgPublic)].tap()
 
         let sucheImBestandHamburgSearchField = app.searchFields["Suche im Bestand Bücherhallen Hamburg"]
 
@@ -182,17 +184,17 @@ class BTLBUITests: XCTestCase {
 
         app.staticTexts["Ihr Name war Tomoji"].tap()
 
-        app.navigationBars.buttons["bookmark/unbookmark"].tap()
+        app.navigationBars.buttons[AccessibilityIdentifier.Detail.bookmark].tap()
 
-        app.navigationBars/*@START_MENU_TOKEN@*/.buttons["bookmark/unbookmark"]/*[[".buttons[\"not bookmarked\"]",".buttons[\"bookmark\/unbookmark\"]"],[[[-1,1],[-1,0]]],[0]]@END_MENU_TOKEN@*/.tap()
+        app.navigationBars.buttons[AccessibilityIdentifier.Detail.bookmark].tap()
     }
 
     func testSearchDetailSnapshot() {
-        app.tabBars.buttons["Suche"].tap()
+        app.tapTab(.search)
 
-        app.navigationBars["Suche"]/*@START_MENU_TOKEN@*/.buttons["Katalog für die Suche auswählen"]/*[[".buttons[\"Katalog für die Suche auswählen\"]",".buttons[\"switch library button\"]"],[[[-1,1],[-1,0]]],[1]]@END_MENU_TOKEN@*/.tap()
+        app.navigationBars.buttons[AccessibilityIdentifier.Search.catalogue].tap()
 
-        app.buttons["Bücherhallen Hamburg"].tap()
+        app.buttons[AccessibilityIdentifier.Libraries.listItem(identifier: TestLibrary.hamburgPublic)].tap()
 
         let sucheImBestandHamburgSearchField = app.searchFields["Suche im Bestand Bücherhallen Hamburg"]
 
@@ -210,7 +212,7 @@ class BTLBUITests: XCTestCase {
 
         expect {
             Given("I login with an account with loans") {
-                self.login(name: "Irma Vep", login: "123456789", password: "***", library: "Bücherhallen Hamburg")
+                self.login(name: "Irma Vep", login: "123456789", password: "***", libraryIdentifier: TestLibrary.hamburgPublic)
             }
 
             When("I navigate to the accounts section") {
@@ -239,7 +241,7 @@ class BTLBUITests: XCTestCase {
 
         expect {
             Given("I select a loan") {
-                self.login(name: "John Doe", login: "123456789", password: "***", library: "Bücherhallen Hamburg")
+                self.login(name: "John Doe", login: "123456789", password: "***", libraryIdentifier: TestLibrary.hamburgPublic)
 
                 let loansSection = context.app?.navigateToAccountsSection()
                 context.loanPage = loansSection?.selectLoan(title: "Dinosaurier")
@@ -251,9 +253,9 @@ class BTLBUITests: XCTestCase {
 
             Then("I can see a success message") {
                 self.screenshotRecorder?.snapshot(name: "renewal")
-                let renewedSuccessLabel = context.app?.navigationBars.buttons["verlängert"]
-                let exists = NSPredicate(format: "exists == true")
-                let exp = context.test.expectation(for: exists, evaluatedWith: renewedSuccessLabel)
+                // The renew button keeps its identifier and says the result in its label.
+                let renewed = NSPredicate(format: "label == %@", "verlängert")
+                let exp = context.test.expectation(for: renewed, evaluatedWith: context.loanPage.renewButton)
                 context.test.wait(for: [exp], timeout: 2)
 
                 context.loanPage.tapDone()
@@ -267,7 +269,7 @@ class BTLBUITests: XCTestCase {
 
         expect {
             Given("I sign in to the demo account") {
-                self.login(name: "Demo", login: "demo", password: "demo", library: "Bücherhallen Hamburg")
+                self.login(name: "Demo", login: "demo", password: "demo", libraryIdentifier: TestLibrary.hamburgPublic)
             }
 
             When("I select one of its loans and renew it") {
@@ -277,9 +279,9 @@ class BTLBUITests: XCTestCase {
             }
 
             Then("I can see a success message") {
-                let renewedSuccessLabel = context.app?.navigationBars.buttons["verlängert"]
-                let exists = NSPredicate(format: "exists == true")
-                let exp = context.test.expectation(for: exists, evaluatedWith: renewedSuccessLabel)
+                // The renew button keeps its identifier and says the result in its label.
+                let renewed = NSPredicate(format: "label == %@", "verlängert")
+                let exp = context.test.expectation(for: renewed, evaluatedWith: context.loanPage.renewButton)
                 context.test.wait(for: [exp], timeout: 2)
 
                 context.loanPage.tapDone()
@@ -288,8 +290,8 @@ class BTLBUITests: XCTestCase {
         }
     }
 
-    func login(name: String, login: String, password: String, library: String) {
-        app.signIn(login: login, password: password, library: library)
+    func login(name: String, login: String, password: String, libraryIdentifier: String) {
+        app.signIn(login: login, password: password, libraryIdentifier: libraryIdentifier)
     }
 
     func logout(file: StaticString = #file, line: Int = #line) {
