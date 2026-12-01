@@ -7,23 +7,13 @@
 
 import XCTest
 
-/// The data the app is seeded with on launch, see `UITestHooks.Seed` in the app.
-enum UITestSeed: String {
-    /// The demo account (`demo`/`demo`) at Bücherhallen Hamburg, active, with its five loans and one charge
-    case demo
+import AccessibilityIdentifiers
 
-    /// The demo account at Bücherhallen Hamburg, deactivated and without loans
-    case demoInactive = "demo-inactive"
-}
+/// The data the app is seeded with on launch, shared with `UITestHooks.Seed` in the app.
+typealias UITestSeed = UITestLaunch.Seed
 
-/// The launch environment keys of the app's `DEBUG`-only UI test hooks, see `UITestHooks.Key` in the app.
-enum UITestLaunchKey {
-    /// `YES` deletes all data on launch
-    static let reset = "BTLB_UI_TEST_RESET"
-
-    /// A ``UITestSeed`` to add on launch
-    static let seed = "BTLB_UI_TEST_SEED"
-}
+/// The launch environment keys of the app's `DEBUG`-only UI test hooks, shared with `UITestHooks.Key` in the app.
+typealias UITestLaunchKey = UITestLaunch.Key
 
 /// The base class of the accessibility UI tests.
 ///
@@ -32,8 +22,8 @@ enum UITestLaunchKey {
 /// See `Documentation/Accessibility-UI-tests-plan.md`, F2 and F3.
 class AccessibilityUITestCase: XCTestCase {
 
-    /// The name of the demo account in the accounts list, see `UITestHooks.seededAccountName` in the app
-    static let seededAccountName = "Demo"
+    /// The name of the demo account in the accounts list, shared with `UITestHooks.seededAccountName` in the app
+    static let seededAccountName = UITestLaunch.seededAccountName
 
     /// The app under test, set up and, unless ``launchesOnSetUp`` is `false`, launched in `setUp`
     var app: XCUIApplication!

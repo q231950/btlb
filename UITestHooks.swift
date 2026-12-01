@@ -10,6 +10,7 @@ import CoreData
 import Foundation
 import os
 
+import AccessibilityIdentifiers
 import Libraries
 import LibraryCore
 import LibraryUI
@@ -23,27 +24,19 @@ import Utilities
 /// See `Documentation/Accessibility-UI-tests-plan.md`.
 enum UITestHooks {
 
-    /// The launch environment keys of the hooks
-    enum Key {
-        /// `YES` deletes the Core Data store, the UserDefaults suite, the search history and the selected search catalogue,
-        /// and the stored demo password before anything reads them
-        static let reset = "BTLB_UI_TEST_RESET"
-
-        /// A ``Seed`` to add once the store is loaded, for example `demo`
-        static let seed = "BTLB_UI_TEST_SEED"
-    }
+    /// The launch environment keys of the hooks, shared with the UI tests in the AccessibilityIdentifiers package.
+    ///
+    /// `reset` (`YES`) deletes the Core Data store, the UserDefaults suite, the search history and the selected search
+    /// catalogue, and the stored demo password before anything reads them. `seed` names a ``Seed`` to add once the store
+    /// is loaded, for example `demo`.
+    typealias Key = UITestLaunch.Key
 
     /// The data that ``seedIfRequested(dataStackProvider:)`` adds. Only the demo account, it never reaches a library.
-    enum Seed: String {
-        /// The demo account (`demo`/`demo`) at Bücherhallen Hamburg, active, with its loans and charges, as if someone had signed in
-        case demo
-
-        /// The demo account at Bücherhallen Hamburg, deactivated and without loans
-        case demoInactive = "demo-inactive"
-    }
+    /// `demo` adds it active, with its loans and charges, as if someone had signed in; `demo-inactive` adds it deactivated.
+    typealias Seed = UITestLaunch.Seed
 
     /// The name of the seeded account in the accounts list
-    static let seededAccountName = "Demo"
+    static let seededAccountName = UITestLaunch.seededAccountName
 
     private static let log = Logger(subsystem: "com.elbedev.sync", category: "UITestHooks")
 

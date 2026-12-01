@@ -94,6 +94,8 @@
 		4A11A0D17200000000000002 /* AccessibilityAuditTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4A11A0D17200000000000001 /* AccessibilityAuditTests.swift */; };
 		4A11A0D17200000000000004 /* UITestHooks.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4A11A0D17200000000000003 /* UITestHooks.swift */; };
 		4A11A0D17200000000000006 /* AccessibilityUITestCase.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4A11A0D17200000000000005 /* AccessibilityUITestCase.swift */; };
+		4A11A0D17200000000000009 /* AccessibilityIdentifiers in Frameworks */ = {isa = PBXBuildFile; productRef = 4A11A0D17200000000000008 /* AccessibilityIdentifiers */; };
+		4A11A0D1720000000000000B /* AccessibilityIdentifiers in Frameworks */ = {isa = PBXBuildFile; productRef = 4A11A0D1720000000000000A /* AccessibilityIdentifiers */; };
 		3B845CCC2B9BAAAF00C2BDF3 /* BTLBIntents in Frameworks */ = {isa = PBXBuildFile; productRef = 3B845CCB2B9BAAAF00C2BDF3 /* BTLBIntents */; };
 		3B84F2582B4DDCF000856681 /* Logger+tests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B84F2572B4DDCF000856681 /* Logger+tests.swift */; };
 		3B851A2D2131C3A20088583A /* profile.html in Resources */ = {isa = PBXBuildFile; fileRef = 3B851A2C2131C3A20088583A /* profile.html */; };
@@ -307,6 +309,7 @@
 		4A11A0D17200000000000001 /* AccessibilityAuditTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AccessibilityAuditTests.swift; sourceTree = "<group>"; };
 		4A11A0D17200000000000003 /* UITestHooks.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UITestHooks.swift; sourceTree = "<group>"; };
 		4A11A0D17200000000000005 /* AccessibilityUITestCase.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AccessibilityUITestCase.swift; sourceTree = "<group>"; };
+		4A11A0D17200000000000007 /* AccessibilityIdentifiers */ = {isa = PBXFileReference; lastKnownFileType = wrapper; name = AccessibilityIdentifiers; path = Packages/AccessibilityIdentifiers; sourceTree = "<group>"; };
 		3B84F2572B4DDCF000856681 /* Logger+tests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Logger+tests.swift"; sourceTree = "<group>"; };
 		3B851A2C2131C3A20088583A /* profile.html */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.html; path = profile.html; sourceTree = "<group>"; };
 		3BA11B5F21EB51FC00F8D16F /* BTLB.entitlements */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.entitlements; path = BTLB.entitlements; sourceTree = "<group>"; };
@@ -385,6 +388,7 @@
 				3B4B54D92A7C40DD00AE8E64 /* Accounts in Frameworks */,
 				3B8703882B5711B300A9D828 /* StubbornNetwork in Frameworks */,
 				3B322BA0298EEE3C00EE4E85 /* Networking in Frameworks */,
+				4A11A0D17200000000000009 /* AccessibilityIdentifiers in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -393,6 +397,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				3BB33DED2BAE2B3F007FD132 /* Rorschach in Frameworks */,
+				4A11A0D1720000000000000B /* AccessibilityIdentifiers in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -698,6 +703,7 @@
 		3BA4070B27B9982D00985343 /* Packages */ = {
 			isa = PBXGroup;
 			children = (
+				4A11A0D17200000000000007 /* AccessibilityIdentifiers */,
 				3BABA52B2A78BD170016129E /* Accounts */,
 				3BC569A82992E14500BDB211 /* Bookmarks */,
 				3B172CCA2B9BB434007D3CA7 /* BTLBIntents */,
@@ -798,6 +804,7 @@
 				3B0D30612BE25C87008C67E7 /* Paper */,
 				3BDC0CC32CB0117E001E9828 /* Paper */,
 				3B3EDF382D1F51CE00B79D89 /* Paper */,
+				4A11A0D17200000000000008 /* AccessibilityIdentifiers */,
 			);
 			productName = EDsync;
 			productReference = 39A1169A11A28B3600FDC9E5 /* BTLB α.app */;
@@ -819,6 +826,7 @@
 			name = BTLBUITests;
 			packageProductDependencies = (
 				3BB33DEC2BAE2B3F007FD132 /* Rorschach */,
+				4A11A0D1720000000000000A /* AccessibilityIdentifiers */,
 			);
 			productName = BTLBUITests;
 			productReference = 3B263C5B1F84D3B60032159A /* BTLBUITests.xctest */;
@@ -1969,6 +1977,14 @@
 		3BFABA8C29A558FC0030E114 /* Charges */ = {
 			isa = XCSwiftPackageProductDependency;
 			productName = Charges;
+		};
+		4A11A0D17200000000000008 /* AccessibilityIdentifiers */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = AccessibilityIdentifiers;
+		};
+		4A11A0D1720000000000000A /* AccessibilityIdentifiers */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = AccessibilityIdentifiers;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};
