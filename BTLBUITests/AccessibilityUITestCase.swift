@@ -1,0 +1,233 @@
+//
+//  AccessibilityUITestCase.swift
+//  BTLBUITests
+//
+//  Created on 01.12.26.
+//
+
+import XCTest
+
+/// The data the app is seeded with on launch, see `UITestHooks.Seed` in the app.
+enum UITestSeed: String {
+    /// The demo account (`demo`/`demo`) at Bücherhallen Hamburg, active, with its five loans and one charge
+    case demo
+
+    /// The demo account at Bücherhallen Hamburg, deactivated and without loans
+    case demoInactive = "demo-inactive"
+}
+
+/// The launch environment keys of the app's `DEBUG`-only UI test hooks, see `UITestHooks.Key` in the app.
+enum UITestLaunchKey {
+    /// `YES` deletes all data on launch
+    static let reset = "BTLB_UI_TEST_RESET"
+
+    /// A ``UITestSeed`` to add on launch
+    static let seed = "BTLB_UI_TEST_SEED"
+}
+
+/// The base class of the accessibility UI tests.
+///
+/// Every test starts from a fresh app: it launches with all data deleted and, by default, seeded with the demo account,
+/// so no test depends on a previous one or on signing in through the UI. Nothing reaches a live service.
+/// See `Documentation/Accessibility-UI-tests-plan.md`, F2 and F3.
+class AccessibilityUITestCase: XCTestCase {
+
+    /// The name of the demo account in the accounts list, see `UITestHooks.seededAccountName` in the app
+    static let seededAccountName = "Demo"
+
+    /// The app under test, set up and, unless ``launchesOnSetUp`` is `false`, launched in `setUp`
+    var app: XCUIApplication!
+
+    /// What `setUp` seeds the app with. Override it with `nil` for an app without accounts.
+    var seed: UITestSeed? { .demo }
+
+    /// Additional launch environment for every test of a class, for example the keys of a stub.
+    var additionalLaunchEnvironment: [String: String] { [:] }
+
+    /// Whether `setUp` launches the app. Override it with `false` in classes whose tests call
+    /// ``launch(seed:environment:)`` themselves, for example to launch with different stubs per test.
+    var launchesOnSetUp: Bool { true }
+
+    override func setUp() {
+        super.setUp()
+
+        continueAfterFailure = false
+        XCUIDevice.shared.orientation = UIDevice.current.userInterfaceIdiom == .phone ? .portrait : .landscapeRight
+
+        app = XCUIApplication()
+
+        if launchesOnSetUp {
+            launch(seed: seed, environment: additionalLaunchEnvironment)
+        }
+    }
+
+    // MARK: Launching
+
+    /// Launches the app from a fresh state, terminating it first if it runs.
+    ///
+    /// - Parameters:
+    ///   - seed: the data to add on launch, `nil` for none
+    ///   - environment: additional launch environment, for example the keys of a stub
+    func launch(seed: UITestSeed?, environment: [String: String] = [:]) {
+        if app.state != .notRunning {
+            app.terminate()
+        }
+
+        app.launchEnvironment = launchEnvironment(seed: seed).merging(environment) { _, additional in additional }
+        app.launch()
+    }
+
+    private func launchEnvironment(seed: UITestSeed?) -> [String: String] {
+        var environment = [String: String]()
+
+        environment[UITestLaunchKey.reset] = "YES"
+        environment[UITestLaunchKey.seed] = seed?.rawValue
+
+        // The StubbornNetwork stubs of `BTLBUITests`, with a stub name that has no file, so that a request
+        // that would reach a live service fails instead of going out.
+        // *verify* how StubbornNetwork behaves when the stub file is missing under `.strict` matching. If it records or passes
+        // the request through, add an empty stub file per class instead.
+        environment["STUB_PATH"] = "\(ProcessInfo.processInfo.environment["PROJECT_DIR"] ?? "")/BTLBUITests/Stubs"
+        environment["STUB_NAME"] = "AccessibilityUITests_noNetwork"
+        environment["THE_STUBBORN_NETWORK_UI_TESTING"] = "YES"
+
+        return environment
+    }
+
+    // MARK: Audits
+
+    /// Runs the accessibility audit on the screen that is on display, with every audit type by default.
+    ///
+    /// The audit keeps going after the first issue, so one finding doesn't hide the next. A screenshot of the screen
+    /// is attached to the activity and kept when the test fails, so findings can be told apart by configuration.
+    ///
+    /// - Parameters:
+    ///   - screen: the name of the screen, for the activity, for example "accounts list"
+    ///   - auditTypes: the audit types to run, `.all` unless a test only checks some of them
+    ///   - isIgnored: issues to ignore, for example false positives in system UI. Return `true` to ignore an issue.
+    func audit(_ screen: String,
+               for auditTypes: XCUIAccessibilityAuditType = .all,
+               ignoring isIgnored: @escaping (XCUIAccessibilityAuditIssue) -> Bool = { _ in false }) throws {
+        try XCTContext.runActivity(named: "Accessibility audit of the \(screen)") { activity in
+            let screenshot = XCTAttachment(screenshot: self.app.screenshot())
+            screenshot.name = screen
+            screenshot.lifetime = .deleteOnSuccess
+            activity.add(screenshot)
+
+            let continuesAfterFailure = self.continueAfterFailure
+            self.continueAfterFailure = true
+            defer { self.continueAfterFailure = continuesAfterFailure }
+
+            try self.app.performAccessibilityAudit(for: auditTypes) { issue in
+                isIgnored(issue)
+            }
+        }
+    }
+
+    // MARK: Assertions
+
+    /// Waits for an element to exist and fails if it doesn't.
+    ///
+    /// - Returns: the element, to chain a tap or further assertions
+    @discardableResult
+    func waitForElement(_ element: XCUIElement,
+                        timeout: TimeInterval = 10,
+                        file: StaticString = #filePath,
+                        line: UInt = #line) -> XCUIElement {
+        XCTAssertTrue(element.waitForExistence(timeout: timeout),
+                      "\(element) doesn't exist after \(timeout) seconds",
+                      file: file,
+                      line: line)
+        return element
+    }
+
+    /// Scrolls the first scrollable container until the element can be hit, first up, then down, and fails if it can't be hit.
+    ///
+    /// - Parameters:
+    ///   - element: the element to scroll to
+    ///   - maxSwipes: how many swipes to try in each direction
+    func assertHittableAfterScrolling(_ element: XCUIElement,
+                                      maxSwipes: Int = 10,
+                                      file: StaticString = #filePath,
+                                      line: UInt = #line) {
+        scrollToElement(element, maxSwipes: maxSwipes)
+
+        XCTAssertTrue(element.exists && element.isHittable,
+                      "\(element) can't be hit after scrolling",
+                      file: file,
+                      line: line)
+    }
+
+    /// Scrolls the first list or scroll view until the element can be hit, first up, then down.
+    func scrollToElement(_ element: XCUIElement, maxSwipes: Int = 10) {
+        let container = scrollContainer
+
+        for _ in 0..<maxSwipes where !(element.exists && element.isHittable) {
+            container.swipeUp()
+        }
+
+        for _ in 0..<maxSwipes where !(element.exists && element.isHittable) {
+            container.swipeDown()
+        }
+    }
+
+    /// The list (a collection view in SwiftUI) or scroll view on display, or the app if there is none
+    private var scrollContainer: XCUIElement {
+        let collectionView = app.collectionViews.firstMatch
+        if collectionView.exists {
+            return collectionView
+        }
+
+        let scrollView = app.scrollViews.firstMatch
+        if scrollView.exists {
+            return scrollView
+        }
+
+        return app
+    }
+
+    /// Fails if an image with one of the given names, for example SF Symbol names like `"tray.fill"`, is exposed to accessibility.
+    ///
+    /// Decorative images are hidden from VoiceOver, so they mustn't show up as images by their symbol or asset name.
+    func assertNoDecorativeImages(_ names: [String],
+                                  file: StaticString = #filePath,
+                                  line: UInt = #line) {
+        for name in names {
+            let images = app.images.matching(NSPredicate(format: "label == %@ OR identifier == %@", name, name))
+            XCTAssertEqual(images.count, 0,
+                           "The decorative image \(name) is exposed to accessibility",
+                           file: file,
+                           line: line)
+        }
+    }
+
+    /// Fails unless exactly one element has the given label and none of the given parts is a separate static text,
+    /// which shows that several children read as one element.
+    ///
+    /// - Parameters:
+    ///   - label: the full label of the combined element, for example "Verfasser, Franz Kafka"
+    ///   - parts: the texts the element is combined from, which mustn't be separate static texts, for example `["Verfasser"]`
+    func assertSingleElement(label: String,
+                             parts: [String] = [],
+                             timeout: TimeInterval = 10,
+                             file: StaticString = #filePath,
+                             line: UInt = #line) {
+        let elements = app.descendants(matching: .any).matching(NSPredicate(format: "label == %@", label))
+
+        XCTAssertTrue(elements.firstMatch.waitForExistence(timeout: timeout),
+                      "No element is labelled \"\(label)\"",
+                      file: file,
+                      line: line)
+        XCTAssertEqual(elements.count, 1,
+                       "More than one element is labelled \"\(label)\"",
+                       file: file,
+                       line: line)
+
+        for part in parts {
+            XCTAssertFalse(app.staticTexts[part].exists,
+                           "\"\(part)\" is a separate static text, not part of \"\(label)\"",
+                           file: file,
+                           line: line)
+        }
+    }
+}
