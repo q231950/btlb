@@ -2,7 +2,7 @@
 
 ### 2.31.0
 
-• Export a bookmark, all bookmarks or a search result: choose text, Markdown or Zotero, then share it. The Zotero file imports in Zotero on your Mac
+• Export a bookmark, all bookmarks or a search result: choose text, Markdown or RIS, then share it. The RIS file imports in Citavi, Zotero and other reference managers on your Mac
 • Search starts with the Staatsbibliothek zu Berlin until you choose another library
 • Sign in to the Staatsbibliothek und Universitätsbibliothek Hamburg works again, via PAIA
 • Signing in and searching also work at many other libraries next to Hamburg
@@ -13,9 +13,9 @@ Welcome, students of Universität Hamburg! Access to the Staatsbibliothek und Un
 
 New in BTLB: export your bookmarks and search results.
 
-Tap the share button on a bookmark, in your list of bookmarks or on a search result and choose a format: text, Markdown or Zotero. Then share it with another app, in a message or via AirDrop to your Mac.
+Tap the share button on a bookmark, in your list of bookmarks or on a search result and choose a format: text, Markdown or RIS. Then share it with another app, in a message or via AirDrop to your Mac.
 
-The Zotero file imports straight into Zotero on your Mac, so your sources are ready for your next paper.
+The RIS file imports into Citavi, Zotero and other reference managers on your Mac (in Zotero via File > Import), so your sources are ready for your next paper.
 
 New to BTLB? Search now starts with the Staatsbibliothek zu Berlin. Tap the library button to choose another library.
 
@@ -27,9 +27,9 @@ Willkommen, Studierende der Universität Hamburg! Der Zugang zur Staatsbibliothe
 
 Neu in BTLB: Exportiere deine Lesezeichen und Suchergebnisse.
 
-Tippe bei einem Lesezeichen, in deiner Lesezeichenliste oder bei einem Suchergebnis auf den Teilen-Button und wähle ein Format: Text, Markdown oder Zotero. Dann teilst du es mit einer anderen App, in einer Nachricht oder per AirDrop mit deinem Mac.
+Tippe bei einem Lesezeichen, in deiner Lesezeichenliste oder bei einem Suchergebnis auf den Teilen-Button und wähle ein Format: Text, Markdown oder RIS. Dann teilst du es mit einer anderen App, in einer Nachricht oder per AirDrop mit deinem Mac.
 
-Die Zotero-Datei importierst du direkt in Zotero auf deinem Mac, so sind deine Quellen bereit für die nächste Hausarbeit.
+Die RIS-Datei importierst du auf deinem Mac in Citavi, Zotero und andere Literaturverwaltungen (in Zotero über Datei > Importieren), so sind deine Quellen bereit für die nächste Hausarbeit.
 
 Neu bei BTLB? Die Suche startet jetzt mit der Staatsbibliothek zu Berlin. Tippe auf den Bibliotheks-Button, um eine andere Bibliothek zu wählen.
 
@@ -41,9 +41,9 @@ Danke, dass du BTLB nutzt, und viel Erfolg im Studium!
 
 Novedad en BTLB: exporta tus marcadores y resultados de búsqueda.
 
-Toca el botón de compartir en un marcador, en tu lista de marcadores o en un resultado de búsqueda y elige un formato: texto, Markdown o Zotero. Después compártelo con otra app, en un mensaje o por AirDrop con tu Mac.
+Toca el botón de compartir en un marcador, en tu lista de marcadores o en un resultado de búsqueda y elige un formato: texto, Markdown o RIS. Después compártelo con otra app, en un mensaje o por AirDrop con tu Mac.
 
-El archivo de Zotero se importa directamente en Zotero en tu Mac, así tus fuentes están listas para tu próximo trabajo.
+El archivo RIS se importa en tu Mac en Citavi, Zotero y otros gestores de referencias (en Zotero con Archivo > Importar), así tus fuentes están listas para tu próximo trabajo.
 
 ¿Eres nuevo en BTLB? La búsqueda empieza ahora con la Staatsbibliothek zu Berlin. Toca el botón de la biblioteca para elegir otra biblioteca.
 
@@ -55,9 +55,9 @@ Bienvenue aux étudiantes et étudiants de l'Universität Hamburg ! L'accès à 
 
 Nouveau dans BTLB : exportez vos signets et vos résultats de recherche.
 
-Touchez le bouton de partage sur un signet, dans votre liste de signets ou sur un résultat de recherche, puis choisissez un format : texte, Markdown ou Zotero. Partagez-le ensuite avec une autre app, dans un message ou par AirDrop vers votre Mac.
+Touchez le bouton de partage sur un signet, dans votre liste de signets ou sur un résultat de recherche, puis choisissez un format : texte, Markdown ou RIS. Partagez-le ensuite avec une autre app, dans un message ou par AirDrop vers votre Mac.
 
-Le fichier Zotero s'importe directement dans Zotero sur votre Mac : vos sources sont prêtes pour votre prochain travail.
+Le fichier RIS s'importe sur votre Mac dans Citavi, Zotero et d'autres logiciels de gestion bibliographique (dans Zotero via Fichier > Importer) : vos sources sont prêtes pour votre prochain travail.
 
 Nouveau sur BTLB ? La recherche commence désormais avec la Staatsbibliothek zu Berlin. Touchez le bouton de la bibliothèque pour en choisir une autre.
 
@@ -69,9 +69,9 @@ Universität Hamburg öğrencileri, hoş geldiniz! Staatsbibliothek und Universi
 
 BTLB'de yeni: Yer işaretlerinizi ve arama sonuçlarınızı dışa aktarın.
 
-Bir yer işaretinde, yer işaretleri listenizde veya bir arama sonucunda paylaş düğmesine dokunun ve bir biçim seçin: metin, Markdown veya Zotero. Ardından başka bir uygulamayla, bir mesajla ya da AirDrop ile Mac'inizle paylaşın.
+Bir yer işaretinde, yer işaretleri listenizde veya bir arama sonucunda paylaş düğmesine dokunun ve bir biçim seçin: metin, Markdown veya RIS. Ardından başka bir uygulamayla, bir mesajla ya da AirDrop ile Mac'inizle paylaşın.
 
-Zotero dosyası doğrudan Mac'inizdeki Zotero'ya aktarılabilir; böylece kaynaklarınız bir sonraki ödeviniz için hazır olur.
+RIS dosyası Mac'inizde Citavi, Zotero ve diğer kaynak yöneticilerine aktarılabilir (Zotero'da Dosya > İçe Aktar ile); böylece kaynaklarınız bir sonraki ödeviniz için hazır olur.
 
 BTLB'de yeni misiniz? Arama artık Staatsbibliothek zu Berlin ile başlıyor. Başka bir kütüphane seçmek için kütüphane düğmesine dokunun.
 
@@ -83,9 +83,9 @@ BTLB'yi kullandığınız için teşekkürler, derslerinizde başarılar!
 
 Нове в BTLB: експортуйте закладки та результати пошуку.
 
-Торкніться кнопки «Поділитися» в закладці, у списку закладок або в результаті пошуку та виберіть формат: текст, Markdown або Zotero. Потім поділіться ним з іншою програмою, у повідомленні або через AirDrop зі своїм Mac.
+Торкніться кнопки «Поділитися» в закладці, у списку закладок або в результаті пошуку та виберіть формат: текст, Markdown або RIS. Потім поділіться ним з іншою програмою, у повідомленні або через AirDrop зі своїм Mac.
 
-Файл Zotero можна одразу імпортувати в Zotero на вашому Mac, тож ваші джерела будуть готові до наступної роботи.
+Файл RIS можна імпортувати на вашому Mac в Citavi, Zotero та інші менеджери бібліографії (у Zotero через Файл > Імпорт), тож ваші джерела будуть готові до наступної роботи.
 
 Вперше в BTLB? Пошук тепер починається зі Staatsbibliothek zu Berlin. Торкніться кнопки бібліотеки, щоб вибрати іншу бібліотеку.
 

@@ -221,6 +221,47 @@
         }
       }
     },
+    "export format ris hint" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Importierbar in Citavi und Zotero"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Imports into Citavi and Zotero"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se importa en Citavi y Zotero"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "S'importe dans Citavi et Zotero"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Citavi ve Zotero'ya aktarılabilir"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Імпортується в Citavi і Zotero"
+          }
+        }
+      }
+    },
     "export format text" : {
       "extractionState" : "manual",
       "localizations" : {
