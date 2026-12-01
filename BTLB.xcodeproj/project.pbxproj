@@ -92,6 +92,7 @@
 		3B76381D213C555F00038D7B /* LoanControllerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B76381C213C555F00038D7B /* LoanControllerTests.swift */; };
 		3B7828932424CD38009820DB /* AppPageModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B7828922424CD38009820DB /* AppPageModel.swift */; };
 		4A11A0D17200000000000002 /* AccessibilityAuditTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4A11A0D17200000000000001 /* AccessibilityAuditTests.swift */; };
+		4A11A0D17200000000000004 /* UITestHooks.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4A11A0D17200000000000003 /* UITestHooks.swift */; };
 		3B845CCC2B9BAAAF00C2BDF3 /* BTLBIntents in Frameworks */ = {isa = PBXBuildFile; productRef = 3B845CCB2B9BAAAF00C2BDF3 /* BTLBIntents */; };
 		3B84F2582B4DDCF000856681 /* Logger+tests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B84F2572B4DDCF000856681 /* Logger+tests.swift */; };
 		3B851A2D2131C3A20088583A /* profile.html in Resources */ = {isa = PBXBuildFile; fileRef = 3B851A2C2131C3A20088583A /* profile.html */; };
@@ -303,6 +304,7 @@
 		3B76381C213C555F00038D7B /* LoanControllerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoanControllerTests.swift; sourceTree = "<group>"; };
 		3B7828922424CD38009820DB /* AppPageModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppPageModel.swift; sourceTree = "<group>"; };
 		4A11A0D17200000000000001 /* AccessibilityAuditTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AccessibilityAuditTests.swift; sourceTree = "<group>"; };
+		4A11A0D17200000000000003 /* UITestHooks.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UITestHooks.swift; sourceTree = "<group>"; };
 		3B84F2572B4DDCF000856681 /* Logger+tests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Logger+tests.swift"; sourceTree = "<group>"; };
 		3B851A2C2131C3A20088583A /* profile.html */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.html; path = profile.html; sourceTree = "<group>"; };
 		3BA11B5F21EB51FC00F8D16F /* BTLB.entitlements */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.entitlements; path = BTLB.entitlements; sourceTree = "<group>"; };
@@ -457,6 +459,7 @@
 				3B3EDF352D1F516300B79D89 /* PaperMapper.swift */,
 				3BAF8FEB2B0A6C0900D5AF81 /* BTLBAppViewModel.swift */,
 				3BBA8CAF23F2E8F000795358 /* AppDelegate.swift */,
+				4A11A0D17200000000000003 /* UITestHooks.swift */,
 				3BA4070B27B9982D00985343 /* Packages */,
 				3B668D492B7BFC5C00C5D420 /* Intents */,
 				39F108D512F9845200889BB7 /* Helpers + Constants */,
@@ -1110,6 +1113,7 @@
 				3B257D0D29A66F8B00B1CC0B /* 8to9.xcmappingmodel in Sources */,
 				3B257D0A29A66F8B00B1CC0B /* 10to11.xcmappingmodel in Sources */,
 				3B6487A32D200DD600D92A34 /* ValidateAccountUseCase.swift in Sources */,
+				4A11A0D17200000000000004 /* UITestHooks.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
