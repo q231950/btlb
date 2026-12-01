@@ -1,6 +1,16 @@
 # Plan: replace the Zotero export with RIS (for Citavi, Zotero and others)
 
-Status: plan only, nothing implemented. Nothing here was built or run: there is no Xcode on the planning machine, and `LibraryCore` imports `UIKit` and `CoreTransferable`, so it doesn't build on Linux.
+Status: **implemented, not built or verified on a Mac.** Steps 2 to 6 are done, the spike (step 1) and the manual test (step 7) are not. `RISWriter` and `RISWriterTests`, and the file name cleaning of `RISDocument` with its tests, were compiled and run on Linux with Swift 6.2 and XCTest, in a scratch package outside the repository that held `RISWriter`, `BibliographicRecord` and a copy of `RISDocument` without its `Transferable` and `UTType` parts (20 tests, 0 failures). Not built or run: the `Transferable`/`UTType` part of `RISDocument`, `BibliographyExportMenu`, the plist change, the localization and the whole app. There is no Xcode on this machine, and `LibraryCore` imports `UIKit` and `CoreTransferable`, so it doesn't build on Linux.
+
+Decisions taken while implementing (the open questions below were not answered by the person, so the plan's defaults were used):
+- RIS **replaces** Zotero RDF (open question 1). The menu is Text, Markdown, RIS.
+- Label "RIS" with the accessibility hint "Imports into Citavi and Zotero" (localized key `export format ris hint`, six languages).
+- Encoding: UTF-8 **without** a byte order mark (a BOM breaks some importers). Line endings: **CRLF**, as the RIS specification says; Citavi and Zotero both read LF as well, so this is the conservative choice, to be confirmed in the spike.
+- Mapping: `TI`, `AU` (authors), `A2` (editors), `PY`, `PB`, `CY`, `SN` (ISBN), `DO`, `LA`, `ET`, `T2` (series), `KW` per tag, `AB`, `CN`, `UR`, `DB`. Translators, contributors, number of pages and series number go to `N1` notes ("Translator: Last, First", "Pages: 299", "Series number: Band 2"), plus one `N1` per line of `extra`. `A2` versus `ED` for editors is unverified.
+- UTType `com.researchsoft.ris` conforming to `public.text`, imported in `BTLB-Info.plist`, extension `ris`, MIME `application/x-research-info-systems`. Fallback file name base "Bibliography".
+- `LibraryCore/ZoteroRDF/` was renamed to `LibraryCore/Bibliography/` in a pure-move commit (no `Package.swift` or other path referred to it). `RIS/` stays a sibling directory.
+- The Changelog and the 2.31.0 release notes were amended in place (Zotero RDF never appears), on the assumption that 2.31.0 has not shipped; only the tag `v2.31.0rc1` is known.
+
 
 The file name still says "Citavi" because that's where the plan started (it first proposed a Citavi entry next to Zotero). The decision since then is to **replace** the Zotero RDF export by a RIS export, not to add to it.
 
@@ -83,13 +93,13 @@ In `Packages/LibraryCore/Tests/LibraryCoreTests/` (XCTest, same style as the Zot
 
 ## Steps
 
-1. Spike: write RIS for 3 sample records by hand, import in Citavi on a Mac, **and in Zotero**, note what is dropped or garbled (encoding, `A2`/`ED`, series, notes) and compare with what the Zotero RDF import gives for the same records. Fix the tag mapping and line ending from that, and revisit open question 1 with the result.
-2. `RISWriter` and `RISWriterTests`.
-3. `RISDocument` (with the file name cleaning), `RISDocumentTests`, UTType and plist entry.
-4. Menu entry replaced, Zotero writer, document, RDF UTType, plist entry and `ZoteroRDFWriterTests` removed.
-5. Separate pure-move commit: `ZoteroRDF/` becomes `Bibliography/`.
-6. Changelog and release notes.
-7. Manual test on device and Mac, with Citavi and Zotero.
+1. [ ] Spike: write RIS for 3 sample records by hand, import in Citavi on a Mac, **and in Zotero**, note what is dropped or garbled (encoding, `A2`/`ED`, series, notes) and compare with what the Zotero RDF import gives for the same records. Fix the tag mapping and line ending from that, and revisit open question 1 with the result.
+2. [x] `RISWriter` and `RISWriterTests`.
+3. [x] `RISDocument` (with the file name cleaning), `RISDocumentTests`, UTType and plist entry.
+4. [x] Menu entry replaced, Zotero writer, document, RDF UTType, plist entry and `ZoteroRDFWriterTests` removed.
+5. [x] Separate pure-move commit: `ZoteroRDF/` becomes `Bibliography/`.
+6. [x] Changelog and release notes.
+7. [ ] Manual test on device and Mac, with Citavi and Zotero.
 
 ## Open questions and risks
 
