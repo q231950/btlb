@@ -1,0 +1,39 @@
+{
+  "configurations" : [
+    {
+      "id" : "0207ED54-2F9E-4E1A-9D8E-4BD89C6B41B0",
+      "name" : "German",
+      "options" : {
+
+      }
+    }
+  ],
+  "defaultOptions" : {
+    "environmentVariableEntries" : [
+      {
+        "key" : "PROJECT_DIR",
+        "value" : "$(PROJECT_DIR)"
+      }
+    ],
+    "language" : "de",
+    "region" : "DE",
+    "targetForVariableExpansion" : {
+      "containerPath" : "container:BTLB.xcodeproj",
+      "identifier" : "39DA496911A2060200789D29",
+      "name" : "BTLB"
+    }
+  },
+  "testTargets" : [
+    {
+      "selectedTests" : [
+        "AccessibilityAuditTests"
+      ],
+      "target" : {
+        "containerPath" : "container:BTLB.xcodeproj",
+        "identifier" : "3B263C5A1F84D3B60032159A",
+        "name" : "BTLBUITests"
+      }
+    }
+  ],
+  "version" : 1
+}
