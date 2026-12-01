@@ -1876,6 +1876,48 @@
         }
       }
     },
+    "search catalogue button accessibility label" : {
+      "comment" : "Accessibility label of the icon-only button in the search tab's toolbar that opens the selection of the library catalogue to search in.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Katalog für die Suche auswählen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Set search catalogue"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Establecer el catálogo donde buscar"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Définir le catalogue de recherche"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Arama kataloğunu belirle"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Обрати каталог для пошуку"
+          }
+        }
+      }
+    },
     "Search failed in this library (%@)." : {
       "comment" : "Message of the alert shown when a search failed. The text in parentheses is the error's description.",
       "extractionState" : "manual",
