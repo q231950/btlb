@@ -1,6 +1,6 @@
 # Plan: Accessibility UI tests
 
-Status: plan only, nothing implemented. Nothing here was built or run. The planning machine has no Xcode, simulator or device, so every finding comes from reading the code, and `BTLBUITests/AccessibilityAuditTests.swift` has never been run either. Items marked *verify* need a check in Xcode before they are built on. Runtimes are estimates, not measurements.
+Status: Phase 0 steps 2-4 (F3, F2 without the settings forwarding of F5, F4 with the German configuration) are implemented. Everything else is a plan. Nothing here was built or run. The planning machine has no Xcode, simulator or device, so every finding comes from reading the code, and `BTLBUITests/AccessibilityAuditTests.swift` has never been run either. Items marked *verify* need a check in Xcode before they are built on. Runtimes are estimates, not measurements.
 
 This plan follows on from [Accessibility-plan.md](Accessibility-plan.md). That plan's findings (A1-A38, B1-B10, S1-S11, M1-M12, W1-W5, I1, G1-G2, R1-R12, C1-C11) are all ✅. Its Phase 4 (a check on a device) is still open. This plan turns as much of that check as possible into UI tests that run in the simulator, offline and in a fixed order. The rest stays on the manual checklist in Accessibility-plan.md, "Testing". The decisions behind this plan are listed in "Decisions" at the end.
 
@@ -65,14 +65,14 @@ High
     - Search: `search.catalogue` (`SearchSectionView.swift:110-121`), `search.history.item`, `search.results.item` (`SearchResultListItemView.swift`), `search.detail.availability` (`SearchResultDetailView.swift`).
     - More: `more.settings`, `more.about`, `more.openSource` (`Packages/More/Sources/More/MoreSectionCoordinator.swift`), `settings.dueDateThreshold` (the slider in `DescriptiveSlider.swift`), `about.writeReview` (`AboutSectionView.swift`).
     - Tabs: SwiftUI `Tab` takes no identifier directly (*verify* whether `.accessibilityIdentifier` on the tab content reaches the tab bar button). Fallback: look up the German tab titles in one helper, `TabBar.accounts` and so on, instead of string literals in every test. Since the tests run in German only, the fallback is enough.
-- **F2. Base class `AccessibilityUITestCase`** in `BTLBUITests/`, used by `AccessibilityAuditTests` and the new tests. It:
+- **F2. Base class `AccessibilityUITestCase`** in `BTLBUITests/`, used by `AccessibilityAuditTests` and the new tests. ✅ except the settings forwarding (F5) and the stub keys (F7, F10, F11), which come with those items; not run yet. It:
   - launches with `BTLB_UI_TEST_RESET=YES` and `BTLB_UI_TEST_SEED=demo` by default (F3), and with the stub keys from F7, F10 and F11 where a test needs them;
   - sets `THE_STUBBORN_NETWORK_UI_TESTING=YES` with no stub file, so that any request that would reach a live service fails the test instead of going out (*verify* how StubbornNetwork behaves when the stub file is missing under `.strict`; if it records or passes through, add an empty stub file per class instead);
   - forwards the settings of the test plan configuration to the app (F5): test plan environment variables reach the test runner, not the app, so they are copied into `app.launchArguments` and `app.launchEnvironment`, the same way `PROJECT_DIR` is handled today;
   - offers `audit(_ screen:, ignoring:)` (moved from `AccessibilityAuditTests`), `assertHittableAfterScrolling(_:)`, `assertNoDecorativeImages()`, `assertSingleElement(label:)` and `waitForElement(_:)` helpers;
   - attaches a screenshot to every audit activity (`XCTAttachment(screenshot:)`, kept on failure), so issues in the matrix can be told apart by configuration.
-- **F3. Reset and seed hook in the app** (`DEBUG` only). When `BTLB_UI_TEST_RESET=YES`, the app deletes the Core Data store and clears the `UserDefaults` suite and search history on launch. When `BTLB_UI_TEST_SEED=demo`, it adds the demo account (`DemoAccount`, `demo`/`demo`) as if someone had signed in. `BTLB_UI_TEST_SEED=demo-inactive` adds it deactivated, for T-A7. This removes the dependency on `tearDown` succeeding, and it saves the UI sign-in in every test that isn't about signing in (estimate: 10-15 s per test). The sign-in flow keeps its own tests through the UI, also with `demo`/`demo` (T-A5).
-- **F4. Dedicated test plan `BTLBAccessibilityUITests.xctestplan`** with only `AccessibilityAuditTests` and the new accessibility test classes, so `BTLBUITests.xctestplan` stays the plan for screenshots and functional tests. Configurations as in "Settings matrix" below, all with `language: de`, `region: DE`. Add it to the `BTLBUITests` scheme as a second, non-default plan.
+- **F3. Reset and seed hook in the app** (`DEBUG` only). ✅ `UITestHooks.swift` in the app target, called from `AppDelegate`; not run yet. When `BTLB_UI_TEST_RESET=YES`, the app deletes the Core Data store and clears the `UserDefaults` suite and search history on launch. When `BTLB_UI_TEST_SEED=demo`, it adds the demo account (`DemoAccount`, `demo`/`demo`) as if someone had signed in. `BTLB_UI_TEST_SEED=demo-inactive` adds it deactivated, for T-A7. This removes the dependency on `tearDown` succeeding, and it saves the UI sign-in in every test that isn't about signing in (estimate: 10-15 s per test). The sign-in flow keeps its own tests through the UI, also with `demo`/`demo` (T-A5).
+- **F4. Dedicated test plan `BTLBAccessibilityUITests.xctestplan`** ✅ with the German configuration; the other configurations come with F5; not run yet. With only `AccessibilityAuditTests` and the new accessibility test classes, so `BTLBUITests.xctestplan` stays the plan for screenshots and functional tests. Configurations as in "Settings matrix" below, all with `language: de`, `region: DE`. Add it to the `BTLBUITests` scheme as a second, non-default plan.
 - **F5. Contrast and Bold Text hook, and settings forwarding.** The base class reads these test runner environment variables, set per configuration in the test plan, and turns them into app launch arguments or device settings:
   - `A11Y_CONTENT_SIZE` → `-UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL` (or `…XL`)
   - `A11Y_APPEARANCE=dark` → `XCUIDevice.shared.appearance = .dark` before launch, reset in `tearDown`
@@ -195,9 +195,9 @@ Each phase is a few small commits by area, like Accessibility-plan.md. Mark item
 
 0. **Make the existing audit run** (no new coverage)
    1. Run `AccessibilityAuditTests` in Xcode once. Record what it finds, fix real issues, and put false positives into F6 with reasons.
-   2. F3 reset and seed hook (demo account only), in the shared `DEBUG` hooks file.
-   3. F2 base class, with `AccessibilityAuditTests` moved onto it and seeded with the demo account instead of signing in to a stubbed Hamburg account.
-   4. F4 `BTLBAccessibilityUITests.xctestplan` with the German configuration, added to the `BTLBUITests` scheme.
+   2. F3 reset and seed hook (demo account only), in the shared `DEBUG` hooks file. ✅ (not run yet)
+   3. F2 base class, with `AccessibilityAuditTests` moved onto it and seeded with the demo account instead of signing in to a stubbed Hamburg account. ✅ (not run yet)
+   4. F4 `BTLBAccessibilityUITests.xctestplan` with the German configuration, added to the `BTLBUITests` scheme. ✅ (not run yet)
 1. **High: identifiers, audits on every screen, the main assertions**
    1. The `AccessibilityIdentifiers` package with the shared enum, linked by the app, the feature packages and `BTLBUITests` (F1). Move the existing identifiers to the dotted style.
    2. F1 identifiers for the Accounts tab, loan detail and sign-in, and F8 for those page objects. Keep `BTLBUITests` passing.
