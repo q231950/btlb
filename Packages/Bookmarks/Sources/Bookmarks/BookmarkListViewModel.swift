@@ -34,4 +34,9 @@ import LibraryCore
     public func onRecommendationButtonTap(coordinator: BookmarkListCoordinator<some BookmarkListViewModelProtocol>, bookmarks: [any LibraryCore.Bookmark]) {
         coordinator.startRecommendationFlow(with: bookmarks)
     }
+
+    /// Removes the bookmark the same way the detail screen does, and announces "Bookmark removed."
+    public func delete(_ bookmark: any LibraryCore.Bookmark) async {
+        await BookmarkRemover().remove(bookmark)
+    }
 }

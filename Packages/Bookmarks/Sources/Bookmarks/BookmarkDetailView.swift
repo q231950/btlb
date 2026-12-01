@@ -28,6 +28,8 @@ struct BookmarkDetailView<ViewModel: BookmarkViewModelProtocol>: View {
                     BlurredAsyncImage(edgeLength: proxy.size.width, url: URL(string: imageUrl)) { _ in
                         EmptyView()
                     }
+                    // The cover is drawn twice and has no description; the title below says what it is.
+                    .accessibilityHidden(true)
                 }
 
                 if let title = self.viewModel.bookmark.bookmarkTitle {
@@ -36,6 +38,7 @@ struct BookmarkDetailView<ViewModel: BookmarkViewModelProtocol>: View {
                             .font(.title)
                             .padding([.leading, .trailing, .bottom], 20)
                             .multilineTextAlignment(.leading)
+                            .accessibilityAddTraits(.isHeader)
 
                         Spacer()
                     }
@@ -71,6 +74,8 @@ struct BookmarkDetailView<ViewModel: BookmarkViewModelProtocol>: View {
                         Image(systemName: "trash")
                     }
                     .accessibilityLabel(Text("delete bookmark button", bundle: .module))
+                    // A short name to say with Voice Control, the label works too.
+                    .accessibilityInputLabels([Text("delete bookmark button input label", bundle: .module), Text("delete bookmark button", bundle: .module)])
                     .confirmationDialog(Text("delete bookmark confirmation title", bundle: .module), isPresented: $viewModel.showsDeleteConfirmation) {
                         Button(action: {
                             Task {

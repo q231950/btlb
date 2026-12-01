@@ -23,6 +23,8 @@ struct BookmarkList<ViewModel: BookmarkListViewModelProtocol>: View {
     private var libraries: FetchedResults<Persistence.Library>
     private let coordinator: BookmarkListCoordinator<ViewModel>
     @State private var aiRecommenderEnabled = false
+    @State private var bookmarkPendingDeletion: EDItem?
+    @State private var noMatchesAnnouncement = NoMatchesAnnouncement()
     @Environment(\.settingsService) private var settingsService
     @Environment(\.recommender) private var recommender
 
@@ -51,6 +53,21 @@ struct BookmarkList<ViewModel: BookmarkListViewModelProtocol>: View {
         .onChange(of: viewModel.searchText) { _, newValue in
             bookmarks.nsPredicate = newValue.isEmpty ? nil : FilterPredicateBuilder(text: newValue).predicate
         }
+        .task(id: FilterResult(searchText: viewModel.searchText, matchCount: bookmarks.count)) {
+            // Waits until typing pauses, then says "No matching bookmarks." once when the filter leaves nothing (R9).
+            // Any change of the text or the matches cancels this and starts over.
+            let searchText = viewModel.searchText
+            let matchCount = bookmarks.count
+            do {
+                try await Task.sleep(for: .seconds(1))
+            } catch {
+                return
+            }
+
+            if noMatchesAnnouncement.shouldAnnounce(searchText: searchText, matchCount: matchCount) {
+                Announcer.announce(NoMatchesAnnouncement.message, priority: .low)
+            }
+        }
         .navigationTitle(Localization.Titles.bookmarks)
         .toolbar {
             if bookmarks.count > 0 {
@@ -66,6 +83,9 @@ struct BookmarkList<ViewModel: BookmarkListViewModelProtocol>: View {
                     } label: {
                         Image(systemName: "sparkles")
                     }
+                    .accessibilityLabel(Text("recommender button accessibility label", bundle: .module))
+                    // A short name to say with Voice Control, the label works too.
+                    .accessibilityInputLabels([Text("recommender button input label", bundle: .module), Text("recommender button accessibility label", bundle: .module)])
                 }
             }
         }
@@ -97,9 +117,55 @@ struct BookmarkList<ViewModel: BookmarkListViewModelProtocol>: View {
                 } label: {
                     BookmarkItemView(bookmark.objectID)
                 }
+                // VoiceOver offers the swipe action as an action of the row.
+                .swipeActions(edge: .trailing, allowsFullSwipe: false) {
+                    Button {
+                        bookmarkPendingDeletion = bookmark
+                    } label: {
+                        Label {
+                            Text("delete bookmark button", bundle: .module)
+                        } icon: {
+                            Image(systemName: "trash")
+                        }
+                    }
+                    .tint(.red)
+                }
+            }
+        }
+        .confirmationDialog(Text("delete bookmark confirmation title", bundle: .module),
+                            isPresented: showsDeleteConfirmation,
+                            presenting: bookmarkPendingDeletion) { bookmark in
+            Button(role: .destructive) {
+                Task {
+                    await viewModel.delete(bookmark)
+                }
+            } label: {
+                Text("delete bookmark button", bundle: .module)
+            }
+
+            Button(role: .cancel) {
+                bookmarkPendingDeletion = nil
+            } label: {
+                Text("cancel delete bookmark button", bundle: .module)
             }
         }
     }
+
+    private var showsDeleteConfirmation: Binding<Bool> {
+        Binding {
+            bookmarkPendingDeletion != nil
+        } set: { isPresented in
+            if !isPresented {
+                bookmarkPendingDeletion = nil
+            }
+        }
+    }
+}
+
+/// What the bookmark filter matched, so the "No matching bookmarks" announcement waits for changes of either.
+private struct FilterResult: Equatable {
+    let searchText: String
+    let matchCount: Int
 }
 
 struct FilterPredicateBuilder {
@@ -141,6 +207,9 @@ class ViewModel: BookmarkListViewModelProtocol {
     }
 
     func onRecommendationButtonTap(coordinator: BookmarkListCoordinator<some BookmarkListViewModelProtocol>, bookmarks: [any LibraryCore.Bookmark]) {
+    }
+
+    func delete(_ bookmark: any LibraryCore.Bookmark) async {
     }
 }
 

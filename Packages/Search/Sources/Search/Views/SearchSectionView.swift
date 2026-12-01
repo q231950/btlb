@@ -83,23 +83,27 @@ struct SearchSectionView: View {
             }
         })
         .alert(
-            "Technical Error",
+            Text("Technical Error", tableName: "Search", bundle: .module),
             isPresented: $viewModel.showsTechnicalError,
             actions: {
-                Button("OK") {}
+                Button {} label: {
+                    Text("OK", tableName: "Search", bundle: .module)
+                }
             },
             message: {
-                Text("Search failed in this library (\(viewModel.technicalError ?? "n/a").")
+                Text("Search failed in this library (\(viewModel.technicalError ?? "")).", tableName: "Search", bundle: .module)
             }
         )
         .alert(
-            "Unsupported Library",
+            Text("Unsupported Library", tableName: "Search", bundle: .module),
             isPresented: $viewModel.showsLibrarySupportHint,
             actions: {
-                Button("OK") {}
+                Button {} label: {
+                    Text("OK", tableName: "Search", bundle: .module)
+                }
             },
             message: {
-                Text("The selected library is not supported by this app at this moment. Please select a supported library.")
+                Text("The selected library is not supported by this app at this moment. Please select a supported library.", tableName: "Search", bundle: .module)
             }
         )
         .toolbar {
@@ -108,7 +112,12 @@ struct SearchSectionView: View {
             } label: {
                 Image(systemName: "building.columns.circle")
             }
-            .accessibilityLabel(Text("Set_Search_Catalogue", tableName: "Accessibles"))
+            .accessibilityLabel(Text("search catalogue button accessibility label", tableName: "Search", bundle: .module))
+            // A short name to say with Voice Control, the label works too.
+            .accessibilityInputLabels([
+                Text("search catalogue button input label", tableName: "Search", bundle: .module),
+                Text("search catalogue button accessibility label", tableName: "Search", bundle: .module)
+            ])
         }
         .navigationTitle(Text("SEARCH", tableName: "Search", bundle: .module))
     }
@@ -131,19 +140,42 @@ struct SearchSectionView: View {
         List {
             Section {
                 ForEach(viewModel.suggestions) { suggestion in
-                    SearchSuggestionListItem(suggestion, onSelect: {
-                        isSearchFieldFocused = false
-
-                        viewModel.searchText = suggestion.searchTerm
-
-                        viewModel.search()
+                    SearchSuggestionListItem(suggestion, deleteButtonLabel: deleteLabel(for: suggestion), onSelect: {
+                        searchAgain(suggestion)
                     }) {
                         viewModel.deleteSuggestion(suggestion)
                     }
-                    .foregroundColor(Color("textColor"))
+                    // Black and white like the app's "textColor", which the package could only look up in the main
+                    // bundle. Primary also keeps the most contrast with Increase Contrast.
+                    .foregroundStyle(Color.primary)
+                    // One element per previous search instead of four: activating it searches again, and deleting
+                    // is an action of the row. The plan keeps deleting with an action silent (R10).
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel(SearchHistoryEntryAccessibility.label(for: suggestion))
+                    .accessibilityAddTraits(.isButton)
+                    .accessibilityAction {
+                        searchAgain(suggestion)
+                    }
+                    .accessibilityAction(named: deleteLabel(for: suggestion)) {
+                        viewModel.deleteSuggestion(suggestion)
+                    }
                 }
             }
         }
         .listStyle(.plain)
+    }
+
+    /// Searches for the term of a previous search again
+    private func searchAgain(_ suggestion: SearchSuggestionModel) {
+        isSearchFieldFocused = false
+
+        viewModel.searchText = suggestion.searchTerm
+
+        viewModel.search()
+    }
+
+    /// "Delete search for Neuromancer"
+    private func deleteLabel(for suggestion: SearchSuggestionModel) -> Text {
+        Text("delete search history entry \(suggestion.searchTerm)", tableName: "Search", bundle: .module)
     }
 }

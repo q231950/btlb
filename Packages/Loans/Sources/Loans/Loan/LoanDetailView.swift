@@ -33,23 +33,33 @@ public struct LoanDetailView<ViewModel: LibraryCore.LoanViewModel>: View {
                     BlurredAsyncImage(edgeLength: proxy.size.width, url: URL(string: url)) { _ in
                         EmptyView()
                     }
+                    // Decoration, the title follows. Without a label VoiceOver would read the cover twice, or just "image".
+                    .accessibilityHidden(true)
                 }
 
                 HStack {
                     Text("\(viewModel.loan.title) - \(viewModel.loan.subtitle)")
                         .font(.headline)
                         .padding(20)
+                        // Read as "Title, subtitle" instead of with a dash, and a heading to jump to.
+                        .accessibilityLabel(titleAccessibilityLabel)
+                        .accessibilityAddTraits(.isHeader)
 
                     Spacer()
                 }
 
-                PairView(key: "Loaned until".localized, value: viewModel.loan.dueDate.formatted(date: .long, time: .omitted))
+                PairView(key: "Loaned until".localized,
+                         value: viewModel.loan.dueDate.formatted(date: .long, time: .omitted),
+                         status: DueStatus(dueDate: viewModel.loan.dueDate).text)
 
                 PairView(key: "Prolonged".localized, value: "\(viewModel.loan.renewalCount)")
 
                 PairView(key: "Reservations".localized, value: viewModel.lockedByPreorderDescription)
 
-                PairView(key: "Volume No.".localized, value: viewModel.loan.volume ?? "n\\a")
+                // A missing volume has no row, a placeholder like "n\a" would be read as "n backslash a".
+                if let volume = viewModel.loan.volume, !volume.isEmpty {
+                    PairView(key: "Volume No.".localized, value: volume)
+                }
                 PairView(key: "Barcode".localized, value: viewModel.loan.barcode)
 
                 PairView(key: "Shelf Mark".localized, value: viewModel.loan.shelfmark)
@@ -80,19 +90,7 @@ public struct LoanDetailView<ViewModel: LibraryCore.LoanViewModel>: View {
 
     @ToolbarContentBuilder private var legacyToolbarContent: some ToolbarContent {
         ToolbarItem(placement: .topBarLeading) {
-            Button {
-                Task {
-                    await viewModel.toggleBookmarked()
-                }
-            } label: {
-                if viewModel.isBookmarked {
-                    Image(systemName: "bookmark.fill")
-                        .accessibilityLabel(Text(Localization.Loans.Accessibility.removeBookmark))
-                } else {
-                    Image(systemName: "bookmark")
-                        .accessibilityLabel(Text(Localization.Loans.Accessibility.bookmark))
-                }
-            }
+            bookmarkButton
         }
 
         ToolbarItem(placement: .topBarLeading) {
@@ -100,6 +98,9 @@ public struct LoanDetailView<ViewModel: LibraryCore.LoanViewModel>: View {
                 viewModel.showsRenewalConfirmation = true
             }
             .accessibilityLabel(Text(renewButtonAccessibilityLabel))
+            .accessibilityValue(renewButtonAccessibilityValue)
+            // One name to say with Voice Control, while the label changes to "renewed" or "not renewable".
+            .accessibilityInputLabels([Text("renew button input label", bundle: .module)])
             .disabled(!viewModel.loan.canRenew)
             .confirmationDialog(Localization.Detail.renewalConfirmationTitle, isPresented: $viewModel.showsRenewalConfirmation) {
                 Button(action: {
@@ -124,19 +125,7 @@ public struct LoanDetailView<ViewModel: LibraryCore.LoanViewModel>: View {
     @ToolbarContentBuilder private var toolbarContent: some ToolbarContent {
 
         ToolbarItem(placement: .topBarLeading) {
-            Button {
-                Task {
-                    await viewModel.toggleBookmarked()
-                }
-            } label: {
-                if viewModel.isBookmarked {
-                    Image(systemName: "bookmark.fill")
-                        .accessibilityLabel(Text(Localization.Loans.Accessibility.removeBookmark))
-                } else {
-                    Image(systemName: "bookmark")
-                        .accessibilityLabel(Text(Localization.Loans.Accessibility.bookmark))
-                }
-            }
+            bookmarkButton
         }
 
         ToolbarSpacer(.fixed)
@@ -146,6 +135,9 @@ public struct LoanDetailView<ViewModel: LibraryCore.LoanViewModel>: View {
                 viewModel.showsRenewalConfirmation = true
             }
             .accessibilityLabel(Text(renewButtonAccessibilityLabel))
+            .accessibilityValue(renewButtonAccessibilityValue)
+            // One name to say with Voice Control, while the label changes to "renewed" or "not renewable".
+            .accessibilityInputLabels([Text("renew button input label", bundle: .module)])
             .disabled(!viewModel.loan.canRenew)
             .confirmationDialog(Localization.Detail.renewalConfirmationTitle, isPresented: $viewModel.showsRenewalConfirmation) {
                 Button(action: {
@@ -179,6 +171,26 @@ public struct LoanDetailView<ViewModel: LibraryCore.LoanViewModel>: View {
             }
     }
     #endif
+
+    /// A toggle with a stable name, so VoiceOver says "Bookmark, toggle, on" and speaks the new state itself.
+    @ViewBuilder private var bookmarkButton: some View {
+        Button {
+            Task {
+                await viewModel.toggleBookmarked()
+            }
+        } label: {
+            Image(systemName: viewModel.isBookmarked ? "bookmark.fill" : "bookmark")
+        }
+        .accessibilityIdentifier("bookmark/unbookmark")
+        .accessibilityLabel(Text(Localization.Loans.Accessibility.bookmark))
+        .accessibilityAddTraits(viewModel.isBookmarked ? [.isToggle, .isSelected] : [.isToggle])
+    }
+
+    /// "Title, subtitle", the subtitle only if there is one.
+    private var titleAccessibilityLabel: String {
+        [viewModel.loan.title, viewModel.loan.subtitle].filter { !$0.isEmpty }.joined(separator: ", ")
+    }
+
     private var renewButtonAccessibilityLabel: LocalizedStringKey {
         if case ProgressButtonState.success = viewModel.progressButtonState {
             return LocalizedStringKey(Localization.Loans.Accessibility.renewed)
@@ -186,6 +198,15 @@ public struct LoanDetailView<ViewModel: LibraryCore.LoanViewModel>: View {
             return LocalizedStringKey(Localization.Loans.Accessibility.renew)
         } else {
             return LocalizedStringKey(Localization.Loans.Accessibility.notRenewable)
+        }
+    }
+
+    /// Says that the last renewal failed, the button only turns red otherwise. Empty, and not read, in every other state.
+    private var renewButtonAccessibilityValue: String {
+        if case ProgressButtonState.failure = viewModel.progressButtonState {
+            return Localization.Loans.Accessibility.renewalFailed
+        } else {
+            return ""
         }
     }
 }

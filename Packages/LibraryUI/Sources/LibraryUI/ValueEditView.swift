@@ -74,6 +74,8 @@ public struct ValueEditView: View {
         VStack {
             Text(viewModel.title)
                 .frame(maxWidth: .infinity, alignment: .leading)
+                // The field below has the same title as its label, VoiceOver would read it twice.
+                .accessibilityHidden(true)
 
             Group {
                 if viewModel.isSecure {

@@ -9,6 +9,7 @@ import ArchitectureX
 
 import LibraryCore
 import LibraryUI
+import Localization
 
 @MainActor class AiRecommendationBookmarkSelectionCoordinator: @MainActor Coordinator {
     var router: Router?
@@ -27,7 +28,7 @@ import LibraryUI
 }
 
 struct AiRecommendationBookmarkSelectionCoordinatorView: View {
-    @State private var selectedItems = [any Bookmark]()
+    @State private var selection = RecommenderSelection()
     @State private var showInfo = false
     @Environment(\.recommender) var recommender
 
@@ -36,7 +37,7 @@ struct AiRecommendationBookmarkSelectionCoordinatorView: View {
 
     private var recommendButton: some View {
         RoundedButton({
-            onSelected(selectedItems, recommender)
+            onSelected(selection.bookmarks, recommender)
         }) {
             Text("Generate Recommendations", bundle: .module)
         }
@@ -49,22 +50,31 @@ struct AiRecommendationBookmarkSelectionCoordinatorView: View {
                 List {
                     Section {
                         ForEach(bookmarks, id: \.bookmarkIdentifier) { bookmark in
-                            HStack {
-                                Text(bookmark.bookmarkTitle ?? "n/a")
-                                Spacer()
+                            let isSelected = selection.contains(bookmark)
 
-                                if selectedItems.contains(where: { $0.bookmarkIdentifier == bookmark.bookmarkIdentifier}) {
-                                    Image(systemName: "checkmark.circle")
-                                        .foregroundColor(.green)
-                                } else {
-                                    Image(systemName: "circle")
-                                        .foregroundColor(.gray)
-                                }
-                            }
-                            .contentShape(Rectangle()) // Makes entire row tappable
-                            .onTapGesture {
+                            Button {
                                 toggleSelection(for: bookmark)
+                            } label: {
+                                HStack {
+                                    Text(bookmark.bookmarkTitle ?? "n/a")
+                                    Spacer()
+
+                                    // The selected trait says it, so VoiceOver doesn't read "checkmark circle" or "circle".
+                                    Group {
+                                        if isSelected {
+                                            Image(systemName: "checkmark.circle")
+                                                .foregroundColor(.green)
+                                        } else {
+                                            Image(systemName: "circle")
+                                                .foregroundStyle(.secondary)
+                                        }
+                                    }
+                                    .accessibilityHidden(true)
+                                }
+                                .contentShape(Rectangle()) // Makes entire row tappable
                             }
+                            .buttonStyle(.plain)
+                            .accessibilityAddTraits(isSelected ? .isSelected : [])
                         }
                     } header: {
                         Text("Recommender Selection Description", bundle: .module)
@@ -83,6 +93,9 @@ struct AiRecommendationBookmarkSelectionCoordinatorView: View {
                         } label: {
                             Image(systemName: "info.circle")
                         }
+                        .accessibilityLabel(Text("recommender info button accessibility label", bundle: .module))
+                        // A short name to say with Voice Control, the label works too.
+                        .accessibilityInputLabels([Text("recommender info button input label", bundle: .module), Text("recommender info button accessibility label", bundle: .module)])
                     }
                 }
                 .sheet(isPresented: $showInfo) {
@@ -90,20 +103,17 @@ struct AiRecommendationBookmarkSelectionCoordinatorView: View {
                 }
                 
                 recommendButton
-                    .disabled(selectedItems.isEmpty)
+                    .disabled(selection.isEmpty)
                     .shadow(color: .black.opacity(0.2), radius: 8, x: 0, y: 4)
             }
         }
     }
 
     private func toggleSelection(for bookmark: any Bookmark) {
-        if selectedItems.contains(where: { $0.bookmarkIdentifier == bookmark.bookmarkIdentifier}) {
-            selectedItems.removeAll { b in
-                b.bookmarkIdentifier == bookmark.bookmarkIdentifier
-            }
-        } else if selectedItems.count < RecommenderAPI.maximumTitles {
-            // The server takes at most 10 titles; the footer says so.
-            selectedItems.insert(bookmark, at: 0)
+        // The server takes at most 10 titles; the footer says so. A tap that is ignored because of the limit
+        // would otherwise go unnoticed, so it is announced with the footer's sentence.
+        if selection.toggle(bookmark) == .limitReached {
+            Announcer.announce("Recommender Selection Limit".localized(bundle: .module))
         }
     }
 }

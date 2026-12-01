@@ -9,6 +9,7 @@ import Foundation
 import SwiftUI
 
 import LibraryUI
+import Localization
 
 enum AccountTemplate: CaseIterable {
     case cat
@@ -56,6 +57,15 @@ enum AccountTemplate: CaseIterable {
         case .turtle: .turtle
         case .wolf: .wolf
         }
+    }
+}
+
+extension AccountTemplate {
+    /// The localized name of the avatar with the given image name, for example "Reading Cat" for "avatar-cat",
+    /// so VoiceOver reads it instead of the image name. `nil` for an unknown image name.
+    static func avatarName(imageName: String) -> String? {
+        allCases.first { $0.avatar.imageName == imageName }
+            .map { Localization.localized($0.name) }
     }
 }
 

@@ -48,6 +48,29 @@ public struct DescriptiveSlider: View {
                 UIImpactFeedbackGenerator(style: .rigid).impactOccurred(intensity: 1)
         }
 
+        /// The number of days the slider currently points at.
+        var days: UInt {
+            value(from: relativeValue, in: range)
+        }
+
+        /// What VoiceOver says as the slider's value, for example "3 days", instead of a percentage.
+        var accessibilityValue: String {
+            String(localized: "descriptive slider accessibility value \(Int(days)) days", bundle: .module)
+        }
+
+        /// Moves the slider by whole days and saves the new value right away, within the slider's range.
+        ///
+        /// VoiceOver uses this when a person swipes up or down on the slider. Those adjustments don't end an
+        /// editing gesture, so they wouldn't reach `snapToClosestValue()` and wouldn't be saved otherwise.
+        /// - Parameter steps: the number of days to move, negative to move down
+        func adjust(by steps: Int) {
+            let adjusted = Int(days) + steps
+            let clamped = min(max(adjusted, Int(range.lowerBound)), Int(range.upperBound))
+
+            selectedValue = UInt(clamped)
+            self.relativeValue = relativeValue(from: selectedValue, in: range)
+        }
+
         private var latestHightlight: Float = 0
         func highlightClosestValue() {
             let newHighlight = highlight(at: relativeValue)
@@ -132,9 +155,11 @@ public struct DescriptiveSlider: View {
                         .padding(.top, 5)
                         .animation(.default, value: viewModel.daysCountDescription)
                 }
+                // "3" and "days" are read as one element
+                .accessibilityElement(children: .combine)
 
                 Slider(value: $viewModel.relativeValue, label: {
-                    Text(viewModel.title)
+                    Text(viewModel.title, bundle: viewModel.bundle)
                 }, minimumValueLabel: {
                     Text("\(viewModel.range.lowerBound)")
                 }, maximumValueLabel: {
@@ -145,6 +170,17 @@ public struct DescriptiveSlider: View {
                     }
                 }
                 .padding(.bottom, 10)
+                .accessibilityValue(Text(viewModel.accessibilityValue))
+                .accessibilityAdjustableAction { direction in
+                    switch direction {
+                    case .increment:
+                        viewModel.adjust(by: 1)
+                    case .decrement:
+                        viewModel.adjust(by: -1)
+                    @unknown default:
+                        break
+                    }
+                }
                 .onChange(of: viewModel.relativeValue) { newValue in
                     viewModel.highlightClosestValue()
                 }

@@ -14,10 +14,16 @@ public struct PairView: View {
 
     private let key: String
     private let value: String
+    private let status: String?
 
-    public init(key: String, value: String) {
+    /// - Parameters:
+    ///   - key: what the value is, for example "Loaned until"
+    ///   - value: the value, urls in it are shown as links
+    ///   - status: an optional line below the value that is read with it, for example "Due tomorrow"
+    public init(key: String, value: String, status: String? = nil) {
         self.key = key
         self.value = value
+        self.status = status
     }
 
     public var body: some View {
@@ -35,13 +41,26 @@ public struct PairView: View {
             valueView(value)
             /// This catches any outgoing URLs.
                 .handleOpenURLInApp()
+
+            status.map {
+                Text($0)
+                    .font(.footnote)
+                    .bold()
+                    .padding(.top, 2)
+            }
         }
         .padding([.leading, .trailing, .bottom], 20)
+        // Key and value are read as one element, for example "Barcode, 123456". Links stay separately focusable.
+        .accessibilityElement(children: containsLinks ? .contain : .combine)
+    }
+
+    private var containsLinks: Bool {
+        value.hasPrefix("http://") || value.hasPrefix("https://")
     }
 
     @ViewBuilder private func valueView(_ value: String) -> some View {
         Group {
-            if value.hasPrefix("http://") || value.hasPrefix("https://") {
+            if containsLinks {
                 ForEach(value.components(separatedBy: .whitespacesAndNewlines)) { component in
                     if component.hasPrefix("http") {
                         Link(component, destination: URL(string: component)!)

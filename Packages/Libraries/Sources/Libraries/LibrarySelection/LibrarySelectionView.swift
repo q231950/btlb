@@ -43,6 +43,7 @@ public struct LibrarySelectionView<L: LibraryCore.Library>: View {
                                 if library.identifier == viewModel.currentlySelectedIdentifier {
                                     Spacer()
                                     Image(systemName: "building.columns.circle")
+                                        .accessibilityHidden(true)
                                 }
                             }
  
@@ -50,6 +51,10 @@ public struct LibrarySelectionView<L: LibraryCore.Library>: View {
                                 .font(.subheadline)
                         }
                     }
+                    // The selected library is only marked by a symbol, so it gets the trait.
+                    .accessibilityAddTraits(library.identifier == viewModel.currentlySelectedIdentifier ? .isSelected : [])
+                    // A dimmed library says why it can't be chosen.
+                    .accessibilityHint(viewModel.isDisabled(library) ? Text(viewModel.disabledHint, bundle: .module) : Text(verbatim: ""))
                     .disabled(viewModel.isDisabled(library))
                     .listRowSeparator(.hidden)
                 }
@@ -103,6 +108,14 @@ public class LibrarySelectionViewModel<L: LibraryCore.Library>: ObservableObject
 
         defer {
             fetchLibraries()
+        }
+    }
+
+    /// Why a library can't be chosen, spoken as the hint of the dimmed library
+    var disabledHint: LocalizedStringKey {
+        switch selectionType {
+        case .search: "library selection not supported for search accessibility hint"
+        case .login: "library selection not supported for sign in accessibility hint"
         }
     }
 

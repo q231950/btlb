@@ -9,8 +9,8 @@
 "notification item expires tomorrow description text" = "Yarın ödünç verme süresi sona eriyor. O zaman bir hatırlatma alacaksın.";
 "notification trigger date description text" = "%@ tarihinde ödünç verme süresinin bitişi hakkında hatırlatma alacaksın.";
 "notification trigger expired item" = "Bu materyalin ödünç verme süresi dolmuş. %@ tarihinde yeniden hatırlatılacaksın.";
-"accessibility bookmark" = "Yer imi ekle";
-"accessibility unbookmark" = "Yer imini kaldır";
+"accessibility bookmark" = "Yer imi";
 "accessibility renew" = "yenile";
 "accessibility not renewable" = "yenilenemez";
 "accessibility renewed" = "yenilendi";
+"accessibility renewal failed" = "yenileme başarısız";

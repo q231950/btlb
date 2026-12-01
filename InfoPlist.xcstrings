@@ -339,6 +339,9 @@
         }
       },
       "shouldTranslate" : false
+    },
+    "RDF/XML" : {
+
     }
   },
   "version" : "1.0"

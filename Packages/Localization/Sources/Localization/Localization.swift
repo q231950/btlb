@@ -87,10 +87,10 @@ public struct Localization {
 
         public enum Accessibility: LocalizableByTable {
             public static let bookmark = "accessibility bookmark".localized(table: table)
-            public static let removeBookmark = "accessibility unbookmark".localized(table: table)
             public static let renew = "accessibility renew".localized(table: table)
             public static let renewed = "accessibility renewed".localized(table: table)
             public static let notRenewable = "accessibility not renewable".localized(table: table)
+            public static let renewalFailed = "accessibility renewal failed".localized(table: table)
 
             public static var table: String {
                 "Loans"

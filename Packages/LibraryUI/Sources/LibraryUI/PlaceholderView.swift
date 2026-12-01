@@ -15,6 +15,7 @@ public struct PlaceholderView: View {
     private let bundle: Bundle?
 
     private let imageName: String?
+    @ScaledMetric(relativeTo: .largeTitle) private var imageSize: CGFloat = 60
     
     /// A component used for empy states with a large system image and some hint below
     /// - Parameters:
@@ -33,7 +34,9 @@ public struct PlaceholderView: View {
         VStack {
             contentIf(imageName != nil) {
                 Image(systemName: imageName!)
-                    .font(.system(size: 60))
+                    .font(.system(size: imageSize))
+                    // Decoration, the hint below says it.
+                    .accessibilityHidden(true)
                     .symbolRenderingMode(.palette)
                     .foregroundStyle(Color.secondary)
                     .padding(.top, 60)
@@ -52,4 +55,9 @@ import Localization
 
 #Preview {
     PlaceholderView(imageName: "books.vertical", hint: "hint", tableName: nil, bundle: nil)
+}
+
+#Preview("Largest text") {
+    PlaceholderView(imageName: "books.vertical", hint: "hint", tableName: nil, bundle: nil)
+        .environment(\.dynamicTypeSize, .accessibility5)
 }

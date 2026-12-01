@@ -51,16 +51,18 @@ struct AccountOverviewSection: View {
 
             Spacer()
 
+            // Decoration, the account's name is read instead of the avatar's asset name.
             AvatarView(account.avatar, size: .small)
+                .accessibilityHidden(true)
         }
         .listRowSeparator(.hidden)
         .padding(.bottom, 10)
     }
 
+    /// For example "3 items", one catalog entry with plural variations and no parentheses that would be read out.
     private var numberOfLoansText: String {
         let count = account.loans?.count ?? 0
-        let itemsText = count == 1 ? "account header item" : "account header items"
 
-        return "(\(count) \(itemsText.localized))"
+        return Localization.localized("account header number of items \(count)")
     }
 }

@@ -51,36 +51,38 @@ public struct AvatarView: View {
     }
 
     public var body: some View {
-        if editAction != nil {
+        if let editAction {
+            // One button for the whole avatar, the pencil only shows that it can be changed.
             Button {
-                editAction?()
+                editAction()
             } label: {
                 image
             }
+            .accessibilityLabel(Text("change avatar accessibility label", bundle: .module))
+            // A short name to say with Voice Control, the label works too.
+            .accessibilityInputLabels([Text("change avatar button input label", bundle: .module), Text("change avatar accessibility label", bundle: .module)])
         } else {
             image
         }
     }
 
+    /// The image is decorative: the asset name ("avatar-tiger") means nothing to VoiceOver users.
+    /// Where an avatar is chosen, the button around it carries the avatar's name.
     @ViewBuilder private var image: some View {
-        Image(avatar.imageName, bundle: .module)
+        Image(decorative: avatar.imageName, bundle: .module)
             .resizable()
             .frame(width: size.width, height: size.width)
             .clipShape(Circle())
             .if(editAction != nil) { v in
                 v.overlay {
-                    Button {
-                        editAction?()
-                    } label: {
-                        Image(systemName: "square.and.pencil")
-                            .offset(CGSizeMake(0, -2))
-                    }
-                    .foregroundStyle(.primary)
-                    .padding(5)
-                    .background(.thinMaterial, in: .circle)
-                    .frame(width: 40, height: 40)
-                    .offset(CGSize(width: size.width * 0.375, height: size.width * 0.375))
-                    .buttonStyle(.borderless)
+                    Image(systemName: "square.and.pencil")
+                        .offset(CGSizeMake(0, -2))
+                        .foregroundStyle(.primary)
+                        .padding(5)
+                        .background(.thinMaterial, in: .circle)
+                        .frame(width: 40, height: 40)
+                        .offset(CGSize(width: size.width * 0.375, height: size.width * 0.375))
+                        .accessibilityHidden(true)
                 }
             }
             .if(selected) { v in

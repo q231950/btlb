@@ -34,17 +34,17 @@ public struct RenewItemsIntent: AppIntent {
         Summary("renew intent parameter summary")
     }
 
-    @MainActor public func perform() async throws -> some IntentResult & ShowsSnippetView {
+    @MainActor public func perform() async throws -> some IntentResult & ProvidesDialog & ShowsSnippetView {
         Logger.intentLogging.debug("Performing renewal \(items.map { $0.title })")
 
         // there are no renewable items to choose from
         guard try await ItemEntity.defaultQuery.suggestedEntities().count > 0 else {
-            return .result(view: AppIntentRenewalItemsEmptyView())
+            return .result(dialog: IntentDialog(AppIntentRenewalItemsEmptyView.dialog), view: AppIntentRenewalItemsEmptyView())
         }
 
         // User has not selected any item from the list of renewable items
         guard items.count > 0 else {
-            return .result(view: AppIntentRenewalNoSelectionView())
+            return .result(dialog: IntentDialog(AppIntentRenewalNoSelectionView.dialog), view: AppIntentRenewalNoSelectionView())
         }
 
         let loanService = DatabaseConnectionFactory().databaseConnection(
@@ -74,7 +74,9 @@ public struct RenewItemsIntent: AppIntent {
 
         AppReviewService(userDefaults: .suite).increaseLatestSuccessfulRenewalCount(by: renewedItemResults.successCount)
 
-        return .result(view: AppIntentRenewalResultView(viewModel: .init(results: renewedItemResults)))
+        // Siri speaks the dialog where the snippet isn't seen, for example with AirPods, in CarPlay or with VoiceOver
+        let viewModel = AppIntentRenewalResultView.ViewModel(results: renewedItemResults)
+        return .result(dialog: IntentDialog(viewModel.dialog), view: AppIntentRenewalResultView(viewModel: viewModel))
     }
 
     @Parameter(title: "items to renew", description: "items to renew description")

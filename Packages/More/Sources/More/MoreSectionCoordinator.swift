@@ -26,32 +26,31 @@ public final class MoreSectionCoordinator: Coordinator {
     }
 }
 
+/// The list of the More tab. It uses the navigation stack of the tab it is shown in, like the Accounts tab,
+/// instead of a nested one, which can show two navigation bars and back buttons.
 struct MoreList: View {
     @ObservedObject var viewModel: MoreSectionViewModel
-    @State var path = NavigationPath()
     @Environment(\.dataStackProvider) var dataStackProvider
 
     var body: some View {
-        NavigationStack(path: $path) {
-            List {
-                Section {
-                    ForEach(viewModel.entries) { entry in
-                        NavigationLink(value: entry) {
-                            Text(entry.title)
-                        }
+        List {
+            Section {
+                ForEach(viewModel.entries) { entry in
+                    NavigationLink(value: entry) {
+                        Text(entry.title)
                     }
                 }
             }
-            .navigationDestination(for: Entry.self) { entry in
-                switch entry {
-                case .about:
-                    AboutSectionCoordinator().contentView
-                case .settings(let settingsService):
-                    SettingsSectionCoordinator(settingsService: settingsService, dataStackProvider: dataStackProvider)
-                        .contentView
-                case .openSource:
-                    OpenSourceSectionView()
-                }
+        }
+        .navigationDestination(for: Entry.self) { entry in
+            switch entry {
+            case .about:
+                AboutSectionCoordinator().contentView
+            case .settings(let settingsService):
+                SettingsSectionCoordinator(settingsService: settingsService, dataStackProvider: dataStackProvider)
+                    .contentView
+            case .openSource:
+                OpenSourceSectionView()
             }
         }
     }
@@ -88,7 +87,7 @@ public enum Entry: Hashable, Identifiable {
         case .settings:
             return Localization.Titles.settings
         case .openSource:
-            return "Open Source"
+            return String(localized: "Open Source", bundle: .module)
         }
     }
 }

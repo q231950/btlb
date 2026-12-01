@@ -4,7 +4,7 @@ import PackageDescription
 
 let package = Package(
     name: "LibraryUI",
-    platforms: [.iOS(.v16)],
+    platforms: [.iOS(.v17)],
     products: [
         .library(
             name: "LibraryUI",
@@ -22,6 +22,6 @@ let package = Package(
             dependencies: ["LibraryCore", "Localization", "Persistence", "Utilities"]),
         .testTarget(
             name: "LibraryUITests",
-            dependencies: ["LibraryUI"]),
+            dependencies: ["LibraryUI", "LibraryCore"]),
     ]
 )

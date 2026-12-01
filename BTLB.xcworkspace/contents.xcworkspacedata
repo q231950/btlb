@@ -7,4 +7,7 @@
    <FileRef
       location = "group:BTLBTests.xctestplan">
    </FileRef>
+   <FileRef
+      location = "group:BTLBUITests.xctestplan">
+   </FileRef>
 </Workspace>

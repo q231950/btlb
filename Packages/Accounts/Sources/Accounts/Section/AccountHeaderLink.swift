@@ -34,6 +34,9 @@ struct AccountHeaderLink<Content: View>: View {
         }
         // Keeps the header's own look instead of tinting it like a button.
         .buttonStyle(.plain)
+        // A heading, so the headings rotor jumps from account to account. The hint says that it opens the account's settings.
+        .accessibilityAddTraits(.isHeader)
+        .accessibilityHint(Text("account header accessibility hint", bundle: .module))
         .accessibilityIdentifier("account item")
     }
 }

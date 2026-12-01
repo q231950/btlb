@@ -94,6 +94,8 @@ class AppViewModel: ObservableObject {
 
         accountUpdater.update { [weak self] error in
             Task { @MainActor in
+                // the tabs replace the refreshing screen; on failure the alert gets VoiceOver's focus instead
+                self?.isScreenChangePending = error == nil
                 self?.state = .idle
 
                 if error == nil {
@@ -103,6 +105,18 @@ class AppViewModel: ObservableObject {
                 }
             }
         }
+    }
+
+    /// Whether the launch refresh just replaced the refreshing screen with the tabs and VoiceOver hasn't been told yet.
+    @MainActor private var isScreenChangePending = false
+
+    /// Tells VoiceOver that the whole screen changed after the launch refresh, so its focus doesn't stay on the refreshing screen
+    /// that is gone. Not an announcement: VoiceOver reads the new screen itself.
+    @MainActor func postScreenChangedAfterRefresh() {
+        guard isScreenChangePending else { return }
+        isScreenChangePending = false
+
+        AccessibilityNotification.ScreenChanged(nil).post()
     }
 
     private var lastRefreshIsOlderThan12Hours: Bool {

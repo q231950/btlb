@@ -23,6 +23,7 @@ struct AccountEditView: View {
     @Environment(\.accountActivating) private var accountActivating: AccountActivating
     @Environment(\.dataStackProvider) private var dataStackProvider
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var showsDeleteConfirmation = false
     @State var isShowingAvatarSelection = false
     private let onSave: () -> Void
@@ -101,6 +102,8 @@ struct AccountEditView: View {
                     Image(systemName: "trash")
                 }
                 .accessibilityLabel(Localization.Detail.deleteButtonTitle)
+                // A short name to say with Voice Control, the label works too.
+                .accessibilityInputLabels([Text("delete account button input label", bundle: .module), Text(Localization.Detail.deleteButtonTitle)])
             }
         }
         .navigationTitle(Text(Localization.Detail.title))
@@ -118,7 +121,8 @@ struct AccountEditView: View {
                         Localization.EditAccount.ActivateButtonTitle.notActivated)
             }
         case .activating:
-            ActivityIndicator(shouldAnimate: .constant(true))
+            ProgressView()
+                .accessibilityLabel(Text("account edit activating accessibility label", bundle: .module))
         case .activated:
             Button(action: {}) {
                 Text(Localization.EditAccount.ActivateButtonTitle.activated)
@@ -138,10 +142,17 @@ struct AccountEditView: View {
         }
     }
 
-    /// Deletes the account and goes back to where the editor was opened from.
+    /// Deletes the account, announces it and goes back to where the editor was opened from.
     private func deleteAccount() {
+        let accountName = viewModel.account?.name
+
         Task {
+            let announcement = AccountDeletionAnnouncement(accountName: accountName)
+
             try await viewModel.deleteAccount()
+
+            // The editor closes and focus lands somewhere in the list, so the result is announced.
+            Announcer.announce(announcement.message, priority: announcement.priority)
             dismiss()
         }
     }
@@ -151,7 +162,7 @@ struct AccountEditView: View {
             AvatarSelectionCoordinator(currentlySelected: viewModel.avatarName, onCancel: {
                 isShowingAvatarSelection = false
             }) { avatar in
-                withAnimation(.smooth) {
+                withAnimation(reduceMotion ? nil : .smooth) {
                     viewModel.updateAvatarName(avatar)
                     isShowingAvatarSelection = false
                 }

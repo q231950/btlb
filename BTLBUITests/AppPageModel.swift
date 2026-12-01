@@ -113,11 +113,12 @@ struct LoanPage: PageModel {
     }
 
     func bookmark() {
-        app.navigationBars.buttons["Lesezeichen hinzufügen"].tap()
+        // The bookmark button is a toggle with the stable label "Lesezeichen", so it is found by its identifier.
+        app.navigationBars.buttons["bookmark/unbookmark"].tap()
     }
 
     func removeBookmark() {
-        app.navigationBars.buttons["Lesezeichen entfernen"].tap()
+        app.navigationBars.buttons["bookmark/unbookmark"].tap()
     }
 
     func tapDone() {
@@ -153,4 +154,45 @@ extension XCUIApplication {
         tabBars.buttons[section.rawValue].tap()
     }
 
+    /// Adds an account in the accounts tab and continues to the list once signed in.
+    func signIn(login: String, password: String, library: String) {
+        _ = navigateToAccountsSection()
+
+        buttons["Konto hinzufügen"].tap()
+
+        buttons["Bibliothek Auswählen"].tap()
+        let libraryItem = buttons[library]
+        if libraryItem.waitForExistence(timeout: 2) {
+            libraryItem.tap()
+        } else {
+            swipeUp()
+            libraryItem.tap()
+        }
+        textFields["Bücherhallen-Karten Nummer"].tap()
+        typeText(login)
+        secureTextFields["Passwort"].tap()
+        typeText(password)
+        typeText(XCUIKeyboardKey.return.rawValue)
+        buttons["Anmelden"].tap()
+
+        let continueButton = buttons["Loslesen"]
+        _ = continueButton.waitForExistence(timeout: 10)
+        continueButton.tap()
+    }
+
+    /// Deletes every account in the accounts tab.
+    func deleteAllAccounts() {
+        _ = navigateToAccountsSection()
+
+        let accounts = buttons.matching(identifier: "account item")
+        var count = accounts.count
+        while count > 0 {
+            let account = accounts.element(boundBy: 0)
+            account.tap()
+            buttons["Konto Löschen"].tap()
+            buttons["Löschen"].tap()
+
+            count -= 1
+        }
+    }
 }

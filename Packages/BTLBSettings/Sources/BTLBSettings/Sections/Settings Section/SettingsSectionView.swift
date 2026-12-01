@@ -72,6 +72,7 @@ struct SettingsSectionView: View {
             DescriptiveToggle(
                 title: "NOTIFICATIONS_TITLE",
                 description: "NOTIFICATIONS_TEXT",
+                disabledReason: "notifications not allowed accessibility hint",
                 bundle: .module,
                 isOn: $viewModel.notificationsEnabled
             )
@@ -84,7 +85,7 @@ struct SettingsSectionView: View {
             if !viewModel.notificationsAuthorized {
                 Group {
                     VStack {
-                        Text("NOTIFICATIONS_NOT_ALLOWED")
+                        Text("NOTIFICATIONS_NOT_ALLOWED", bundle: .module)
                             .frame(maxWidth: .infinity, alignment: .leading)
 
                         Spacer()
@@ -96,14 +97,16 @@ struct SettingsSectionView: View {
                             }
                         } label: {
                             HStack {
-                                Text("NOTIFICATIONS_NOT_ALLOWED_DESCRIPTION")
+                                Text("NOTIFICATIONS_NOT_ALLOWED_DESCRIPTION", bundle: .module)
 
                                 Spacer()
 
                                 Image(systemName: "arrow.up.forward.square")
                                     .imageScale(.large)
+                                    .accessibilityHidden(true)
                             }
                         }
+                        .accessibilityHint(Text("open settings accessibility hint", bundle: .module))
                         .disabled(false)
                     }
                 }
@@ -162,11 +165,7 @@ struct SettingsSectionView: View {
             return nil
         }
 
-        let dateFormatter = DateFormatter()
-        dateFormatter.dateStyle = .full
-        dateFormatter.timeStyle = .medium
-
-        return "The last successful account background update happened on \(dateFormatter.string(from: date))"
+        return "The last successful account background update happened on \(updateDateString(date))"
     }
 
     private func lastManualUpdateString(date: Date?) -> LocalizedStringKey? {
@@ -174,11 +173,17 @@ struct SettingsSectionView: View {
             return nil
         }
 
-        let dateFormatter = DateFormatter()
-        dateFormatter.dateStyle = .full
-        dateFormatter.timeStyle = .medium
+        return "The last manual update happened on \(updateDateString(date))"
+    }
 
-        return "The last manual update happened on \(dateFormatter.string(from: date))"
+    /// The date and time of an account update, for example "November 29, 2026 at 10:15 AM".
+    /// Without weekday and seconds, which made the sentence long to read and to listen to.
+    private func updateDateString(_ date: Date) -> String {
+        let dateFormatter = DateFormatter()
+        dateFormatter.dateStyle = .long
+        dateFormatter.timeStyle = .short
+
+        return dateFormatter.string(from: date)
     }
 
     // MARK: ✨ AI Recommender Toggle
@@ -223,6 +228,7 @@ struct SettingsSectionView: View {
                         .font(.caption2)
                 }
                 .buttonStyle(.plain)
+                .accessibilityHint(Text("open commit on github accessibility hint", bundle: .module))
                 Spacer()
             }
         }

@@ -26,7 +26,8 @@ public struct LoanItemView: View {
             ItemView(title: loan.title,
                      subtitle1: loan.shelfmark,
                      subtitle2: loan.dueDate.formatted(date: .long, time: .omitted),
-                     subtitleSystemImageName: "calendar")
+                     subtitleSystemImageName: "calendar",
+                     status: DueStatus(dueDate: loan.dueDate).text)
         } else {
             EmptyView()
         }

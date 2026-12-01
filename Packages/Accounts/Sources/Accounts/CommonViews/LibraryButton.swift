@@ -14,12 +14,15 @@ struct LibraryButton: View {
     let name: String?
     let subtitle: String?
     let action: () -> Void
+    @ScaledMetric(relativeTo: .title) private var symbolSize: CGFloat = 30
 
     var body: some View {
         Button(action: action) {
             HStack {
                 Image(systemName: "building.columns.circle")
-                    .font(.system(size: 30, weight: .regular))
+                    .font(.system(size: symbolSize, weight: .regular))
+                    // Decoration, the library's name is the button's label.
+                    .accessibilityHidden(true)
 
                 VStack(alignment: .leading) {
                     Text(name ?? Localization.CreateAccount.SignIn.librarySelectionPlaceholder)

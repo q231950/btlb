@@ -289,42 +289,10 @@ class BTLBUITests: XCTestCase {
     }
 
     func login(name: String, login: String, password: String, library: String) {
-        _ = app.navigateToAccountsSection()
-
-        app.buttons["Konto hinzufügen"].tap()
-
-        app.buttons["Bibliothek Auswählen"].tap()
-        let libraryItem = app.buttons[library]
-        if libraryItem.waitForExistence(timeout: 2) {
-            libraryItem.tap()
-        } else {
-            app.swipeUp()
-            libraryItem.tap()
-        }
-        app.textFields["Bücherhallen-Karten Nummer"].tap()
-        app.typeText(login)
-        app.secureTextFields["Passwort"].tap()
-        app.typeText(password)
-        app.typeText(XCUIKeyboardKey.return.rawValue)
-        app.buttons["Anmelden"].tap()
-
-        let continueButton = app.buttons["Loslesen"]
-        _ = continueButton.waitForExistence(timeout: 10)
-        continueButton.tap()
+        app.signIn(login: login, password: password, library: library)
     }
 
     func logout(file: StaticString = #file, line: Int = #line) {
-        _ = app.navigateToAccountsSection()
-
-        let accounts = app.buttons.matching(identifier: "account item")
-        var count = accounts.count
-        while count > 0 {
-            let account = accounts.element(boundBy: 0)
-            account.tap()
-            app.buttons["Konto Löschen"].tap()
-            app.buttons["Löschen"].tap()
-
-            count -= 1
-        }
+        app.deleteAllAccounts()
     }
 }

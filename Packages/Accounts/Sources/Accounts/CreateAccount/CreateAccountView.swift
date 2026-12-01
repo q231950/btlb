@@ -65,6 +65,7 @@ public struct CreateAccountView: View {
     /// for example when the new account appears in the list behind the sheet.
     @StateObject private var viewModel: CreateAccountViewModel
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     public init() {
         self.init(viewModel: CreateAccountViewModel())
@@ -87,7 +88,8 @@ public struct CreateAccountView: View {
                 }
             }
         }
-        .animation(.bouncy, value: viewModel.activationState)
+        // No bounce with Reduce Motion, the screens change without animation.
+        .animation(reduceMotion ? nil : .bouncy, value: viewModel.activationState)
     }
 }
 
