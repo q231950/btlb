@@ -47,7 +47,7 @@ public struct BibliographyExportMenu: View {
 
             ShareLink(item: document, preview: SharePreview(document.fileName)) {
                 Label {
-                    Text(verbatim: "RIS")
+                    Text(verbatim: "RIS (Citavi, Zotero)")
                 } icon: {
                     Image(systemName: "books.vertical")
                 }
