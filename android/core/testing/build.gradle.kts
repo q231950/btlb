@@ -22,4 +22,8 @@ dependencies {
     api(project(":core:model"))
     api(project(":core:paper"))
     api(project(":core:data"))
+
+    // MainDispatcherRule, for view model tests
+    api(libs.junit)
+    api(libs.kotlinx.coroutines.test)
 }

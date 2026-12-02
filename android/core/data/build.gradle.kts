@@ -36,7 +36,9 @@ dependencies {
     // AccountRepository is created with a PaperGateway
     api(project(":core:paper"))
 
-    implementation(libs.room.runtime)
+    // BtlbDatabase extends RoomDatabase, so modules that create it, the app and tests with an
+    // in-memory database, compile against Room too
+    api(libs.room.runtime)
     ksp(libs.room.compiler)
     implementation(libs.datastore.preferences)
     implementation(libs.tink.android)

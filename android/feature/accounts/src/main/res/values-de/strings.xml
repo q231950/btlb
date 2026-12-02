@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sign_in_title">Konto Hinzufügen</string>
+    <string name="sign_in_library">Bibliothek</string>
+    <string name="sign_in_select_library">Bibliothek Auswählen</string>
+    <string name="sign_in_libraries">Bibliotheken</string>
+    <!-- iOS says "Bücherhallen-Karten Nummer", which fits only Hamburg; this is the word of
+         "account creation failure hint 2" -->
+    <string name="sign_in_username">Bibliotheksausweisnummer</string>
+    <string name="sign_in_password">Passwort</string>
+    <string name="sign_in_show_password">Passwort anzeigen</string>
+    <string name="sign_in_hide_password">Passwort verbergen</string>
+    <string name="sign_in_button">Anmelden</string>
+    <string name="sign_in_incomplete_hint">Wähle eine Bibliothek und gib deine Kartennummer und dein Passwort ein</string>
+    <string name="try_again">Versuchen</string>
+
+    <plurals name="loans_count">
+        <item quantity="one">%d Entleihung</item>
+        <item quantity="other">%d Entleihungen</item>
+    </plurals>
+    <string name="no_loans">Keine Entleihungen</string>
+    <string name="refresh">Aktualisieren</string>
+    <string name="sign_out">Abmelden</string>
+    <string name="sign_out_confirmation_title">Abmelden?</string>
+    <string name="sign_out_confirmation_message">BTLB entfernt dieses Konto und sein Passwort von diesem Gerät. Du kannst dich jederzeit wieder anmelden.</string>
+
+    <string name="error_title_and_message">%1$s: %2$s</string>
+    <string name="error_sign_in_failed_title">Login Fehlgeschlagen</string>
+    <string name="error_incorrect_credentials">Bitte überprüfe Nutzernummer, Passwort und die ausgewählte Bibliothek.</string>
+    <string name="error_missing_credentials">Bitte gib Nutzernummer und Passwort an</string>
+    <string name="error_not_supported">Die ausgewählte Bibliothek wird von dieser App derzeit nicht unterstützt. Bitte wähle eine unterstützte Bibliothek aus.</string>
+    <string name="error_library_unavailable_title">Service reagiert nicht</string>
+    <string name="error_library_unavailable">Bitte versuche es später erneut</string>
+    <string name="error_no_network_title">Kein Netz</string>
+    <string name="error_no_network">Bitte überprüfe deine Verbindung und versuche es noch einmal.</string>
+    <string name="error_unknown_title">Hoppla</string>
+    <string name="error_unknown">Da ist etwas schief gelaufen.</string>
+    <string name="error_libraries_unavailable">Die Liste der Bibliotheken konnte nicht geladen werden.</string>
+    <string name="error_refresh_failed_title">Fehler</string>
+    <string name="error_refresh_incorrect_credentials">Die Bibliothek hat das Passwort nicht akzeptiert. Bitte melde dich ab und wieder an.</string>
+    <string name="error_refresh_password_unreadable">BTLB kann das Passwort dieses Kontos nicht mehr lesen. Bitte melde dich ab und wieder an.</string>
+</resources>

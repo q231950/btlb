@@ -23,6 +23,9 @@ class FakePaperGateway(
     /** When set, [signIn] and [fetchAccount] throw it as a [LibraryException] */
     var error: LibraryError? = null
 
+    /** When set, [libraries] throws it, for example to act as a library list that can't be read */
+    var librariesError: Exception? = null
+
     /** The calls of [signIn], in order: the library's identifier and the credentials */
     val signInCalls: List<Pair<String, Credentials>> get() = _signInCalls.toList()
 
@@ -41,7 +44,10 @@ class FakePaperGateway(
         synchronized(this) { accounts[libraryIdentifier to credentials] = account }
     }
 
-    override suspend fun libraries(): List<Library> = knownLibraries
+    override suspend fun libraries(): List<Library> {
+        librariesError?.let { throw it }
+        return knownLibraries
+    }
 
     override suspend fun signIn(libraryIdentifier: String, credentials: Credentials): Account {
         synchronized(this) { _signInCalls += libraryIdentifier to credentials }

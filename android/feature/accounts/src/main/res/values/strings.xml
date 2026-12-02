@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- English texts of the accounts feature. Where the iOS app has the same text, it is taken from its
+     catalogues and the iOS key is noted; the others are Android only (ADR 0012). -->
+<resources>
+    <!-- Sign-in form -->
+
+    <!-- Packages/Accounts: "account creation sign in title" -->
+    <string name="sign_in_title">Add Account</string>
+    <!-- Android only: the label above the chosen library -->
+    <string name="sign_in_library">Library</string>
+    <!-- Packages/Accounts: "account creation sign in library selection placeholder" -->
+    <string name="sign_in_select_library">Select Library</string>
+    <!-- Packages/Accounts: "Libraries", the title of the list of libraries -->
+    <string name="sign_in_libraries">Libraries</string>
+    <!-- Packages/Accounts: "account creation sign in username placeholder" -->
+    <string name="sign_in_username">Library Card Number</string>
+    <!-- Packages/Accounts: "account creation sign in password placeholder" -->
+    <string name="sign_in_password">Password</string>
+    <!-- Android only: the button that shows the password as text -->
+    <string name="sign_in_show_password">Show password</string>
+    <!-- Android only: the button that hides the password again -->
+    <string name="sign_in_hide_password">Hide password</string>
+    <!-- Packages/Accounts: "account creation sign in button title" -->
+    <string name="sign_in_button">Sign In</string>
+    <!-- Packages/Accounts: "account creation sign in button disabled accessibility hint", shown
+         below the button while the form is incomplete -->
+    <string name="sign_in_incomplete_hint">Select a library and enter your card number and password</string>
+    <!-- StringTables/Applicationwide: "TRY_AGAIN" -->
+    <string name="try_again">Try again</string>
+
+    <!-- Account screen -->
+
+    <!-- Packages/Localization: "overall number of loans single account long", with plurals -->
+    <plurals name="loans_count">
+        <item quantity="one">%d loan</item>
+        <item quantity="other">%d loans</item>
+    </plurals>
+    <!-- Packages/Localization: "widget no loans" -->
+    <string name="no_loans">No loans</string>
+    <!-- Android only: the menu item that updates the account, for people who can't pull the list down -->
+    <string name="refresh">Refresh</string>
+    <!-- Android only: the menu item and button that remove the account from the device -->
+    <string name="sign_out">Sign out</string>
+    <!-- Android only -->
+    <string name="sign_out_confirmation_title">Sign out?</string>
+    <!-- Android only -->
+    <string name="sign_out_confirmation_message">BTLB removes this account and its password from this device. You can sign in again at any time.</string>
+
+    <!-- Errors -->
+
+    <!-- A snackbar with an error's title (%1$s) and message (%2$s) -->
+    <string name="error_title_and_message">%1$s: %2$s</string>
+    <!-- Packages/Accounts: "account creation failure title" -->
+    <string name="error_sign_in_failed_title">Sign In Failed</string>
+    <!-- StringTables/Applicationwide: "AUTHENTICATION_FAILED_ADVICE" -->
+    <string name="error_incorrect_credentials">Please check your username, password and the selected library.</string>
+    <!-- StringTables/Applicationwide: "NOT_ACTIVATED_DUE_TO_MISSING_CREDENTIALS" -->
+    <string name="error_missing_credentials">Please enter your username and password</string>
+    <!-- Packages/Search: "The selected library is not supported by this app at this moment. ..." -->
+    <string name="error_not_supported">The selected library is not supported by this app at this moment. Please select a supported library.</string>
+    <!-- StringTables/Applicationwide: "NO_USERDATA_SERVICE" -->
+    <string name="error_library_unavailable_title">Service unavailable</string>
+    <!-- StringTables/Applicationwide: "NO_USERDATA_SERVICE_SUBTITLE" -->
+    <string name="error_library_unavailable">Please try again later</string>
+    <!-- StringTables/Applicationwide: "NO_INTERNET" -->
+    <string name="error_no_network_title">No Connection</string>
+    <!-- StringTables/Catalogue: "search_timed_out_message" -->
+    <string name="error_no_network">Please make sure you are connected and try again.</string>
+    <!-- Packages/Accounts: "account creation error title" -->
+    <string name="error_unknown_title">Oops</string>
+    <!-- Packages/Accounts: "account creation error message" -->
+    <string name="error_unknown">Something went wrong.</string>
+    <!-- Android only: paper's library list couldn't be read -->
+    <string name="error_libraries_unavailable">The list of libraries couldn\'t be loaded.</string>
+    <!-- Localizable: "Refresh Error" -->
+    <string name="error_refresh_failed_title">Error</string>
+    <!-- Android only: the library refused the stored password when updating -->
+    <string name="error_refresh_incorrect_credentials">The library didn\'t accept the password. Please sign out and sign in again.</string>
+    <!-- Android only: the stored password can't be decrypted any more (ADR 0008) -->
+    <string name="error_refresh_password_unreadable">BTLB can\'t read the password of this account any more. Please sign out and sign in again.</string>
+</resources>
