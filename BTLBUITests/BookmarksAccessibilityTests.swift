@@ -128,22 +128,6 @@ final class BookmarksAccessibilityTests: AccessibilityUITestCase {
         app.buttons.matching(identifier: AccessibilityIdentifier.Bookmarks.listItem).firstMatch
     }
 
-    /// Bookmarks a demo loan in its detail and closes the detail
-    private func bookmark(_ loan: DemoLoan) {
-        let loansPage = app.navigateToAccountsSection()
-        // the seeded demo account loads its loans after launch
-        waitForElement(loansPage.loanRow(barcode: loan.barcode), timeout: 20)
-
-        let loanPage = loansPage.selectLoan(barcode: loan.barcode)
-        let bookmark = waitForElement(app.descendants(matching: .any)
-            .matching(identifier: AccessibilityIdentifier.Detail.bookmark)
-            .firstMatch)
-        bookmark.tap()
-        waitFor(bookmark, toMatch: NSPredicate(format: "isSelected == true"))
-
-        loanPage.tapDone()
-    }
-
     /// Filters the list by a text in its search field
     private func filter(by text: String) {
         let searchField = app.searchFields.firstMatch

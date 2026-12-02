@@ -30,6 +30,8 @@ class EDSyncAppDelegate: NSObject, UIApplicationDelegate {
         // before the store is loaded and anything reads the UserDefaults
         UITestHooks.resetIfRequested()
         UITestHooks.seedSettingsIfRequested()
+        // before the first scene connects
+        UITestHooks.overrideTraitsIfRequested()
         #endif
 
         UNUserNotificationCenter.current().delegate = self

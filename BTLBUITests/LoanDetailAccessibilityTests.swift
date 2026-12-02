@@ -144,6 +144,27 @@ final class LoanDetailAccessibilityTests: AccessibilityUITestCase {
         XCTAssertNotEqual(loanPage.renewButton.value as? String, "Verlängerung fehlgeschlagen")
     }
 
+    // MARK: Spike V1, Voice Control names
+
+    /// SPIKE, not a check: attaches the snapshot of the renew button, whose Voice Control name is "Verlängern" while its
+    /// label is "verlängern", to find out whether XCUITest sees `accessibilityInputLabels` (V1). Look for "Verlängern" or
+    /// an input label key in the attachment "renew button snapshot".
+    ///
+    /// Skipped unless the test runner's environment has `A11Y_V1_SPIKE=YES`, for example added to the test plan's default
+    /// environment variables for one run. Remove it once V1 is decided.
+    func testSpikeV1RenewButtonSnapshot() throws {
+        try XCTSkipUnless(ProcessInfo.processInfo.environment["A11Y_V1_SPIKE"] == "YES",
+                          "The V1 spike only runs with A11Y_V1_SPIKE=YES")
+
+        let loanPage = openDetail(of: .process)
+        let snapshot = try loanPage.renewButton.snapshot()
+
+        let attachment = XCTAttachment(string: "\(snapshot.dictionaryRepresentation)")
+        attachment.name = "renew button snapshot"
+        attachment.lifetime = .keepAlways
+        add(attachment)
+    }
+
     // MARK: DT, at an accessibility text size only
 
     /// The toolbar buttons and every key and value pair can be hit, the pairs after scrolling the detail.

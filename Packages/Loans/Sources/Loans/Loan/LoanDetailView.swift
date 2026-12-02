@@ -187,6 +187,7 @@ public struct LoanDetailView<ViewModel: LibraryCore.LoanViewModel>: View {
         }
         .accessibilityIdentifier(AccessibilityIdentifier.Detail.bookmark)
         .accessibilityLabel(Text(Localization.Loans.Accessibility.bookmark))
+        // lint: allow no input labels, one word: "Lesezeichen"
         .accessibilityAddTraits(viewModel.isBookmarked ? [.isToggle, .isSelected] : [.isToggle])
     }
 

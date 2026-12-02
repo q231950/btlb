@@ -23,6 +23,100 @@ public enum UITestLaunch {
         /// A ``NotificationAuthorization``, which the app reports instead of asking the system. It also turns notifications on
         /// in the settings, so the threshold slider shows when they're authorized.
         public static let notifications = "BTLB_UI_TEST_NOTIFICATIONS"
+
+        /// A comma-separated list of ``Trait``s, for example `contrast,bold`, which the app forces on its window scenes
+        /// instead of the system's accessibility settings
+        public static let traits = "BTLB_UI_TEST_TRAITS"
+
+        /// A ``SignInMode``. Account validation answers from a stub instead of the library, and no request leaves the app.
+        public static let signIn = "BTLB_UI_TEST_SIGN_IN"
+
+        /// A ``RecommenderMode``. The AI recommender is replaced by a stub that is available in the simulator, and the
+        /// recommender is turned on in the settings.
+        public static let recommender = "BTLB_UI_TEST_RECOMMENDER"
+
+        /// `YES` dates the latest account update back by more than 12 hours, so the app refreshes its active accounts on
+        /// launch and shows the refreshing screen. Launch without ``reset``, after a launch that seeded an account.
+        public static let staleRefresh = "BTLB_UI_TEST_STALE_REFRESH"
+    }
+
+    /// The values in ``Key/traits``
+    public enum Trait: String, CaseIterable, Sendable {
+        /// Increase Contrast: the high contrast variants of the colours
+        case contrast
+
+        /// Bold Text
+        case bold
+
+        /// The traits of a comma-separated list like `contrast,bold`, and the names in it that aren't traits.
+        /// Spaces around the names and empty names are ignored.
+        public static func parse(_ list: String) -> (traits: Set<Trait>, unknownNames: [String]) {
+            var traits = Set<Trait>()
+            var unknownNames = [String]()
+
+            for name in list.split(separator: ",").map({ $0.filter { !$0.isWhitespace } }) where !name.isEmpty {
+                if let trait = Trait(rawValue: name) {
+                    traits.insert(trait)
+                } else {
+                    unknownNames.append(name)
+                }
+            }
+
+            return (traits, unknownNames)
+        }
+    }
+
+    /// The values of ``Key/signIn``. With any of them, no request leaves the app when signing in.
+    public enum SignInMode: String, Sendable {
+        /// Any login other than the demo account (`demo`/`demo`) is wrong, which shows the failure screen
+        case failure
+
+        /// Any login other than the demo account fails with a server error, which shows the error screen
+        case error
+
+        /// The demo account signs in after ``SignInStub/slowDelaySeconds``, so the sign-in in progress can be audited.
+        /// Any other login is wrong after the same delay.
+        case slow
+    }
+
+    /// The made-up data of the sign-in stub (``Key/signIn``)
+    public enum SignInStub {
+        /// How long signing in takes with ``SignInMode/slow``
+        public static let slowDelaySeconds = 5
+
+        /// A login that isn't the demo account's, for the failure and error screens
+        public static let wrongUsername = "falsch"
+
+        /// The password of ``wrongUsername``
+        public static let wrongPassword = "falsch"
+
+        /// The message of the server error with ``SignInMode/error``. The error screen doesn't show it.
+        public static let errorMessage = "Erfundener Serverfehler"
+    }
+
+    /// The values of ``Key/recommender``
+    public enum RecommenderMode: String, Sendable {
+        /// Recommends ``RecommenderStub/recommendations``
+        case stub
+
+        /// Fails with the recommender's "unavailable" error, which shows the error message
+        case failure
+    }
+
+    /// The made-up data of the recommender stub (``Key/recommender``)
+    public enum RecommenderStub {
+        /// A recommended book
+        public struct Book: Equatable, Sendable {
+            public let title: String
+            public let author: String
+        }
+
+        /// The recommendations for any selection of bookmarks
+        public static let recommendations = [
+            Book(title: "Erfundener Roman", author: "Max Mustermann"),
+            Book(title: "Ausgedachte Geschichten", author: "Erika Mustermann"),
+            Book(title: "Das Buch, das es nicht gibt", author: "Lieschen Müller"),
+        ]
     }
 
     /// The values of ``Key/search``

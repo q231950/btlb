@@ -60,6 +60,19 @@ final class AccountsListAccessibilityTests: AccessibilityUITestCase {
         }
     }
 
+    /// T-A4: each loan row is one element, a button, which carries the row's actions (renew, add or remove a bookmark).
+    /// XCUITest can't trigger accessibility custom actions, so the actions themselves stay on the manual checklist.
+    func testLoanRowsAreOneButtonEach() {
+        for loan in DemoLoan.allCases {
+            let identifier = AccessibilityIdentifier.Accounts.loanRow(barcode: loan.barcode)
+            let elements = app.descendants(matching: .any).matching(identifier: identifier)
+            scrollToElement(elements.firstMatch)
+
+            XCTAssertEqual(elements.count, 1, "\(elements.count) elements have the identifier of the row of \(loan.title)")
+            XCTAssertEqual(elements.firstMatch.elementType, .button, "The row of \(loan.title) isn't a button")
+        }
+    }
+
     /// The charge row reads its reason and amount as one element, so does the sum (A7).
     func testChargeRowAndSumAreSingleElements() {
         let chargeRow = app.descendants(matching: .any)[AccessibilityIdentifier.Accounts.chargeRow]
