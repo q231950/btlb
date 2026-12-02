@@ -1,0 +1,25 @@
+[versions]
+# The latest stable versions when Step 1 started (ADR 0002). AGP 9.5 needs Gradle 9.6 or later
+# and JDK 17; Kotlin 2.4.21 is the Kotlin Gradle plugin AGP 9.5 builds Kotlin with.
+agp = "9.5.3"
+kotlin = "2.4.21"
+kotlinx-coroutines = "1.11.0"
+# JNA loads libpaper for the uniffi bindings (ADR 0005)
+jna = "5.19.1"
+junit = "4.13.2"
+# NDK r28 or later links with 16 KB page alignment (ADR 0005); this is AGP 9.5's default NDK
+ndk = "28.2.13676358"
+android-minSdk = "28"
+android-compileSdk = "36"
+android-targetSdk = "36"
+
+[libraries]
+jna = { module = "net.java.dev.jna:jna", version.ref = "jna" }
+junit = { module = "junit:junit", version.ref = "junit" }
+kotlinx-coroutines-core = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-core", version.ref = "kotlinx-coroutines" }
+kotlinx-coroutines-test = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-test", version.ref = "kotlinx-coroutines" }
+
+[plugins]
+android-application = { id = "com.android.application", version.ref = "agp" }
+android-library = { id = "com.android.library", version.ref = "agp" }
+kotlin-jvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }
