@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- English texts shared by the features. Where the iOS app has the same text, it is taken from its
+     catalogues; the iOS key is noted (ADR 0012). -->
+<resources>
+    <!-- Packages/Loans: "loan due status overdue by %lld days" -->
+    <plurals name="due_status_overdue">
+        <item quantity="one">Overdue by %d day</item>
+        <item quantity="other">Overdue by %d days</item>
+    </plurals>
+    <!-- Packages/Loans: "loan due status due today" -->
+    <string name="due_status_due_today">Due today</string>
+    <!-- Packages/Loans: "loan due status due tomorrow" -->
+    <string name="due_status_due_tomorrow">Due tomorrow</string>
+    <!-- Packages/Loans: "loan due status due in %lld days" -->
+    <plurals name="due_status_due_in">
+        <item quantity="one">Due in %d day</item>
+        <item quantity="other">Due in %d days</item>
+    </plurals>
+
+    <!-- The state of a button while what it started is running. Packages/LibraryUI: "rounded button
+         in progress accessibility value" -->
+    <string name="progress_button_in_progress">In progress</string>
+    <!-- Android only: the "more" button of a top app bar, which opens a menu -->
+    <string name="more_options">More options</string>
+    <!-- StringTables/Applicationwide: "CANCEL" -->
+    <string name="cancel">Cancel</string>
+</resources>

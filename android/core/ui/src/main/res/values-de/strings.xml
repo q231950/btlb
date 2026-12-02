@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <plurals name="due_status_overdue">
+        <item quantity="one">%d Tag überfällig</item>
+        <item quantity="other">%d Tage überfällig</item>
+    </plurals>
+    <string name="due_status_due_today">Heute fällig</string>
+    <string name="due_status_due_tomorrow">Morgen fällig</string>
+    <plurals name="due_status_due_in">
+        <item quantity="one">Fällig in %d Tag</item>
+        <item quantity="other">Fällig in %d Tagen</item>
+    </plurals>
+
+    <string name="progress_button_in_progress">Wird ausgeführt</string>
+    <string name="more_options">Weitere Optionen</string>
+    <string name="cancel">Abbrechen</string>
+</resources>
