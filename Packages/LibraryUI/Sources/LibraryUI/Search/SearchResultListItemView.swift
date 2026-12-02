@@ -7,6 +7,8 @@
 //
 
 import SwiftUI
+
+import AccessibilityIdentifiers
 import LibraryCore
 
 public struct SearchResultListItemView: View {
@@ -46,6 +48,7 @@ public struct SearchResultListItemView: View {
                 .padding([.top, .bottom], 18)
                 .multilineTextAlignment(.leading)
             }
+            .accessibilityIdentifier(AccessibilityIdentifier.Search.resultsItem)
         }
     }
 

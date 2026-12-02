@@ -7,6 +7,8 @@
 
 import Foundation
 import SwiftUI
+
+import AccessibilityIdentifiers
 import LibraryCore
 
 public struct InactiveAccountView: View {
@@ -56,6 +58,7 @@ public struct InactiveAccountView: View {
                 Text(actionTitle.localized)
             }
             .buttonStyle(.bordered)
+            .accessibilityIdentifier(AccessibilityIdentifier.Accounts.inactiveActivate)
         }
     }
 }

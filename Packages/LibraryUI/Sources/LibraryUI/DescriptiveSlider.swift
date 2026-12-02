@@ -7,6 +7,8 @@
 
 import Foundation
 import SwiftUI
+
+import AccessibilityIdentifiers
 import Localization
 
 public struct DescriptiveSlider: View {
@@ -171,6 +173,8 @@ public struct DescriptiveSlider: View {
                 }
                 .padding(.bottom, 10)
                 .accessibilityValue(Text(viewModel.accessibilityValue))
+                // The only slider of the app is the one for the days before the due date in the settings.
+                .accessibilityIdentifier(AccessibilityIdentifier.Settings.dueDateThreshold)
                 .accessibilityAdjustableAction { direction in
                     switch direction {
                     case .increment:

@@ -8,6 +8,8 @@
 import Foundation
 import SwiftUI
 
+import AccessibilityIdentifiers
+
 public enum AvatarSize {
     case small
     case standard
@@ -61,6 +63,7 @@ public struct AvatarView: View {
             .accessibilityLabel(Text("change avatar accessibility label", bundle: .module))
             // A short name to say with Voice Control, the label works too.
             .accessibilityInputLabels([Text("change avatar button input label", bundle: .module), Text("change avatar accessibility label", bundle: .module)])
+            .accessibilityIdentifier(AccessibilityIdentifier.AccountEdit.changeAvatar)
         } else {
             image
         }
