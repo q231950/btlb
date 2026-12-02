@@ -2,9 +2,45 @@
 
 > keep track of your library accounts on your Android device
 
-The Android app of BTLB. It doesn't exist yet: this folder holds the plan for building it and the decisions behind it.
+The Android app of BTLB, being built step by step following the plan in this folder. There is no app to install yet: so far there are the Gradle project and the modules the app will build on.
 
 - [`PLAN.md`](PLAN.md): the iOS feature inventory, the feature coverage table, and the steps that port the app, grouped into milestones: each step goes to testers, each milestone is a release on Google Play.
 - [`adr/`](adr/): architecture decision records (Kotlin and Compose, paper through uniffi, persistence, credentials, background work, distribution, ...).
 
 The app talks to libraries only through [paper](https://github.com/q231950/paper), the Rust library the iOS app uses too, built from the `Packages/shared/paper` submodule (see [ADR 0005](adr/0005-paper-through-uniffi-from-shared-submodule.md)). The iOS app at the root of this repository is not affected by anything in this folder.
+
+## Modules
+
+Modules are added with the step that needs them ([ADR 0003](adr/0003-folder-layout-package-name-and-modules.md)):
+
+- `core/model`: plain Kotlin models and logic: libraries, accounts, loans, due dates and due status, library errors.
+- `core/paper`: builds paper and wraps it in `PaperGateway`. Only this module sees the generated `dev.neoneon.paper` bindings.
+
+## Building
+
+You need:
+
+- JDK 17 or later and the Android SDK (Android Studio brings both). Gradle comes with the wrapper, `./gradlew`.
+- The Android NDK r28 or later. The build uses the NDK version in `gradle/libs.versions.toml` (Android Studio's SDK Manager installs it) or the one `ANDROID_NDK_HOME` points at.
+- [rustup](https://rustup.rs), the Rust targets for Android and [cargo-ndk](https://github.com/bbqsrc/cargo-ndk). Install them once in the paper submodule:
+
+  ```
+  git submodule update --init Packages/shared/paper
+  cd Packages/shared/paper
+  make prepare-android
+  ```
+
+Then, in this folder:
+
+```
+./gradlew assembleDebug    # or assembleRelease
+./gradlew test             # JVM unit tests, including the ones that load paper
+```
+
+`core/paper` runs paper's Makefile (`Packages/shared/paper/paper/Makefile`, see paper's README, "Make Kotlin bindings") for you:
+
+- `paperKotlinBindings<Variant>` runs `make kotlin-bindings` and adds the generated Kotlin as sources. It builds paper for this machine, so it doesn't need the NDK.
+- `paperJniLibs<Variant>` runs `make android` for debug builds and `make android-release` for release builds, and adds `libpaper.so` for `arm64-v8a`, `armeabi-v7a` and `x86_64` as `jniLibs`.
+- `paperHostLibrary` runs `make host`; JVM tests load this `libpaper` through JNA.
+
+The generated files stay in `build/` and are not committed. Rust's build output stays in the submodule's `target/` folder between builds, so only the first build compiles all of paper.
