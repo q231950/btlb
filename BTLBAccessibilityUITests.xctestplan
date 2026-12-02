@@ -100,6 +100,24 @@
         "maximumTestRepetitions" : 2,
         "testRepetitionMode" : "retryOnFailure"
       }
+    },
+    {
+      "id" : "5E2D7C41-9B3A-4F6E-8C1D-2A7B9E0F4C63",
+      "name" : "Reduce Motion + Transparency",
+      "options" : {
+        "environmentVariableEntries" : [
+          {
+            "key" : "PROJECT_DIR",
+            "value" : "$(PROJECT_DIR)"
+          },
+          {
+            "key" : "A11Y_REDUCE_MOTION",
+            "value" : "YES"
+          }
+        ],
+        "maximumTestRepetitions" : 2,
+        "testRepetitionMode" : "retryOnFailure"
+      }
     }
   ],
   "defaultOptions" : {
@@ -122,10 +140,14 @@
       "selectedTests" : [
         "AccessibilityAuditTests",
         "AccountsListAccessibilityTests",
+        "AccountsListStatesAccessibilityTests",
         "AddAccountAccessibilityTests",
+        "AIRecommenderAccessibilityTests",
         "BookmarksAccessibilityTests",
+        "CatalogueSelectionAccessibilityTests",
         "EditAccountAccessibilityTests",
         "LoanDetailAccessibilityTests",
+        "MoreAccessibilityTests",
         "SearchHistoryAccessibilityTests",
         "SearchResultDetailAccessibilityTests",
         "SearchResultsAccessibilityTests",
