@@ -72,10 +72,21 @@ final class SearchHistoryAccessibilityTests: AccessibilityUITestCase {
         assertNoDecorativeImages(["xmark.circle.fill"])
     }
 
-    // MARK: DT
+    // MARK: DT, at an accessibility text size only
 
-    // TODO: chunk 5 (DT, Accessibility XXXL): the history rows (`search.history.item`) can be hit after scrolling
-    // (`assertHittableAfterScrolling`).
+    // The history row stacks its parts at accessibility sizes (S4), but it is one element that ignores its children,
+    // so the stacking can't be measured by frames. The `.textClipped` audit of `testAuditOfTheHistory` covers it.
+
+    /// The catalogue button and the history row can be hit, with the keyboard on display.
+    func testDynamicTypeHistoryRowCanBeHit() {
+        assertHittableAfterScrolling(waitForElement(searchPage.catalogueButton))
+
+        let row = searchOnceAndShowTheHistory()
+        // The history covers the results while the search field is being edited, its list is the one on display.
+        let history = scrollContainer(containing: NSPredicate(format: "identifier == %@", AccessibilityIdentifier.Search.historyItem))
+
+        assertHittableAfterScrolling(row, in: history)
+    }
 
     // MARK: Helpers
 

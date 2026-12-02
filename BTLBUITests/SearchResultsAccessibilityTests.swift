@@ -96,10 +96,19 @@ final class SearchResultsAccessibilityTests: AccessibilityUITestCase {
         try audit("alert of a failed search")
     }
 
-    // MARK: DT
+    // MARK: DT, at an accessibility text size only
 
-    // TODO: chunk 5 (DT, Accessibility XXXL): the result rows (`search.results.item`) can be hit after scrolling
-    // (`assertHittableAfterScrolling`).
+    /// Every result row of the first page can be hit after scrolling, in the list's order.
+    /// Scrolling to its end starts loading the second page, which doesn't move the rows above.
+    func testDynamicTypeResultRowsCanBeHit() {
+        searchForResults()
+
+        let results = scrollContainer(containing: NSPredicate(format: "identifier == %@", AccessibilityIdentifier.Search.resultsItem))
+
+        for result in 1...SearchStub.pageSize {
+            assertHittableAfterScrolling(searchPage.resultRow(title: SearchStub.title(ofResult: result)), in: results)
+        }
+    }
 
     // MARK: Helpers
 

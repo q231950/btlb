@@ -94,10 +94,32 @@ final class BookmarksAccessibilityTests: AccessibilityUITestCase {
         waitForElement(app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", "Hier erscheinen deine Lesezeichen")).firstMatch)
     }
 
-    // MARK: DT
+    // MARK: DT, at an accessibility text size only
 
-    // TODO: chunk 5 (DT, Accessibility XXXL): in the detail, the export menu (`export.menu`) and the delete button
-    // (`bookmarks.detail.delete`) can be hit (`assertHittableAfterScrolling`).
+    /// The bookmark's row can be hit in the list.
+    func testDynamicTypeRowCanBeHit() {
+        assertHittableAfterScrolling(bookmarkRow)
+    }
+
+    /// In the detail, the export menu and the delete button can be hit, and so can the pairs after scrolling.
+    func testDynamicTypeDetailCanBeHit() {
+        openDetail()
+
+        // In the toolbar, which doesn't scroll. The menu is found by identifier only, whatever its element type.
+        let exportMenu = app.descendants(matching: .any).matching(identifier: AccessibilityIdentifier.Export.menu).firstMatch
+        XCTAssertTrue(waitForElement(exportMenu).isHittable, "The export menu can't be hit")
+        XCTAssertTrue(app.buttons[AccessibilityIdentifier.Bookmarks.detailDelete].isHittable, "The delete button can't be hit")
+
+        // The detail's scroll view, not the list behind it
+        let author = "Verfasser, \(DemoLoan.process.author)"
+        waitForElement(app.descendants(matching: .any).matching(NSPredicate(format: "label == %@", author)).firstMatch)
+        let detail = scrollContainer(containing: NSPredicate(format: "label == %@", author))
+
+        for pair in [author, "Medienart, Buch"] {
+            let element = app.descendants(matching: .any).matching(NSPredicate(format: "label == %@", pair)).firstMatch
+            assertHittableAfterScrolling(element, in: detail)
+        }
+    }
 
     // MARK: Helpers
 

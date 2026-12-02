@@ -144,10 +144,31 @@ final class LoanDetailAccessibilityTests: AccessibilityUITestCase {
         XCTAssertNotEqual(loanPage.renewButton.value as? String, "Verlängerung fehlgeschlagen")
     }
 
-    // MARK: DT
+    // MARK: DT, at an accessibility text size only
 
-    // TODO: chunk 5 (DT, Accessibility XXXL): the toolbar buttons (`detail.bookmark`, `loan.detail.renew`) and every pair
-    // can be hit after scrolling (`assertHittableAfterScrolling`).
+    /// The toolbar buttons and every key and value pair can be hit, the pairs after scrolling the detail.
+    func testDynamicTypeToolbarAndPairsCanBeHit() {
+        let loan = DemoLoan.process
+        let loanPage = openDetail(of: loan)
+
+        // The toolbar doesn't scroll, the buttons can be hit right away.
+        let bookmark = app.descendants(matching: .any).matching(identifier: AccessibilityIdentifier.Detail.bookmark).firstMatch
+        XCTAssertTrue(waitForElement(bookmark).isHittable, "The bookmark button can't be hit")
+        XCTAssertTrue(loanPage.renewButton.isHittable, "The renew button can't be hit")
+
+        // The detail's scroll view, not the accounts list behind it
+        let pairs = ["Verfasser, \(loan.author)", "Strichcode, \(loan.barcode)", "Verlängerungen, 0",
+                     "Vormerkungen, Niemand hat diese Entleihung vorgemerkt."]
+        let detail = scrollContainer(containing: NSPredicate(format: "label == %@", pairs[1]))
+
+        let dueDate = app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH %@", "Entliehen bis, ")).firstMatch
+        assertHittableAfterScrolling(dueDate, in: detail)
+
+        for pair in pairs {
+            let element = app.descendants(matching: .any).matching(NSPredicate(format: "label == %@", pair)).firstMatch
+            assertHittableAfterScrolling(element, in: detail)
+        }
+    }
 
     // MARK: Helpers
 

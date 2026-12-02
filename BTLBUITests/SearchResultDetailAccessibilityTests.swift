@@ -96,10 +96,45 @@ final class SearchResultDetailAccessibilityTests: AccessibilityUITestCase {
         assertNoDecorativeImages(["checkmark.circle.fill", "xmark.circle", "questionmark.circle"])
     }
 
-    // MARK: DT
+    // MARK: DT, at an accessibility text size only
 
-    // TODO: chunk 5 (DT, Accessibility XXXL): the toolbar buttons (`detail.bookmark`, `search.detail.availability`,
-    // `export.menu`) and every pair can be hit after scrolling (`assertHittableAfterScrolling`), and the availability rows too.
+    /// The toolbar buttons can be hit, and so can the pairs after scrolling the detail.
+    func testDynamicTypeToolbarAndPairsCanBeHit() {
+        // In the toolbar, which doesn't scroll. The bookmark and the menu are found by identifier only, whatever their element type.
+        let bookmark = app.descendants(matching: .any).matching(identifier: AccessibilityIdentifier.Detail.bookmark).firstMatch
+        let exportMenu = app.descendants(matching: .any).matching(identifier: AccessibilityIdentifier.Export.menu).firstMatch
+        XCTAssertTrue(waitForElement(bookmark).isHittable, "The bookmark button can't be hit")
+        XCTAssertTrue(availabilityButton.isHittable, "The availability button can't be hit")
+        XCTAssertTrue(waitForElement(exportMenu).isHittable, "The export menu can't be hit")
+
+        let pairs = ["Verfasser, \(SearchStub.author)", "Verlag, \(SearchStub.publisher)", "Medienart, Buch", "Signatur, STUB 1"]
+        waitForElement(app.descendants(matching: .any).matching(NSPredicate(format: "label == %@", pairs[1])).firstMatch)
+        // The detail's scroll view, not the results list
+        let detail = scrollContainer(containing: NSPredicate(format: "label == %@", pairs[1]))
+
+        for pair in pairs {
+            let element = app.descendants(matching: .any).matching(NSPredicate(format: "label == %@", pair)).firstMatch
+            assertHittableAfterScrolling(element, in: detail)
+        }
+    }
+
+    /// The availability sheet scrolls, and every availability row can be hit after scrolling it.
+    func testDynamicTypeAvailabilitySheetScrolls() {
+        availabilityButton.tap()
+
+        let rows = ["\(SearchStub.availableBranch): verfügbar",
+                    "\(SearchStub.onLoanBranch): nicht verfügbar",
+                    "\(SearchStub.otherBranch): verfügbar",
+                    "\(SearchStub.unknownBranch): Verfügbarkeit nicht bekannt"]
+        waitForElement(app.staticTexts[rows[0]])
+        // The sheet's list, not the detail behind it
+        let availability = scrollContainer(containing: NSPredicate(format: "label == %@", rows[0]))
+
+        for row in rows {
+            let element = app.descendants(matching: .any).matching(NSPredicate(format: "label == %@", row)).firstMatch
+            assertHittableAfterScrolling(element, in: availability)
+        }
+    }
 
     // MARK: Helpers
 

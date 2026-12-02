@@ -83,10 +83,38 @@ final class AddAccountAccessibilityTests: AccessibilityUITestCase {
         waitForElement(app.buttons[AccessibilityIdentifier.Accounts.listItem], timeout: 20)
     }
 
-    // MARK: DT
+    // MARK: DT, at an accessibility text size only
 
-    // TODO: chunk 5 (DT, Accessibility XXXL): the library list can be scrolled to Bücherhallen Hamburg and it can be hit;
-    // the sign-in form's fields and `signIn.submit` can be hit after scrolling.
+    /// The sign-in form's library button, fields and submit button can be hit after scrolling, and the library list can be
+    /// scrolled to Bücherhallen Hamburg, which can be hit. Picking it is local, nothing is signed in.
+    func testDynamicTypeSignInFormAndLibraryListCanBeHit() {
+        app.tapTab(.accounts)
+        waitForElement(app.buttons[AccessibilityIdentifier.Accounts.add]).tap()
+
+        // The form's scroll view in the sheet, not the accounts list behind it
+        waitForElement(app.textFields[AccessibilityIdentifier.SignIn.username])
+        let form = scrollContainer(containing: NSPredicate(format: "identifier == %@", AccessibilityIdentifier.SignIn.username))
+
+        let library = app.buttons[AccessibilityIdentifier.SignIn.library]
+        assertHittableAfterScrolling(library, in: form)
+        assertHittableAfterScrolling(app.textFields[AccessibilityIdentifier.SignIn.username], in: form)
+        assertHittableAfterScrolling(app.secureTextFields[AccessibilityIdentifier.SignIn.password], in: form)
+        assertHittableAfterScrolling(app.buttons[AccessibilityIdentifier.SignIn.submit], in: form)
+
+        // The library list, a sheet over the form
+        scrollToElement(library, in: form)
+        library.tap()
+        let libraryItem = NSPredicate(format: "identifier BEGINSWITH %@", AccessibilityIdentifier.Libraries.listItemPrefix)
+        waitForElement(app.buttons.matching(libraryItem).firstMatch)
+        let libraries = scrollContainer(containing: libraryItem)
+
+        let hamburg = app.buttons[AccessibilityIdentifier.Libraries.listItem(identifier: TestLibrary.hamburgPublic)]
+        assertHittableAfterScrolling(hamburg, in: libraries, maxSwipes: 20)
+
+        hamburg.tap()
+        waitFor(library, toMatch: NSPredicate(format: "label CONTAINS %@", TestLibrary.hamburgPublicName))
+    }
+
     // TODO: chunk 7 (F10): the failure and error screens (`BTLB_UI_TEST_SIGN_IN=failure`, `=error`) and the in-progress
     // state of `signIn.submit` (`=slow`, A24); at AX XXXL, `signIn.failure.resetPassword` and `signIn.failure.close` (A23).
 

@@ -19,6 +19,9 @@ final class EditAccountAccessibilityTests: AccessibilityUITestCase {
     /// The avatar the tests switch to, the third in the grid, and its German name
     private let foxImageName = "avatar-fox"
     private let foxName = "Lesefuchs"
+    /// The image names of every avatar, in the grid's order (`AccountTemplate.allCases`)
+    private let avatarImageNames = ["avatar-cat", "avatar-duck", "avatar-fox", "avatar-horse", "avatar-lion", "avatar-mouse",
+                                    "avatar-panda", "avatar-poodle", "avatar-rabbit", "avatar-tiger", "avatar-turtle", "avatar-wolf"]
 
     override func setUp() {
         super.setUp()
@@ -110,10 +113,38 @@ final class EditAccountAccessibilityTests: AccessibilityUITestCase {
         waitForElement(app.buttons[AccessibilityIdentifier.Avatars.listView])
     }
 
-    // MARK: DT
+    // MARK: DT, at an accessibility text size only
 
-    // TODO: chunk 5 (DT, Accessibility XXXL): every avatar in the grid can be hit after scrolling (`assertHittableAfterScrolling`),
-    // and the editor's `account.edit.changeAvatar` and `account.edit.delete` can be hit.
+    /// The editor's delete button, avatar button and library button can be hit, the last two after scrolling.
+    func testDynamicTypeEditorButtonsCanBeHit() {
+        // The delete button is in the toolbar, which doesn't scroll.
+        XCTAssertTrue(app.buttons[AccessibilityIdentifier.AccountEdit.delete].isHittable, "The delete button can't be hit")
+
+        // The avatar is at the top of the editor's list
+        let changeAvatar = waitForElement(app.buttons[AccessibilityIdentifier.AccountEdit.changeAvatar])
+        let editor = scrollContainer(containing: NSPredicate(format: "identifier == %@", AccessibilityIdentifier.AccountEdit.changeAvatar))
+        assertHittableAfterScrolling(changeAvatar, in: editor)
+
+        // The library button, at the end of the list, has no identifier (`signIn.library` is set in the sign-in only).
+        let library = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", TestLibrary.hamburgPublicName)).firstMatch
+        assertHittableAfterScrolling(library, in: editor)
+    }
+
+    /// Every avatar in the grid can be hit after scrolling, in the grid's order. The grid is lazy, so the avatars are
+    /// looked up by their image names (`Avatar` in LibraryUI, `AccountTemplate` in Accounts), not by the ones it has loaded.
+    func testDynamicTypeEveryAvatarInTheGridCanBeHit() {
+        openAvatarSelection()
+        waitForElement(app.buttons[AccessibilityIdentifier.Avatars.listView])
+
+        let cat = AccessibilityIdentifier.Avatars.item(imageName: catImageName)
+        waitForElement(app.buttons[cat])
+        // The grid's scroll view in the sheet, not the editor's list behind it
+        let grid = scrollContainer(containing: NSPredicate(format: "identifier == %@", cat))
+
+        for imageName in avatarImageNames {
+            assertHittableAfterScrolling(app.buttons[AccessibilityIdentifier.Avatars.item(imageName: imageName)], in: grid)
+        }
+    }
 
     // MARK: Helpers
 
