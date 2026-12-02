@@ -6,6 +6,24 @@
       "options" : {
 
       }
+    },
+    {
+      "id" : "02426CED-0A1B-40E9-8B1B-444D16A8F488",
+      "name" : "Accessibility XXXL",
+      "options" : {
+        "environmentVariableEntries" : [
+          {
+            "key" : "PROJECT_DIR",
+            "value" : "$(PROJECT_DIR)"
+          },
+          {
+            "key" : "A11Y_CONTENT_SIZE",
+            "value" : "AccessibilityXXXL"
+          }
+        ],
+        "maximumTestRepetitions" : 2,
+        "testRepetitionMode" : "retryOnFailure"
+      }
     }
   ],
   "defaultOptions" : {
