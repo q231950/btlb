@@ -4,7 +4,9 @@ Date: 2026-12-02
 
 ## Status
 
-Proposed
+Rejected
+
+The person decided against Android CI. There is no Android workflow in btlb or in paper: builds and tests are run locally by the person (see "How a step ships" in [`../PLAN.md`](../PLAN.md)), and release bundles are built and signed locally with the upload key (ADR 0015). The proposal is kept below for the record.
 
 ## Context
 

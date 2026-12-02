@@ -35,7 +35,7 @@ android/
 
 Modules are added when the step that needs them is built, not all in Step 1.
 
-The only file outside `android/` the port adds is `.github/workflows/android.yml` (ADR 0014). paper is used from `../Packages/shared/paper` (ADR 0005).
+The port adds no files outside `android/`; there is no Android CI workflow (ADR 0014). paper is used from `../Packages/shared/paper` (ADR 0005).
 
 The application ID and the root Kotlin package are `dev.neoneon.btlb` (modules use `dev.neoneon.btlb.<module>`), as the person decided. The generated paper bindings use the package `dev.neoneon.paper`.
 

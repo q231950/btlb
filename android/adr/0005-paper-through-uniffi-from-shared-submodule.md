@@ -24,12 +24,12 @@ The person decided that iOS and Android always build paper from the same submodu
 - Generated files are not committed, as on iOS.
 - Dependencies: `net.java.dev.jna:jna` (AAR on Android, JAR in JVM tests) and kotlinx-coroutines.
 - Only `core/paper` imports `dev.neoneon.paper`. It wraps every call in `PaperGateway`, maps records to `core/model` and closes paper objects after use.
-- A Gradle property `paper.prebuiltDir` lets CI jobs or developers without Rust use `.so` files and bindings built elsewhere (for example by the paper CI job), as an escape hatch, not the default. The prebuilt files must come from the commit the submodule points at; the task checks a commit stamp written next to them and fails otherwise.
+- A Gradle property `paper.prebuiltDir` lets developers without Rust use `.so` files and bindings built elsewhere (for example on another machine with `make android-release`), as an escape hatch, not the default. The prebuilt files must come from the commit the submodule points at; the task checks a commit stamp written next to them and fails otherwise.
 - Developers need rustup, the Android NDK (r28 or later) and `cargo-ndk` (`make prepare-android` in paper).
 
 **A paper bump is a bump for both apps.** Changing paper is a paper pull request first, then a bump of the submodule pointer in btlb. Whichever app drives it, the bump must keep both apps building and passing their tests before it is merged:
 
-- Android: the Android CI workflow runs for every change to the submodule pointer (ADR 0014), including bumps made for iOS.
+- Android: the Android build and tests of "How a step ships" in the plan are run locally for every change to the submodule pointer, including bumps made for iOS. There is no Android CI (ADR 0014).
 - iOS: `make apple`, an Xcode build and the iOS tests on a Mac, by the person or the iOS agent, for bumps made for Android.
 
 If a bump breaks the other app, the fix goes into paper or into that app in the same piece of work, never into a diverging paper version.
@@ -38,9 +38,9 @@ If a bump breaks the other app, the fix goes into paper or into that app in the 
 
 - Android and iOS always use the same paper commit, the same library list and the same scraping fixes.
 - No artefact publishing, no registry credentials, no paper versioning.
-- Every clean Android build compiles Rust for three ABIs, which is slow; Gradle's build cache and CI caching of paper's `target/` reduce it.
+- Every clean Android build compiles Rust for three ABIs, which is slow; Gradle's build cache and paper's `target/` kept between local builds reduce it.
 - Android contributors need a Rust toolchain.
-- An Android-driven paper change can wait on an iOS check on a Mac, and an iOS-driven one on the Android CI.
+- An Android-driven paper change can wait on an iOS check on a Mac, and an iOS-driven one on a local Android build and test run.
 
 ## Alternatives considered
 

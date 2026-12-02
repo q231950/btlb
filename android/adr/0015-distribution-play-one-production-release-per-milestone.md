@@ -12,12 +12,12 @@ The port is built in small steps, and the person wants every step in testers' ha
 
 ## Decision
 
-- Distribution only through Google Play, with Play App Signing. The upload key is kept outside the repository (CI secret and the person's password manager).
+- Distribution only through Google Play, with Play App Signing. The upload key is kept outside the repository (the person's password manager); release bundles are built and signed locally by the person, as there is no Android CI (ADR 0014).
 - **Account:** the person's personal developer account. If Google hasn't closed the existing one for inactivity, it is reused; otherwise a new personal account is opened.
 - **Closed test before the first production release:** planned in any case, because a new account needs it and it is a useful test anyway. A closed testing track with at least 12 testers starts as soon as Step 1 has passed internal testing, so the 14 days run while Steps 2 to 5 are built. Production access is requested once the 14 days are over.
 - **Steps go to testers:** each step (and each fix in between) is uploaded to the **internal testing** track and, once checked there, promoted to **closed testing**. Steps don't get a public release of their own.
 - **Milestones go to production:** the last build of a milestone, once it has been on closed testing and meets the milestone's criteria in the plan, is promoted to **production with a staged rollout** (for example 10 %, 50 %, 100 % over a few days), halted if crashes, ANRs or reports rise.
-- **Versions:** `versionCode` increases with every upload. `versionName` is the version of the milestone being built: 1.0.0 for Milestone 1, 1.1.0 for Milestone 2, and so on, with patch versions for production fixes. Testing builds carry a suffix, for example `1.1.0-beta.3`. Tags: `android-vX.Y.Z-beta.N` for testing builds, `android-vX.Y.Z` for the milestone release (ADR 0014).
+- **Versions:** `versionCode` increases with every upload. `versionName` is the version of the milestone being built: 1.0.0 for Milestone 1, 1.1.0 for Milestone 2, and so on, with patch versions for production fixes. Testing builds carry a suffix, for example `1.1.0-beta.3`. Tags: `android-vX.Y.Z-beta.N` for testing builds, `android-vX.Y.Z` for the milestone release.
 - Reviewers use the demo account (`demo`/`demo`), entered in the App access section.
 - Data safety: no data collected or shared by the app's developer; library credentials are sent only to the library through paper. Revisit for Milestone 4: the FCM token goes to neoneon for push refresh (Step 12) and bookmark titles go to neoneon for recommendations (Step 11).
 - Store listing, screenshots and release notes in the app's languages: English and German, and from Milestone 5 also Spanish, French, Turkish and Ukrainian (ADR 0012).

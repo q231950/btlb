@@ -21,7 +21,7 @@ paper (q231950/paper):
 - `LibraryList` holds 28 libraries (27 enabled for login, 27 for search). Library systems: `HamburgPublic` (Bücherhallen scraping), `Opc4v2_13Vzg6` (LBS OPAC scraping), `Paia` (GBV PAIA JSON), `VuFind` and `K10plusSru` (search only).
 - `Makefile`: `prepare-apple`, `prepare-android` (adds the four Android Rust targets and `x86_64-unknown-linux-gnu`), `paper/Makefile`: `apple`, `apple-release` (via cargo-swift). There is no Android build target yet.
 - `paper/Cargo.toml`: `crate-type = ["staticlib", "lib"]` (no `cdylib`, which Android needs), `reqwest` 0.11 with default features (native-tls, which is OpenSSL on Android), `async-openai` (pulls `reqwest` 0.13 with `rustls-platform-verifier`).
-- CI: `.github/workflows` runs `cargo build` and `cargo test` on Ubuntu.
+- CI: `.github/workflows/rust.yml` runs `cargo build` and `cargo test` on Ubuntu. There is no Android CI, in paper or in btlb (ADR 0014): Android builds and tests are run locally.
 
 ## iOS feature inventory
 
@@ -119,7 +119,7 @@ See [`adr/`](adr/):
 - [0011 minSdk 28 to start, raised when a newer API gives a better experience](adr/0011-min-sdk-and-target-sdk.md)
 - [0012 Localisation: English and German first, four more languages later](adr/0012-localisation-english-and-german-first.md)
 - [0013 Testing strategy](adr/0013-testing-strategy.md)
-- [0014 CI on GitHub Actions](adr/0014-ci-github-actions.md)
+- [0014 CI on GitHub Actions](adr/0014-ci-github-actions.md) (Rejected: no Android CI, builds and tests run locally)
 - [0015 Distribution through Google Play, one production release per milestone](adr/0015-distribution-play-one-production-release-per-milestone.md)
 - [0016 What lives in paper and what in the app](adr/0016-what-lives-in-paper-and-what-in-the-app.md)
 - [0017 Android counterparts of iOS system integrations](adr/0017-android-counterparts-of-ios-system-integrations.md)
@@ -148,7 +148,7 @@ Why this grouping:
 
 Each step below starts with what people get, then how it is built, how it is tested and when it is done. On top of its own criteria, every step from Step 1 on reaches testers only when:
 
-- CI is green: Gradle build of `debug` and `release`, unit tests, Robolectric and Compose UI tests, Android Lint without new warnings, instrumented tests on an emulator at minSdk and at the latest API (ADR 0013, 0014).
+- These checks pass when run locally (there is no Android CI, ADR 0014): Gradle build of `debug` and `release`, unit tests, Robolectric and Compose UI tests, Android Lint without new warnings, instrumented tests on an emulator at minSdk and at the latest API (ADR 0013).
 - The paper bindings smoke test passes on the JVM and on the emulator (the `.so` loads, `LibraryList().libraries()` returns the libraries).
 - Every new string exists in English and German, and from Step 15 on in all six languages (ADR 0012).
 - New screens use standard Material 3 components and patterns (ADR 0002), were checked with TalkBack, at font scale 200 % and in dark theme, and the Compose accessibility checks in the UI tests pass.
@@ -174,7 +174,7 @@ A milestone goes to production when all its steps are done and:
 
 | Step | Milestone | Ships | Status |
 |---|---|---|---|
-| 0 | 1 | paper builds for Android (no app release) | not started |
+| 0 | 1 | paper builds for Android (no app release) | in review (paper#25) |
 | 1 | 1 | Sign in and see your loans | not started |
 | 2 | 1 | Loan details and renewal | not started |
 | 3 | 1 | Charges | not started |
@@ -209,11 +209,11 @@ A milestone goes to production when all its steps are done and:
 
 **Tests:**
 - `cargo test` as before.
-- New CI job in paper: install the NDK, `make prepare-android`, `make android-release`, check that the three `.so` files exist and are 16 KB aligned (`llvm-readelf -l`), and that the Kotlin file was generated.
-- A small JVM test (Gradle project under `paper/kotlin-smoke-test/` or a script with `kotlinc`) that loads the host library through JNA and calls `LibraryList().libraries()`.
+- Run locally (there is no Android CI, ADR 0014): `make prepare-android`, `make android-release`, check that the three `.so` files exist and are 16 KB aligned (`llvm-readelf -l`), and that the Kotlin file was generated.
+- Run locally: a small JVM test (Gradle project `kotlin-smoke-test/` at the root of the paper repository) that loads the host library through JNA and calls `LibraryList().libraries()`.
 - iOS: `make apple`, an Xcode build of BTLB and the iOS tests on a Mac, to confirm nothing changed for iOS (the person or the iOS agent, not possible on Linux). The submodule pointer is shared, so this is required before the bump (ADR 0005).
 
-**Done when:** the paper PR is merged with CI green, `make apple`, the iOS build and its tests were confirmed on a Mac, and the README explains the Android build.
+**Done when:** the local checks above pass, the paper PR is merged, `make apple`, the iOS build and its tests were confirmed on a Mac, and the README explains the Android build.
 
 ### Step 1: Sign in and see your loans
 
@@ -227,7 +227,6 @@ A milestone goes to production when all its steps are done and:
 - `feature/accounts`: sign-in form (library picker with the libraries enabled for login, username, password with show/hide, sign-in button with progress), account screen with loans. `feature/loans`: loan row.
 - `app`: `MainActivity`, Material 3 theme (light and dark, dynamic colour on Android 12 and later with a BTLB colour scheme as fallback, ADR 0002), app icon from `app-icon/` as an adaptive icon, `android:allowBackup="false"` and no backup or data extraction rules (ADR 0010).
 - Strings for these screens in English and German, taken from the iOS catalogues where the same text exists (ADR 0012).
-- CI workflow `.github/workflows/android.yml` (ADR 0014). This is the one file outside `android/` that the port adds; it is not iOS code.
 - Play Console (ADR 0015): the person's existing personal developer account if Google hasn't closed it, otherwise a new personal account; app created, Play App Signing, internal and closed testing tracks, at least 12 testers recruited for the closed test, store listing draft in English and German, privacy policy URL, Data safety form ("no data collected": credentials stay on the device and are sent only to the library), demo credentials in the App access section.
 
 **Tests:**
@@ -419,7 +418,7 @@ Both steps need server work in q231950/neoneon, outside this repository and outs
 
 | Step | paper change | Effect on iOS |
 |---|---|---|
-| 0 | `cdylib`; TLS per target; `openai-recommender` feature; `uniffi.toml`; `library_search_api`; `make android`; CI job | None intended; confirmed with `make apple`, an Xcode build and the iOS tests on a Mac |
+| 0 | `cdylib`; TLS per target; `openai-recommender` feature; `uniffi.toml`; `library_search_api`; `make android` | None intended; confirmed with `make apple`, an Xcode build and the iOS tests on a Mac |
 | 11 | neoneon recommender client with an attestation callback | None until iOS adopts it; build and tests checked on a Mac |
 | 12 | neoneon push token registration client (`apns`, `fcm`) | None until iOS adopts it; build and tests checked on a Mac |
 | any | Fixes found while porting (for example error cases Android shows differently) go to paper, never into Kotlin | The shared submodule pointer moves for both apps; both must build and pass their tests (ADR 0005) |
@@ -450,10 +449,10 @@ The open questions of the first draft and the person's answers, numbered as in t
 
 ## Risks
 
-- **TLS and library servers.** With rustls and its bundled roots, servers with incomplete certificate chains fail on Android although they work on iOS. Step 0's CI and Step 1's smoke test should sign in at least once per library system; a library that fails needs a paper fix.
-- **Build time.** Every Android build compiles Rust for three ABIs. Gradle caching and a host-only debug option help; CI caches `target/`.
+- **TLS and library servers.** With rustls and its bundled roots, servers with incomplete certificate chains fail on Android although they work on iOS. Step 1's smoke test should sign in at least once per library system; a library that fails needs a paper fix.
+- **Build time.** Every Android build compiles Rust for three ABIs. Gradle caching, paper's `target/` kept between local builds, and a host-only debug option help.
 - **uniffi version.** Kotlin and Swift bindings come from the same uniffi 0.29.4; upgrading uniffi means regenerating both and testing both apps.
-- **Shared paper pointer.** Every paper bump needs both apps green, and the iOS check needs a Mac; an Android step can wait on it, and an iOS change can wait on the Android CI.
+- **Shared paper pointer.** Every paper bump needs both apps green, and the iOS check needs a Mac; an Android step can wait on it, and an iOS change can wait on a local Android build and test run.
 - **Background limits.** Android may delay or skip periodic work (Doze, app standby buckets, vendor battery savers). The morning refresh and reminders at the preferred hour may arrive late on some devices.
 - **Device-to-device transfer.** `android:allowBackup="false"` is documented not to stop device-to-device transfer for apps targeting Android 12 or later. If Step 1's check shows data being copied, keeping all data on the device needs a `dataExtractionRules` file excluding everything from device transfer, which goes back to the person (ADR 0010).
 - **Server dependencies.** Milestone 4 depends on neoneon gaining Play Integrity and FCM support, which this plan can't do.
