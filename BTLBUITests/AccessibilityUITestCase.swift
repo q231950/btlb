@@ -25,7 +25,11 @@ typealias SearchStub = UITestLaunch.SearchStub
 /// See `Documentation/Accessibility-UI-tests-plan.md`, F2 and F3.
 ///
 /// The settings of the test plan's configuration reach the test runner as environment variables, not the app.
-/// The base class forwards them (F5): `A11Y_CONTENT_SIZE` becomes the app's text size, `A11Y_APPEARANCE` the device's appearance.
+/// The base class forwards them (F5): `A11Y_CONTENT_SIZE` becomes the app's text size, `A11Y_APPEARANCE` the device's appearance,
+/// and `A11Y_TRAITS` the app's Increase Contrast and Bold Text.
+///
+/// The audits ignore the issues in `KnownAccessibilityIssues` (F6). An entry that matches no issue in the audits of its screen
+/// fails the test class at its end, so fixed issues get removed from the list.
 ///
 /// Tests whose names start with `testDynamicType` are the Dynamic Type checks. They only run when the configuration sets an
 /// accessibility text size, for example in the "Accessibility XXXL" configuration, and are skipped before the app launches
@@ -42,6 +46,9 @@ class AccessibilityUITestCase: XCTestCase {
         static let contentSize = "A11Y_CONTENT_SIZE"
         /// The appearance, `dark` or `light`. The device's appearance when it isn't set.
         static let appearance = "A11Y_APPEARANCE"
+        /// The traits the app forces instead of the system's accessibility settings, a comma-separated list of
+        /// `UITestLaunch.Trait`s: `contrast` (Increase Contrast) and `bold` (Bold Text). None when it isn't set.
+        static let traits = "A11Y_TRAITS"
     }
 
     /// The prefix of the test methods that only run at an accessibility text size
@@ -70,6 +77,21 @@ class AccessibilityUITestCase: XCTestCase {
         default: return nil
         }
     }
+
+    /// The traits of the test plan's configuration (`A11Y_TRAITS`) as given, for example `contrast,bold`. `nil` for none.
+    static var configuredTraits: String? {
+        guard let traits = ProcessInfo.processInfo.environment[ConfigurationKey.traits], !traits.isEmpty else {
+            return nil
+        }
+
+        return traits
+    }
+
+    /// The indices in `KnownAccessibilityIssues.all` of the entries for the screens and audit types the test class audited
+    private static var expectedKnownIssues = Set<Int>()
+
+    /// The indices in `KnownAccessibilityIssues.all` of the entries that matched an issue in the test class's audits
+    private static var matchedKnownIssues = Set<Int>()
 
     /// The text sizes that `A11Y_CONTENT_SIZE` can set
     private static let knownContentSizes: [UIContentSizeCategory] = [
@@ -109,6 +131,12 @@ class AccessibilityUITestCase: XCTestCase {
                           "\(ConfigurationKey.contentSize) is set to an unknown text size: \(contentSize.rawValue)")
         }
 
+        if let traits = AccessibilityUITestCase.configuredTraits {
+            let unknownNames = UITestLaunch.Trait.parse(traits).unknownNames
+            XCTAssertTrue(unknownNames.isEmpty,
+                          "\(ConfigurationKey.traits) has unknown traits: \(unknownNames.joined(separator: ", "))")
+        }
+
         if isDynamicTypeTest {
             try XCTSkipUnless(AccessibilityUITestCase.isAccessibilityContentSize,
                               "Dynamic Type checks only run at an accessibility text size (\(ConfigurationKey.contentSize)), "
@@ -139,6 +167,29 @@ class AccessibilityUITestCase: XCTestCase {
             XCUIDevice.shared.appearance = appearanceBeforeTest
             self.appearanceBeforeTest = nil
         }
+
+        super.tearDown()
+    }
+
+    override class func setUp() {
+        super.setUp()
+
+        expectedKnownIssues = []
+        matchedKnownIssues = []
+    }
+
+    /// Fails for every known issue whose screen the class audited, but that matched no issue: it's fixed, or the entry is too narrow.
+    ///
+    /// It's checked per class, after all of its tests, since an issue may show up in only one of several audits of a screen.
+    /// *verify* that a failure recorded in the class method `tearDown` is reported (on the class's test suite).
+    override class func tearDown() {
+        for index in expectedKnownIssues.subtracting(matchedKnownIssues).sorted() {
+            XCTFail("The known accessibility issue with \(KnownAccessibilityIssues.all[index].description) matched no issue in "
+                    + "\(self). If it's fixed, remove it from KnownAccessibilityIssues.")
+        }
+
+        expectedKnownIssues = []
+        matchedKnownIssues = []
 
         super.tearDown()
     }
@@ -175,6 +226,8 @@ class AccessibilityUITestCase: XCTestCase {
 
         environment[UITestLaunchKey.reset] = "YES"
         environment[UITestLaunchKey.seed] = seed?.rawValue
+        // Increase Contrast and Bold Text, which the app sets as trait overrides on its window scenes (F5)
+        environment[UITestLaunchKey.traits] = AccessibilityUITestCase.configuredTraits
 
         // The StubbornNetwork stubs of `BTLBUITests`, with a stub name that has no file, so that a request
         // that would reach a live service fails instead of going out.
@@ -193,14 +246,16 @@ class AccessibilityUITestCase: XCTestCase {
     ///
     /// The audit keeps going after the first issue, so one finding doesn't hide the next. A screenshot of the screen
     /// is attached to the activity and kept when the test fails, so findings can be told apart by configuration.
+    /// The issues in `KnownAccessibilityIssues` for this screen are ignored (F6), nothing else.
     ///
     /// - Parameters:
-    ///   - screen: the name of the screen, for the activity, for example "accounts list"
+    ///   - screen: the name of the screen, for the activity and the known issues, for example "accounts list"
     ///   - auditTypes: the audit types to run, `.all` unless a test only checks some of them
-    ///   - isIgnored: issues to ignore, for example false positives in system UI. Return `true` to ignore an issue.
     func audit(_ screen: String,
-               for auditTypes: XCUIAccessibilityAuditType = .all,
-               ignoring isIgnored: @escaping (XCUIAccessibilityAuditIssue) -> Bool = { _ in false }) throws {
+               for auditTypes: XCUIAccessibilityAuditType = .all) throws {
+        let knownIssues = KnownAccessibilityIssues.all.enumerated().filter { $0.element.isExpected(on: screen, for: auditTypes) }
+        AccessibilityUITestCase.expectedKnownIssues.formUnion(knownIssues.map { $0.offset })
+
         try XCTContext.runActivity(named: "Accessibility audit of the \(screen)") { activity in
             let screenshot = XCTAttachment(screenshot: self.app.screenshot())
             screenshot.name = screen
@@ -212,7 +267,12 @@ class AccessibilityUITestCase: XCTestCase {
             defer { self.continueAfterFailure = continuesAfterFailure }
 
             try self.app.performAccessibilityAudit(for: auditTypes) { issue in
-                isIgnored(issue)
+                guard let knownIssue = knownIssues.first(where: { $0.element.matches(issue, on: screen) }) else {
+                    return false
+                }
+
+                AccessibilityUITestCase.matchedKnownIssues.insert(knownIssue.offset)
+                return true
             }
         }
     }
