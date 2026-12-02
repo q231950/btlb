@@ -15,6 +15,8 @@ Modules are added with the step that needs them ([ADR 0003](adr/0003-folder-layo
 
 - `core/model`: plain Kotlin models and logic: libraries, accounts, loans, due dates and due status, library errors.
 - `core/paper`: builds paper and wraps it in `PaperGateway`. Only this module sees the generated `dev.neoneon.paper` bindings.
+- `core/data`: the Room database of accounts and loans (schemas in `core/data/schemas/`), the credential store on Tink and the Android Keystore, the demo account (`demo`/`demo` at any library) and `AccountRepository`, which signs in, refreshes and signs out.
+- `core/testing`: fakes for tests: `FakePaperGateway`, `FakeCredentialStore` and test data.
 
 ## Building
 
@@ -35,7 +37,10 @@ Then, in this folder:
 ```
 ./gradlew assembleDebug    # or assembleRelease
 ./gradlew test             # JVM unit tests, including the ones that load paper
+./gradlew connectedCheck   # instrumented tests on an emulator or device
 ```
+
+The Room and credential store tests run on Robolectric. Robolectric needs JDK 21 for Android 15 (API 35) and later; Android Studio's bundled JDK is fine.
 
 `core/paper` runs paper's Makefile (`Packages/shared/paper/paper/Makefile`, see paper's README, "Make Kotlin bindings") for you:
 
