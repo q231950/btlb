@@ -23,10 +23,62 @@ typealias SearchStub = UITestLaunch.SearchStub
 /// Every test starts from a fresh app: it launches with all data deleted and, by default, seeded with the demo account,
 /// so no test depends on a previous one or on signing in through the UI. Nothing reaches a live service.
 /// See `Documentation/Accessibility-UI-tests-plan.md`, F2 and F3.
+///
+/// The settings of the test plan's configuration reach the test runner as environment variables, not the app.
+/// The base class forwards them (F5): `A11Y_CONTENT_SIZE` becomes the app's text size, `A11Y_APPEARANCE` the device's appearance.
+///
+/// Tests whose names start with `testDynamicType` are the Dynamic Type checks. They only run when the configuration sets an
+/// accessibility text size, for example in the "Accessibility XXXL" configuration, and are skipped before the app launches
+/// otherwise, so the default configuration stays fast.
 class AccessibilityUITestCase: XCTestCase {
 
     /// The name of the demo account in the accounts list, shared with `UITestHooks.seededAccountName` in the app
     static let seededAccountName = UITestLaunch.seededAccountName
+
+    /// The test runner's environment variables that the test plan's configurations set (F5)
+    enum ConfigurationKey {
+        /// The text size, the end of a `UIContentSizeCategory` raw value: for example `AccessibilityXXXL` or `XL`.
+        /// The device's text size when it isn't set.
+        static let contentSize = "A11Y_CONTENT_SIZE"
+        /// The appearance, `dark` or `light`. The device's appearance when it isn't set.
+        static let appearance = "A11Y_APPEARANCE"
+    }
+
+    /// The prefix of the test methods that only run at an accessibility text size
+    static let dynamicTypeTestPrefix = "testDynamicType"
+
+    /// The text size of the test plan's configuration (`A11Y_CONTENT_SIZE`), `nil` for the device's own
+    static var configuredContentSize: UIContentSizeCategory? {
+        guard let name = ProcessInfo.processInfo.environment[ConfigurationKey.contentSize], !name.isEmpty else {
+            return nil
+        }
+
+        // "AccessibilityXXXL" → "UICTContentSizeCategoryAccessibilityXXXL", the raw value of `.accessibilityExtraExtraExtraLarge`
+        return UIContentSizeCategory(rawValue: "UICTContentSizeCategory\(name)")
+    }
+
+    /// Whether the test plan's configuration sets one of the accessibility text sizes, for example Accessibility XXXL
+    static var isAccessibilityContentSize: Bool {
+        configuredContentSize?.isAccessibilityCategory ?? false
+    }
+
+    /// The appearance of the test plan's configuration (`A11Y_APPEARANCE`), `nil` for the device's own
+    static var configuredAppearance: XCUIDevice.Appearance? {
+        switch ProcessInfo.processInfo.environment[ConfigurationKey.appearance]?.lowercased() {
+        case "dark"?: return .dark
+        case "light"?: return .light
+        default: return nil
+        }
+    }
+
+    /// The text sizes that `A11Y_CONTENT_SIZE` can set
+    private static let knownContentSizes: [UIContentSizeCategory] = [
+        .extraSmall, .small, .medium, .large, .extraLarge, .extraExtraLarge, .extraExtraExtraLarge,
+        .accessibilityMedium, .accessibilityLarge, .accessibilityExtraLarge, .accessibilityExtraExtraLarge, .accessibilityExtraExtraExtraLarge,
+    ]
+
+    /// The device's appearance before the test changed it, restored in `tearDown`
+    private var appearanceBeforeTest: XCUIDevice.Appearance?
 
     /// The app under test, set up and, unless ``launchesOnSetUp`` is `false`, launched in `setUp`
     var app: XCUIApplication!
@@ -41,17 +93,54 @@ class AccessibilityUITestCase: XCTestCase {
     /// ``launch(seed:environment:)`` themselves, for example to launch with different stubs per test.
     var launchesOnSetUp: Bool { true }
 
+    /// Whether the test is a Dynamic Type check, by its name's prefix ``dynamicTypeTestPrefix``
+    var isDynamicTypeTest: Bool {
+        // "-[AccountsListAccessibilityTests testDynamicTypeLoanRowsCanBeHit]"
+        name.contains(" \(AccessibilityUITestCase.dynamicTypeTestPrefix)")
+    }
+
+    /// Skips the Dynamic Type checks unless the configuration sets an accessibility text size.
+    /// It runs before `setUp`, so a skipped test doesn't launch the app.
+    override func setUpWithError() throws {
+        try super.setUpWithError()
+
+        if let contentSize = AccessibilityUITestCase.configuredContentSize {
+            XCTAssertTrue(AccessibilityUITestCase.knownContentSizes.contains(contentSize),
+                          "\(ConfigurationKey.contentSize) is set to an unknown text size: \(contentSize.rawValue)")
+        }
+
+        if isDynamicTypeTest {
+            try XCTSkipUnless(AccessibilityUITestCase.isAccessibilityContentSize,
+                              "Dynamic Type checks only run at an accessibility text size (\(ConfigurationKey.contentSize)), "
+                              + "for example in the \"Accessibility XXXL\" configuration")
+        }
+    }
+
     override func setUp() {
         super.setUp()
 
         continueAfterFailure = false
         XCUIDevice.shared.orientation = UIDevice.current.userInterfaceIdiom == .phone ? .portrait : .landscapeRight
 
+        if let appearance = AccessibilityUITestCase.configuredAppearance {
+            appearanceBeforeTest = XCUIDevice.shared.appearance
+            XCUIDevice.shared.appearance = appearance
+        }
+
         app = XCUIApplication()
 
         if launchesOnSetUp {
             launch(seed: seed, environment: additionalLaunchEnvironment)
         }
+    }
+
+    override func tearDown() {
+        if let appearanceBeforeTest = appearanceBeforeTest {
+            XCUIDevice.shared.appearance = appearanceBeforeTest
+            self.appearanceBeforeTest = nil
+        }
+
+        super.tearDown()
     }
 
     // MARK: Launching
@@ -66,8 +155,19 @@ class AccessibilityUITestCase: XCTestCase {
             app.terminate()
         }
 
+        app.launchArguments = launchArguments
         app.launchEnvironment = launchEnvironment(seed: seed).merging(environment) { _, additional in additional }
         app.launch()
+    }
+
+    /// The text size of the test plan's configuration, as the launch argument that overrides the app's preferred
+    /// content size category, the same as the system's text size for the app (F5)
+    private var launchArguments: [String] {
+        guard let contentSize = AccessibilityUITestCase.configuredContentSize else {
+            return []
+        }
+
+        return ["-UIPreferredContentSizeCategoryName", contentSize.rawValue]
     }
 
     private func launchEnvironment(seed: UITestSeed?) -> [String: String] {
@@ -155,12 +255,15 @@ class AccessibilityUITestCase: XCTestCase {
     ///
     /// - Parameters:
     ///   - element: the element to scroll to
+    ///   - container: the list or scroll view to swipe, the first one on display by default. Pass it for a sheet, since the
+    ///     list behind the sheet can come first, see ``scrollContainer(containing:)``.
     ///   - maxSwipes: how many swipes to try in each direction
     func assertHittableAfterScrolling(_ element: XCUIElement,
+                                      in container: XCUIElement? = nil,
                                       maxSwipes: Int = 10,
                                       file: StaticString = #filePath,
                                       line: UInt = #line) {
-        scrollToElement(element, maxSwipes: maxSwipes)
+        scrollToElement(element, in: container, maxSwipes: maxSwipes)
 
         XCTAssertTrue(element.exists && element.isHittable,
                       "\(element) can't be hit after scrolling",
@@ -168,9 +271,9 @@ class AccessibilityUITestCase: XCTestCase {
                       line: line)
     }
 
-    /// Scrolls the first list or scroll view until the element can be hit, first up, then down.
-    func scrollToElement(_ element: XCUIElement, maxSwipes: Int = 10) {
-        let container = scrollContainer
+    /// Scrolls the given container, or the first list or scroll view, until the element can be hit, first up, then down.
+    func scrollToElement(_ element: XCUIElement, in container: XCUIElement? = nil, maxSwipes: Int = 10) {
+        let container = container ?? scrollContainer
 
         for _ in 0..<maxSwipes where !(element.exists && element.isHittable) {
             container.swipeUp()
@@ -194,6 +297,19 @@ class AccessibilityUITestCase: XCTestCase {
         }
 
         return app
+    }
+
+    /// The list (a collection view in SwiftUI) or, if there's none, the scroll view that contains an element matching the predicate,
+    /// for example a row that is on display. Use it to scroll a sheet rather than the list behind it.
+    ///
+    /// - Parameter predicate: matches an element in the container, for example `identifier == "bookmarks.detail.delete"`
+    func scrollContainer(containing predicate: NSPredicate) -> XCUIElement {
+        let collectionView = app.collectionViews.containing(predicate).firstMatch
+        if collectionView.exists {
+            return collectionView
+        }
+
+        return app.scrollViews.containing(predicate).firstMatch
     }
 
     /// Fails if an image with one of the given names, for example SF Symbol names like `"tray.fill"`, is exposed to accessibility.
