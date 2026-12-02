@@ -88,10 +88,21 @@ struct BTLBApp: App {
                 .environment(\.accountCredentialStore, viewModel.accountCredentialStore)
                 .environment(\.libraryProvider, viewModel.libraryProvider)
                 .environment(\.intent, RenewItemsIntent())
-                .environment(\.recommender, NeoneonRecommender())
+                .environment(\.recommender, recommender)
                 .environment(\.coordinatorProvider, self)
                 .environment(\.settingsService, viewModel.settingsService)
         }
+    }
+
+    /// The AI recommender, or in `DEBUG` the UI tests' stub when the launch environment asks for it (`BTLB_UI_TEST_RECOMMENDER`)
+    private var recommender: any RecommenderProtocol {
+        #if DEBUG
+        if let recommenderStub = UITestHooks.recommenderStub {
+            return recommenderStub
+        }
+        #endif
+
+        return NeoneonRecommender()
     }
 
     private var content: some View {

@@ -249,6 +249,7 @@ class BTLBUITests: XCTestCase {
 
             When("I renew") {
                 context.loanPage.renew()
+                context.loanPage.confirmRenewal()
             }
 
             Then("I can see a success message") {
@@ -276,6 +277,7 @@ class BTLBUITests: XCTestCase {
                 let loansSection = context.app?.navigateToAccountsSection()
                 context.loanPage = loansSection?.selectLoan(title: "Der Process")
                 context.loanPage.renew()
+                context.loanPage.confirmRenewal()
             }
 
             Then("I can see a success message") {
