@@ -103,10 +103,21 @@ final class SettingsAccessibilityTests: AccessibilityUITestCase {
         waitFor(sliderAgain, toMatch: NSPredicate(format: "value == %@", "7 Tage"))
     }
 
-    // MARK: DT
+    // MARK: DT, at an accessibility text size only
 
-    // TODO: chunk 5 (DT, Accessibility XXXL): the slider (`settings.dueDateThreshold`) and every toggle can be hit after
-    // scrolling (`assertHittableAfterScrolling`), with notifications authorized.
+    /// Every toggle and the slider can be hit after scrolling, with notifications authorized, so all of them show.
+    func testDynamicTypeTogglesAndSliderCanBeHit() {
+        openSettings(.authorized)
+
+        // The settings' list, not the More list it was pushed from
+        let settings = scrollContainer(containing: NSPredicate(format: "label == %@", "Mitteilungen"))
+
+        for (title, _) in toggles + [accountUpdateToggle] {
+            assertHittableAfterScrolling(toggle(title), in: settings)
+        }
+
+        assertHittableAfterScrolling(slider, in: settings)
+    }
 
     // MARK: Helpers
 

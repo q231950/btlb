@@ -94,32 +94,38 @@ final class BookmarksAccessibilityTests: AccessibilityUITestCase {
         waitForElement(app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", "Hier erscheinen deine Lesezeichen")).firstMatch)
     }
 
-    // MARK: DT
+    // MARK: DT, at an accessibility text size only
 
-    // TODO: chunk 5 (DT, Accessibility XXXL): in the detail, the export menu (`export.menu`) and the delete button
-    // (`bookmarks.detail.delete`) can be hit (`assertHittableAfterScrolling`).
+    /// The bookmark's row can be hit in the list.
+    func testDynamicTypeRowCanBeHit() {
+        assertHittableAfterScrolling(bookmarkRow)
+    }
+
+    /// In the detail, the export menu and the delete button can be hit, and so can the pairs after scrolling.
+    func testDynamicTypeDetailCanBeHit() {
+        openDetail()
+
+        // In the toolbar, which doesn't scroll. The menu is found by identifier only, whatever its element type.
+        let exportMenu = app.descendants(matching: .any).matching(identifier: AccessibilityIdentifier.Export.menu).firstMatch
+        XCTAssertTrue(waitForElement(exportMenu).isHittable, "The export menu can't be hit")
+        XCTAssertTrue(app.buttons[AccessibilityIdentifier.Bookmarks.detailDelete].isHittable, "The delete button can't be hit")
+
+        // The detail's scroll view, not the list behind it
+        let author = "Verfasser, \(DemoLoan.process.author)"
+        waitForElement(app.descendants(matching: .any).matching(NSPredicate(format: "label == %@", author)).firstMatch)
+        let detail = scrollContainer(containing: NSPredicate(format: "label == %@", author))
+
+        for pair in [author, "Medienart, Buch"] {
+            let element = app.descendants(matching: .any).matching(NSPredicate(format: "label == %@", pair)).firstMatch
+            assertHittableAfterScrolling(element, in: detail)
+        }
+    }
 
     // MARK: Helpers
 
     /// The row of the bookmark, the only one
     private var bookmarkRow: XCUIElement {
         app.buttons.matching(identifier: AccessibilityIdentifier.Bookmarks.listItem).firstMatch
-    }
-
-    /// Bookmarks a demo loan in its detail and closes the detail
-    private func bookmark(_ loan: DemoLoan) {
-        let loansPage = app.navigateToAccountsSection()
-        // the seeded demo account loads its loans after launch
-        waitForElement(loansPage.loanRow(barcode: loan.barcode), timeout: 20)
-
-        let loanPage = loansPage.selectLoan(barcode: loan.barcode)
-        let bookmark = waitForElement(app.descendants(matching: .any)
-            .matching(identifier: AccessibilityIdentifier.Detail.bookmark)
-            .firstMatch)
-        bookmark.tap()
-        waitFor(bookmark, toMatch: NSPredicate(format: "isSelected == true"))
-
-        loanPage.tapDone()
     }
 
     /// Filters the list by a text in its search field

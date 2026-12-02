@@ -60,6 +60,19 @@ final class AccountsListAccessibilityTests: AccessibilityUITestCase {
         }
     }
 
+    /// T-A4: each loan row is one element, a button, which carries the row's actions (renew, add or remove a bookmark).
+    /// XCUITest can't trigger accessibility custom actions, so the actions themselves stay on the manual checklist.
+    func testLoanRowsAreOneButtonEach() {
+        for loan in DemoLoan.allCases {
+            let identifier = AccessibilityIdentifier.Accounts.loanRow(barcode: loan.barcode)
+            let elements = app.descendants(matching: .any).matching(identifier: identifier)
+            scrollToElement(elements.firstMatch)
+
+            XCTAssertEqual(elements.count, 1, "\(elements.count) elements have the identifier of the row of \(loan.title)")
+            XCTAssertEqual(elements.firstMatch.elementType, .button, "The row of \(loan.title) isn't a button")
+        }
+    }
+
     /// The charge row reads its reason and amount as one element, so does the sum (A7).
     func testChargeRowAndSumAreSingleElements() {
         let chargeRow = app.descendants(matching: .any)[AccessibilityIdentifier.Accounts.chargeRow]
@@ -99,8 +112,21 @@ final class AccountsListAccessibilityTests: AccessibilityUITestCase {
         }
     }
 
-    // MARK: DT
+    // MARK: DT, at an accessibility text size only
 
-    // TODO: chunk 5 (DT, Accessibility XXXL): every loan row and the charges sum can be hit after scrolling
-    // (`assertHittableAfterScrolling`), and the `.textClipped` audit passes.
+    // The `.textClipped` and `.dynamicType` audits run with `testAudit` in every configuration, Accessibility XXXL included.
+    // The charge row and the sum stack their reason and amount at accessibility sizes (A7), but each is one combined element,
+    // so the stacking can't be measured by frames. The audits and the checks below cover them.
+
+    /// Every loan row, the account header and the charges sum can be hit after scrolling.
+    func testDynamicTypeRowsCanBeHit() {
+        assertHittableAfterScrolling(app.buttons[AccessibilityIdentifier.Accounts.listItem])
+
+        for loan in DemoLoan.allCases {
+            assertHittableAfterScrolling(loansPage.loanRow(barcode: loan.barcode))
+        }
+
+        assertHittableAfterScrolling(app.descendants(matching: .any)[AccessibilityIdentifier.Accounts.chargeRow])
+        assertHittableAfterScrolling(app.descendants(matching: .any)[AccessibilityIdentifier.Accounts.chargesSum])
+    }
 }

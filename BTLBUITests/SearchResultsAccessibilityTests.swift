@@ -10,7 +10,7 @@ import XCTest
 import AccessibilityIdentifiers
 
 /// T-S2: the results of a search, the loading row of the second page, a search without results, and the alert of a failed search.
-/// Searches the made-up results of the search stub in Bücherhallen Hamburg's catalogue, whose results have a cover view.
+/// Searches the made-up results of the search stub in the default catalogue.
 /// See `Documentation/Accessibility-UI-tests-plan.md`, "Search tab".
 final class SearchResultsAccessibilityTests: AccessibilityUITestCase {
 
@@ -25,10 +25,9 @@ final class SearchResultsAccessibilityTests: AccessibilityUITestCase {
     override func setUp() {
         super.setUp()
 
+        // The search's default catalogue, the Staatsbibliothek zu Berlin. Only the results of Bücherhallen Hamburg have
+        // a cover view (S6), but the catalogue selection disables Bücherhallen Hamburg for search, so it can't be picked.
         searchPage = app.navigateToSearchSection()
-        // Only Hamburg's results show a cover, which has to be hidden (S6). The stub's results have no cover image,
-        // so no image is loaded.
-        searchPage.selectCatalogue(libraryIdentifier: TestLibrary.hamburgPublic)
     }
 
     // MARK: U, audits
@@ -71,7 +70,10 @@ final class SearchResultsAccessibilityTests: AccessibilityUITestCase {
         XCTAssertEqual(loadingRow.label, "Weitere Treffer werden geladen")
     }
 
-    /// Each result is a button with its title, and its cover is hidden (S6).
+    /// Each result is a button with its title, and exposes no image (S6).
+    ///
+    /// Only the results of Bücherhallen Hamburg have a cover view, and it can't be picked for search, so this guards against
+    /// images in the other rows only.
     func testResultRowsReadTheirTitleWithoutACover() {
         searchForResults()
 
@@ -96,10 +98,19 @@ final class SearchResultsAccessibilityTests: AccessibilityUITestCase {
         try audit("alert of a failed search")
     }
 
-    // MARK: DT
+    // MARK: DT, at an accessibility text size only
 
-    // TODO: chunk 5 (DT, Accessibility XXXL): the result rows (`search.results.item`) can be hit after scrolling
-    // (`assertHittableAfterScrolling`).
+    /// Every result row of the first page can be hit after scrolling, in the list's order.
+    /// Scrolling to its end starts loading the second page, which doesn't move the rows above.
+    func testDynamicTypeResultRowsCanBeHit() {
+        searchForResults()
+
+        let results = scrollContainer(containing: NSPredicate(format: "identifier == %@", AccessibilityIdentifier.Search.resultsItem))
+
+        for result in 1...SearchStub.pageSize {
+            assertHittableAfterScrolling(searchPage.resultRow(title: SearchStub.title(ofResult: result)), in: results)
+        }
+    }
 
     // MARK: Helpers
 

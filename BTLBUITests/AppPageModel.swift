@@ -214,7 +214,7 @@ struct SearchPage: PageModel {
             .firstMatch
     }
 
-    /// Selects the catalogue to search, for example ``TestLibrary/hamburgPublic``
+    /// Selects the catalogue to search, for example ``TestLibrary/hamburgUniversity``
     func selectCatalogue(libraryIdentifier: String) {
         catalogueButton.tap()
 
@@ -245,13 +245,27 @@ enum TabBar: String {
     case more = "Mehr"
 }
 
-/// The identifiers of the libraries the UI tests use, as in the app's list of libraries
+/// The libraries the UI tests use, as in the app's list of libraries (`LibraryList` in the paper package)
 enum TestLibrary {
-    /// Bücherhallen Hamburg
+    /// Bücherhallen Hamburg, the library of the seeded demo account. The list of libraries disables it for signing in
+    /// and for search, so the sign-in and the search's catalogue selection show it dimmed, and it can't be picked there.
     static let hamburgPublic = "HAMBURGPUBLIC"
 
-    /// The German name of Bücherhallen Hamburg, as in the list of libraries
-    static let hamburgPublicName = "Bücherhallen Hamburg"
+    /// The name of Bücherhallen Hamburg in the list of libraries, which the account header and the library button show
+    static let hamburgPublicName = "Hamburg"
+
+    /// The subtitle of Bücherhallen Hamburg in the list of libraries
+    static let hamburgPublicSubtitle = "Stiftung Hamburger Öffentliche Bücherhallen"
+
+    /// The Staats- und Universitätsbibliothek Hamburg, enabled for signing in and for search. The tests that sign in
+    /// through the UI pick it: the demo account signs in at any library without reaching it.
+    static let hamburgUniversity = "HAMBURG"
+
+    /// The subtitle of the Staats- und Universitätsbibliothek Hamburg in the list of libraries. Its name is "Hamburg" too.
+    static let hamburgUniversitySubtitle = "Staats und Universitätsbibliothek Hamburg"
+
+    /// The Staatsbibliothek zu Berlin, the search's catalogue until another one is picked
+    static let berlin = "BERLIN"
 }
 
 /// The loans of the demo account (`DemoAccount.swift` in LibraryCore), with what the accounts list says about them in German.

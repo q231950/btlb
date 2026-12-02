@@ -60,6 +60,7 @@ public struct BibliographyExportMenu: View {
         }
         .disabled(records.isEmpty)
         .accessibilityLabel(Text("export menu", bundle: .module))
+        // lint: allow no input labels, one word: "Exportieren"
         .accessibilityIdentifier(AccessibilityIdentifier.Export.menu)
     }
 }

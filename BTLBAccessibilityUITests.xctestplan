@@ -6,6 +6,118 @@
       "options" : {
 
       }
+    },
+    {
+      "id" : "02426CED-0A1B-40E9-8B1B-444D16A8F488",
+      "name" : "Accessibility XXXL",
+      "options" : {
+        "environmentVariableEntries" : [
+          {
+            "key" : "PROJECT_DIR",
+            "value" : "$(PROJECT_DIR)"
+          },
+          {
+            "key" : "A11Y_CONTENT_SIZE",
+            "value" : "AccessibilityXXXL"
+          }
+        ],
+        "maximumTestRepetitions" : 2,
+        "testRepetitionMode" : "retryOnFailure"
+      }
+    },
+    {
+      "id" : "F8AD3737-7EC8-4704-808A-DE75ED9D5BB7",
+      "name" : "XL",
+      "options" : {
+        "environmentVariableEntries" : [
+          {
+            "key" : "PROJECT_DIR",
+            "value" : "$(PROJECT_DIR)"
+          },
+          {
+            "key" : "A11Y_CONTENT_SIZE",
+            "value" : "XL"
+          }
+        ],
+        "maximumTestRepetitions" : 2,
+        "testRepetitionMode" : "retryOnFailure"
+      }
+    },
+    {
+      "id" : "A92C499E-AF19-46F1-8D0E-1408D8D543B9",
+      "name" : "Dark",
+      "options" : {
+        "environmentVariableEntries" : [
+          {
+            "key" : "PROJECT_DIR",
+            "value" : "$(PROJECT_DIR)"
+          },
+          {
+            "key" : "A11Y_APPEARANCE",
+            "value" : "dark"
+          }
+        ],
+        "maximumTestRepetitions" : 2,
+        "testRepetitionMode" : "retryOnFailure"
+      }
+    },
+    {
+      "id" : "B2C0879F-BAAF-4B2C-A2D2-645E76A4CABF",
+      "name" : "Contrast + Bold",
+      "options" : {
+        "environmentVariableEntries" : [
+          {
+            "key" : "PROJECT_DIR",
+            "value" : "$(PROJECT_DIR)"
+          },
+          {
+            "key" : "A11Y_TRAITS",
+            "value" : "contrast,bold"
+          }
+        ],
+        "maximumTestRepetitions" : 2,
+        "testRepetitionMode" : "retryOnFailure"
+      }
+    },
+    {
+      "id" : "14A9BA30-937D-4501-9425-8C4F04053E30",
+      "name" : "Contrast + Bold, Dark",
+      "options" : {
+        "environmentVariableEntries" : [
+          {
+            "key" : "PROJECT_DIR",
+            "value" : "$(PROJECT_DIR)"
+          },
+          {
+            "key" : "A11Y_TRAITS",
+            "value" : "contrast,bold"
+          },
+          {
+            "key" : "A11Y_APPEARANCE",
+            "value" : "dark"
+          }
+        ],
+        "maximumTestRepetitions" : 2,
+        "testRepetitionMode" : "retryOnFailure"
+      }
+    },
+    {
+      "id" : "5E2D7C41-9B3A-4F6E-8C1D-2A7B9E0F4C63",
+      "name" : "Reduce Motion + Transparency",
+      "options" : {
+        "environmentVariableEntries" : [
+          {
+            "key" : "PROJECT_DIR",
+            "value" : "$(PROJECT_DIR)"
+          },
+          {
+            "key" : "A11Y_REDUCE_MOTION",
+            "value" : "YES"
+          }
+        ],
+        "maximumTestRepetitions" : 2,
+        "testRepetitionMode" : "retryOnFailure"
+      }
     }
   ],
   "defaultOptions" : {
@@ -28,10 +140,14 @@
       "selectedTests" : [
         "AccessibilityAuditTests",
         "AccountsListAccessibilityTests",
+        "AccountsListStatesAccessibilityTests",
         "AddAccountAccessibilityTests",
+        "AIRecommenderAccessibilityTests",
         "BookmarksAccessibilityTests",
+        "CatalogueSelectionAccessibilityTests",
         "EditAccountAccessibilityTests",
         "LoanDetailAccessibilityTests",
+        "MoreAccessibilityTests",
         "SearchHistoryAccessibilityTests",
         "SearchResultDetailAccessibilityTests",
         "SearchResultsAccessibilityTests",
