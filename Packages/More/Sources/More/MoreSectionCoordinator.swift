@@ -3,6 +3,7 @@ import SwiftUI
 
 import ArchitectureX
 
+import AccessibilityIdentifiers
 import LibraryCore
 import LibraryUI
 import Localization
@@ -39,6 +40,7 @@ struct MoreList: View {
                     NavigationLink(value: entry) {
                         Text(entry.title)
                     }
+                    .accessibilityIdentifier(entry.accessibilityIdentifier)
                 }
             }
         }
@@ -88,6 +90,17 @@ public enum Entry: Hashable, Identifiable {
             return Localization.Titles.settings
         case .openSource:
             return String(localized: "Open Source", bundle: .module)
+        }
+    }
+
+    var accessibilityIdentifier: String {
+        switch self {
+        case .about:
+            return AccessibilityIdentifier.More.about
+        case .settings:
+            return AccessibilityIdentifier.More.settings
+        case .openSource:
+            return AccessibilityIdentifier.More.openSource
         }
     }
 }

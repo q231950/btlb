@@ -9,6 +9,7 @@ import AppIntents
 import Foundation
 import SwiftUI
 
+import AccessibilityIdentifiers
 import LibraryUI
 import Localization
 
@@ -47,6 +48,7 @@ struct AboutSectionView: View {
                 .accessibilityLabel(Text("write a review accessibility label", bundle: .module))
                 // A short name to say with Voice Control, the label works too.
                 .accessibilityInputLabels([Text("write a review button input label", bundle: .module), Text("write a review accessibility label", bundle: .module)])
+                .accessibilityIdentifier(AccessibilityIdentifier.About.writeReview)
             }
         }
     }

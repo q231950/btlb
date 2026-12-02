@@ -10,6 +10,7 @@ import Combine
 import Foundation
 import SwiftUI
 
+import AccessibilityIdentifiers
 import LibraryCore
 import class Persistence.DataStackProvider
 import class Persistence.PersistentContainer
@@ -55,6 +56,7 @@ public struct LibrarySelectionView<L: LibraryCore.Library>: View {
                     .accessibilityAddTraits(library.identifier == viewModel.currentlySelectedIdentifier ? .isSelected : [])
                     // A dimmed library says why it can't be chosen.
                     .accessibilityHint(viewModel.isDisabled(library) ? Text(viewModel.disabledHint, bundle: .module) : Text(verbatim: ""))
+                    .accessibilityIdentifier(AccessibilityIdentifier.Libraries.listItem(identifier: library.identifier ?? ""))
                     .disabled(viewModel.isDisabled(library))
                     .listRowSeparator(.hidden)
                 }

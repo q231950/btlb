@@ -8,6 +8,7 @@
 import Foundation
 import SwiftUI
 
+import AccessibilityIdentifiers
 import LibraryCore
 import LibraryUI
 import Localization
@@ -95,6 +96,7 @@ struct SignInFailureView: View {
                 }) {
                     Text(Localization.CreateAccount.Failure.dismissButtonTitle)
                 }
+                .accessibilityIdentifier(AccessibilityIdentifier.SignIn.failureClose)
                 .padding(.bottom)
 
                 contentIf(viewModel.shouldShowPasswordReset) {
@@ -104,6 +106,7 @@ struct SignInFailureView: View {
                         Text(Localization.CreateAccount.Failure.resetPasswordButtonTitle)
                             .bold()
                     }
+                    .accessibilityIdentifier(AccessibilityIdentifier.SignIn.failureResetPassword)
                 }
             }
             .padding()
