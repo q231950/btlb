@@ -178,6 +178,62 @@ struct LoanPage: PageModel {
     }
 }
 
+/// The search tab. The accessibility tests search the made-up results of the search stub (`UITestLaunch.SearchStub`).
+struct SearchPage: PageModel {
+    var app: XCUIApplication
+
+    init(app: XCUIApplication) {
+        self.app = app
+    }
+
+    /// The search field, in the search tab at the bottom of the screen from iOS 26 on
+    var searchField: XCUIElement {
+        app.searchFields.firstMatch
+    }
+
+    /// The button that opens the selection of the catalogue to search
+    var catalogueButton: XCUIElement {
+        app.buttons[AccessibilityIdentifier.Search.catalogue]
+    }
+
+    /// The previous searches, each one element with the term, the number of hits and the day
+    var historyItems: XCUIElementQuery {
+        app.descendants(matching: .any).matching(identifier: AccessibilityIdentifier.Search.historyItem)
+    }
+
+    /// The rows of the results
+    var resultRows: XCUIElementQuery {
+        app.buttons.matching(identifier: AccessibilityIdentifier.Search.resultsItem)
+    }
+
+    /// The row of a result, by its title. "Erfundenes Buch 1" doesn't match "Erfundenes Buch 10".
+    func resultRow(title: String) -> XCUIElement {
+        app.buttons
+            .matching(NSPredicate(format: "identifier == %@ AND (label == %@ OR label BEGINSWITH %@)",
+                                  AccessibilityIdentifier.Search.resultsItem, title, "\(title), "))
+            .firstMatch
+    }
+
+    /// Selects the catalogue to search, for example ``TestLibrary/hamburgUniversity``
+    func selectCatalogue(libraryIdentifier: String) {
+        catalogueButton.tap()
+
+        let libraryItem = app.buttons[AccessibilityIdentifier.Libraries.listItem(identifier: libraryIdentifier)]
+        if libraryItem.waitForExistence(timeout: 5) == false {
+            app.swipeUp()
+        }
+        libraryItem.tap()
+    }
+
+    /// Types the term into the search field and searches
+    func search(for term: String) {
+        _ = searchField.waitForExistence(timeout: 5)
+        searchField.tap()
+        searchField.typeText(term)
+        app.typeText(XCUIKeyboardKey.return.rawValue)
+    }
+}
+
 /// The tabs of the app, by their German titles.
 ///
 /// SwiftUI's `Tab` takes no accessibility identifier, so the tab bar buttons are found by their titles, in this one place.
@@ -189,13 +245,27 @@ enum TabBar: String {
     case more = "Mehr"
 }
 
-/// The identifiers of the libraries the UI tests use, as in the app's list of libraries
+/// The libraries the UI tests use, as in the app's list of libraries (`LibraryList` in the paper package)
 enum TestLibrary {
-    /// Bücherhallen Hamburg
+    /// Bücherhallen Hamburg, the library of the seeded demo account. The list of libraries disables it for signing in
+    /// and for search, so the sign-in and the search's catalogue selection show it dimmed, and it can't be picked there.
     static let hamburgPublic = "HAMBURGPUBLIC"
 
-    /// The German name of Bücherhallen Hamburg, as in the list of libraries
-    static let hamburgPublicName = "Bücherhallen Hamburg"
+    /// The name of Bücherhallen Hamburg in the list of libraries, which the account header and the library button show
+    static let hamburgPublicName = "Hamburg"
+
+    /// The subtitle of Bücherhallen Hamburg in the list of libraries
+    static let hamburgPublicSubtitle = "Stiftung Hamburger Öffentliche Bücherhallen"
+
+    /// The Staats- und Universitätsbibliothek Hamburg, enabled for signing in and for search. The tests that sign in
+    /// through the UI pick it: the demo account signs in at any library without reaching it.
+    static let hamburgUniversity = "HAMBURG"
+
+    /// The subtitle of the Staats- und Universitätsbibliothek Hamburg in the list of libraries. Its name is "Hamburg" too.
+    static let hamburgUniversitySubtitle = "Staats und Universitätsbibliothek Hamburg"
+
+    /// The Staatsbibliothek zu Berlin, the search's catalogue until another one is picked
+    static let berlin = "BERLIN"
 }
 
 /// The loans of the demo account (`DemoAccount.swift` in LibraryCore), with what the accounts list says about them in German.
@@ -269,6 +339,12 @@ extension XCUIApplication {
         tapTab(.accounts)
 
         return LoansPage(app: self)
+    }
+
+    func navigateToSearchSection() -> SearchPage {
+        tapTab(.search)
+
+        return SearchPage(app: self)
     }
 
     /// Selects a tab in the tab bar
