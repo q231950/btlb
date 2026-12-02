@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- English texts of the loans feature. Android only, as iOS shows the date with a calendar
+     symbol instead of a label (ADR 0012). -->
+<resources>
+    <!-- What TalkBack says before a loan's due date, %s is the date, for example "17 November 2026" -->
+    <string name="loan_due_date">Due date: %s</string>
+    <!-- A loan the library sent no due date for -->
+    <string name="loan_no_due_date">No due date</string>
+</resources>

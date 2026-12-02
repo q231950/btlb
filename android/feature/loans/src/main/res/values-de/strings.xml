@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="loan_due_date">Leihfristende: %s</string>
+    <string name="loan_no_due_date">Kein Leihfristende</string>
+</resources>
