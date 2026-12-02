@@ -39,6 +39,30 @@ make apple
 make apple-release
 ```
 
+## Accessibility UI Tests
+
+The accessibility UI tests audit every screen that can be reached offline and check what the audit can't see (labels,
+selected states, rows that read as one element, hit targets at large text sizes). The plan behind them, with what is
+covered and what isn't, is [Documentation/Accessibility-UI-tests-plan.md](Documentation/Accessibility-UI-tests-plan.md).
+
+- Run the `BTLBUITests` scheme with its second test plan, `BTLBAccessibilityUITests` (Product › Test Plan), on an iPhone
+  simulator, or from the command line:
+  `xcodebuild test -scheme BTLBUITests -testPlan BTLBAccessibilityUITests -destination 'platform=iOS Simulator,name=iPhone 17'`
+  (any iPhone simulator; add `-only-test-configuration German` for one configuration).
+- The tests need no network and no library card: the app is reset and seeded with the demo account (`demo`/`demo`) on
+  every launch, and search, sign-in failures, notifications and the AI recommender are stubbed by `DEBUG`-only hooks
+  (`UITestHooks.swift`). Run them in a `Debug` build.
+- Configurations, all in German: `German` (the default), `Accessibility XXXL` (also runs the `testDynamicType…` checks),
+  `XL`, `Dark`, `Contrast + Bold`, `Contrast + Bold, Dark` and `Reduce Motion + Transparency`.
+- `Reduce Motion + Transparency` needs the simulator's settings, which the tests can't change. Run
+  `ci_scripts/simulator_reduce_motion.sh on` before running that configuration on its own, and
+  `ci_scripts/simulator_reduce_motion.sh off` afterwards. Without it, its tests are skipped.
+- Known false positives of the audits go into `BTLBUITests/KnownAccessibilityIssues.swift`, each with a reason.
+- `ci_scripts/lint_input_labels.sh` checks that icon-only buttons have Voice Control input labels, like
+  `ci_scripts/lint_tap_gestures.sh` checks for tap gestures. Run both locally.
+- Still manual: VoiceOver hints, custom actions, announcements and focus, Voice Control names, Switch Control,
+  Differentiate Without Color, Smart Invert, widgets and the Siri dialog (Documentation/Accessibility-plan.md, "Testing").
+
 ## App Icon
 
 ### Generate new icon set

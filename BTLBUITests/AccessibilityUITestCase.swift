@@ -32,7 +32,8 @@ typealias RecommenderStub = UITestLaunch.RecommenderStub
 ///
 /// The settings of the test plan's configuration reach the test runner as environment variables, not the app.
 /// The base class forwards them (F5): `A11Y_CONTENT_SIZE` becomes the app's text size, `A11Y_APPEARANCE` the device's appearance,
-/// and `A11Y_TRAITS` the app's Increase Contrast and Bold Text.
+/// and `A11Y_TRAITS` the app's Increase Contrast and Bold Text. `A11Y_REDUCE_MOTION` can't be forwarded: the configuration
+/// expects the simulator's Reduce Motion and Reduce Transparency to be on, and its tests skip when they aren't.
 ///
 /// The audits ignore the issues in `KnownAccessibilityIssues` (F6). An entry that matches no issue in the audits of its screen
 /// fails the test class at its end, so fixed issues get removed from the list.
@@ -55,6 +56,10 @@ class AccessibilityUITestCase: XCTestCase {
         /// The traits the app forces instead of the system's accessibility settings, a comma-separated list of
         /// `UITestLaunch.Trait`s: `contrast` (Increase Contrast) and `bold` (Bold Text). None when it isn't set.
         static let traits = "A11Y_TRAITS"
+        /// `YES` when the configuration expects Reduce Motion and Reduce Transparency to be on in the simulator.
+        /// They aren't traits or launch arguments, so `ci_scripts/simulator_reduce_motion.sh on` sets them before the run,
+        /// and the tests only check that they are on.
+        static let reduceMotion = "A11Y_REDUCE_MOTION"
     }
 
     /// The prefix of the test methods that only run at an accessibility text size
@@ -91,6 +96,11 @@ class AccessibilityUITestCase: XCTestCase {
         }
 
         return traits
+    }
+
+    /// Whether the test plan's configuration expects Reduce Motion and Reduce Transparency (`A11Y_REDUCE_MOTION=YES`)
+    static var expectsReduceMotion: Bool {
+        ProcessInfo.processInfo.environment[ConfigurationKey.reduceMotion]?.uppercased() == "YES"
     }
 
     /// The indices in `KnownAccessibilityIssues.all` of the entries for the screens and audit types the test class audited
@@ -141,6 +151,13 @@ class AccessibilityUITestCase: XCTestCase {
             let unknownNames = UITestLaunch.Trait.parse(traits).unknownNames
             XCTAssertTrue(unknownNames.isEmpty,
                           "\(ConfigurationKey.traits) has unknown traits: \(unknownNames.joined(separator: ", "))")
+        }
+
+        if AccessibilityUITestCase.expectsReduceMotion {
+            // The test runner runs in the same simulator as the app, so it sees the same settings (*verify*).
+            try XCTSkipUnless(UIAccessibility.isReduceMotionEnabled && UIAccessibility.isReduceTransparencyEnabled,
+                              "Reduce Motion and Reduce Transparency are off in this simulator. "
+                              + "Run ci_scripts/simulator_reduce_motion.sh on before this configuration.")
         }
 
         if isDynamicTypeTest {
@@ -207,13 +224,15 @@ class AccessibilityUITestCase: XCTestCase {
     /// - Parameters:
     ///   - seed: the data to add on launch, `nil` for none
     ///   - environment: additional launch environment, for example the keys of a stub
-    func launch(seed: UITestSeed?, environment: [String: String] = [:]) {
+    ///   - resetting: whether the app deletes all data first. Pass `false` only to relaunch with the data of a launch earlier in
+    ///     the same test, for example to show the launch refresh of a seeded account.
+    func launch(seed: UITestSeed?, environment: [String: String] = [:], resetting: Bool = true) {
         if app.state != .notRunning {
             app.terminate()
         }
 
         app.launchArguments = launchArguments
-        app.launchEnvironment = launchEnvironment(seed: seed).merging(environment) { _, additional in additional }
+        app.launchEnvironment = launchEnvironment(seed: seed, resetting: resetting).merging(environment) { _, additional in additional }
         app.launch()
     }
 
@@ -227,10 +246,10 @@ class AccessibilityUITestCase: XCTestCase {
         return ["-UIPreferredContentSizeCategoryName", contentSize.rawValue]
     }
 
-    private func launchEnvironment(seed: UITestSeed?) -> [String: String] {
+    private func launchEnvironment(seed: UITestSeed?, resetting: Bool) -> [String: String] {
         var environment = [String: String]()
 
-        environment[UITestLaunchKey.reset] = "YES"
+        environment[UITestLaunchKey.reset] = resetting ? "YES" : nil
         environment[UITestLaunchKey.seed] = seed?.rawValue
         // Increase Contrast and Bold Text, which the app sets as trait overrides on its window scenes (F5)
         environment[UITestLaunchKey.traits] = AccessibilityUITestCase.configuredTraits

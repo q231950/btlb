@@ -33,7 +33,8 @@ enum UITestHooks {
     /// is loaded, for example `demo`. `search` (`stub`) swaps the search for ``StubbedSearch``. `notifications` (`authorized` or
     /// `denied`) swaps the notification scheduler for ``StubbedNotificationScheduler``. `traits` (`contrast,bold`) forces
     /// Increase Contrast and Bold Text on the window scenes. `signIn` (`failure`, `error` or `slow`) answers account validation
-    /// from ``StubbedSignIn``. `recommender` (`stub` or `failure`) swaps the AI recommender for ``StubbedRecommender``.
+    /// from ``StubbedSignIn``. `recommender` (`stub` or `failure`) swaps the AI recommender for ``StubbedRecommender``. `staleRefresh` (`YES`) dates the
+    /// latest account update back, so the launch refresh runs.
     typealias Key = UITestLaunch.Key
 
     /// The data that ``seedIfRequested(dataStackProvider:)`` adds. Only the demo account, it never reaches a library.
@@ -168,6 +169,14 @@ enum UITestHooks {
             // The bookmarks list only offers the recommender when it's turned on. Turned on is the registered default too,
             // set here so the tests don't depend on it.
             UserDefaults.suite.aiRecommenderEnabled = true
+        }
+
+        if environment[Key.staleRefresh] == "YES" {
+            // The app refreshes its active accounts on launch, showing the refreshing screen, only when the latest
+            // update is older than 12 hours. The later of both dates counts, so both are dated back.
+            let thirteenHoursAgo = Date.now.addingTimeInterval(-13 * 60 * 60)
+            UserDefaults.suite.latestSuccessfulManualAccountUpdateDate = thirteenHoursAgo
+            UserDefaults.suite.latestSuccessfulAccountBackgroundUpdateDate = thirteenHoursAgo
         }
     }
 

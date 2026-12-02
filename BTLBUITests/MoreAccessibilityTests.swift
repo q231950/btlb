@@ -9,7 +9,8 @@ import XCTest
 
 import AccessibilityIdentifiers
 
-/// T-M1 and T-M3: the More list, the information about the app and the open source page, without accounts.
+/// T-M1, T-M3 and T-M4: the More list, the information about the app and the open source page, without accounts, and the
+/// refreshing screen of the launch refresh.
 /// The audits of the More list and the information are in `AccessibilityAuditTests.testMoreTab`.
 /// See `Documentation/Accessibility-UI-tests-plan.md`, "More tab".
 final class MoreAccessibilityTests: AccessibilityUITestCase {
@@ -102,6 +103,25 @@ final class MoreAccessibilityTests: AccessibilityUITestCase {
                        "An element reads markdown stars")
     }
 
+    // MARK: T-M4, the launch refresh: VO
+
+    /// The refreshing screen reads the app's name as "BTLB", not its phonetic spelling "bɪtlɪb" letter by letter (M7, G1).
+    ///
+    /// The screen only shows while the launch refresh runs. The demo account refreshes without reaching a library, so it may
+    /// be gone before it can be checked. The test skips then, and the check stays on the manual checklist.
+    func testLaunchRefreshReadsTheAppsName() throws {
+        // A seeded account, then a relaunch with its data and its latest update dated back, so the app refreshes it on launch
+        launch(seed: .demo)
+        waitForElement(app.navigateToAccountsSection().loanRow(barcode: DemoLoan.process.barcode), timeout: 20)
+        launch(seed: nil, environment: [UITestLaunchKey.staleRefresh: "YES"], resetting: false)
+
+        let texts = try staticTextsOfTheRefreshingScreen(timeout: 10)
+        try XCTSkipIf(texts == nil, "The refreshing screen was gone before it could be checked, M7 stays on the manual checklist")
+
+        XCTAssertFalse(texts?.contains("bɪtlɪb") ?? true, "The refreshing screen reads the phonetic spelling \"bɪtlɪb\"")
+        XCTAssertTrue(texts?.contains("BTLB") ?? false, "The refreshing screen doesn't read the app's name \"BTLB\"")
+    }
+
     // MARK: DT, at an accessibility text size only
 
     /// Every entry of the More list can be hit after scrolling.
@@ -151,6 +171,31 @@ final class MoreAccessibilityTests: AccessibilityUITestCase {
     /// The link to the version's commit, labelled "<branch> - <commit>"
     private var versionLink: XCUIElement {
         link(labelled: NSPredicate(format: "label CONTAINS %@", " - "))
+    }
+
+    /// The labels of the static texts on display while the refreshing screen ("aktualisiere Konten…") shows, each from one snapshot
+    /// of the app, so they all belong to the same moment. `nil` if the tabs show instead or the timeout passes.
+    private func staticTextsOfTheRefreshingScreen(timeout: TimeInterval) throws -> [String]? {
+        let end = Date().addingTimeInterval(timeout)
+
+        while Date() < end {
+            let texts = staticTexts(in: try app.snapshot())
+            if texts.contains("aktualisiere Konten…") {
+                return texts
+            }
+
+            // Before the refresh the app shows nothing, after it the tabs
+            if app.tabBars.firstMatch.exists {
+                return nil
+            }
+        }
+
+        return nil
+    }
+
+    private func staticTexts(in snapshot: XCUIElementSnapshot) -> [String] {
+        let own = snapshot.elementType == .staticText ? [snapshot.label] : []
+        return own + snapshot.children.flatMap { self.staticTexts(in: $0) }
     }
 
     /// Opens the open source page and waits for its license button
