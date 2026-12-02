@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- BtlbTheme's light surface -->
+    <color name="window_background">#FFFCFCFC</color>
+    <!-- The app icon: the blue of the iOS icon (app-icon/icon.icon) and the colour of its art -->
+    <color name="ic_launcher_background">#FF007AFF</color>
+    <color name="ic_launcher_foreground">#FF150B14</color>
+</resources>

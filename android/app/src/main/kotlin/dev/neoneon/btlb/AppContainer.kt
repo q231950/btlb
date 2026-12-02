@@ -1,0 +1,42 @@
+package dev.neoneon.btlb
+
+import android.content.Context
+import dev.neoneon.btlb.core.data.AccountRepository
+import dev.neoneon.btlb.core.data.credentials.CredentialStore
+import dev.neoneon.btlb.core.data.credentials.TinkCredentialStore
+import dev.neoneon.btlb.core.data.database.BtlbDatabase
+import dev.neoneon.btlb.core.paper.NativePaperGateway
+import dev.neoneon.btlb.core.paper.PaperGateway
+import dev.neoneon.btlb.feature.accounts.AccountsDependencies
+import java.time.Clock
+
+/**
+ * The app's dependencies, created once per process, when they are first needed (manual dependency
+ * injection, ADR 0004). Screens get them through their view models' factories; workers and widgets
+ * will get them from here too.
+ */
+class AppContainer(context: Context) : AccountsDependencies {
+
+    private val applicationContext = context.applicationContext
+
+    /** Room allows one instance per database file. */
+    private val database: BtlbDatabase by lazy { BtlbDatabase.create(applicationContext) }
+
+    /** DataStore allows one instance per file (ADR 0008). */
+    private val credentialStore: CredentialStore by lazy {
+        TinkCredentialStore.create(applicationContext)
+    }
+
+    override val paperGateway: PaperGateway by lazy { NativePaperGateway() }
+
+    override val clock: Clock = Clock.systemDefaultZone()
+
+    override val accountRepository: AccountRepository by lazy {
+        AccountRepository(
+            accountDao = database.accountDao(),
+            paperGateway = paperGateway,
+            credentialStore = credentialStore,
+            clock = clock,
+        )
+    }
+}
