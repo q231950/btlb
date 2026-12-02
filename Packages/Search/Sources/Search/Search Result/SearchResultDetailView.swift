@@ -152,6 +152,7 @@ struct SearchResultDetailView: View {
                 .accessibilityIdentifier(AccessibilityIdentifier.Detail.bookmark)
                 // A toggle with a stable name, so VoiceOver says "Bookmark, toggle, on" and speaks the new state itself.
                 .accessibilityLabel(Text("search result bookmark button accessibility label", tableName: "Search", bundle: .module))
+                // lint: allow no input labels, one word: "Lesezeichen"
                 .accessibilityAddTraits(bookmarked ? [.isToggle, .isSelected] : [.isToggle])
             } else {
                 ProgressView()
@@ -169,6 +170,7 @@ struct SearchResultDetailView: View {
         .tint(availabilitiesButtonTint)
         // The symbol variant shows how many copies are available, so the value says it in words.
         .accessibilityLabel(Text("search result availability button accessibility label", tableName: "Search", bundle: .module))
+        // lint: allow no input labels, one word: "Verfügbarkeit"
         .accessibilityValue(availabilitiesButtonAccessibilityValue)
         .accessibilityIdentifier(AccessibilityIdentifier.Search.detailAvailability)
     }
