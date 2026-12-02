@@ -26,3 +26,4 @@ rootProject.name = "BTLB"
 include(":core:model")
 include(":core:paper")
 include(":core:data")
+include(":core:testing")

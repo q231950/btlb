@@ -1,0 +1,138 @@
+package dev.neoneon.btlb.core.data.demo
+
+import dev.neoneon.btlb.core.model.Account
+import dev.neoneon.btlb.core.model.Credentials
+import dev.neoneon.btlb.core.model.Loan
+import java.time.LocalDate
+
+/**
+ * The demo account shows made-up loans instead of the ones of a real library account. A Kotlin
+ * rewrite of `DemoAccount.swift` in the iOS `LibraryCore` package, kept in the app and not in paper
+ * (ADR 0016).
+ *
+ * People sign in to it at any library with the username `demo` and the password `demo`, for example
+ * to try the app or to review it on Google Play. The demo account never reaches a library: it is
+ * checked before paper is called, as `PaperMapper.swift` does on iOS.
+ * - signing in always succeeds
+ * - signing in loads the loans of [account]
+ * - refreshing the demo account changes nothing, so its due dates stay the ones from signing in
+ */
+object DemoAccount {
+
+    /** The username of the demo account */
+    const val USERNAME = "demo"
+
+    /** The password of the demo account */
+    const val PASSWORD = "demo"
+
+    /** The prefix of the barcodes of the demo loans, which keeps them apart from real loans */
+    const val BARCODE_PREFIX = "DEMO-"
+
+    /**
+     * Whether the given credentials are the ones of the demo account.
+     *
+     * Both the username and the password need to match, so a real account that happens to be
+     * called `demo` stays a real account.
+     */
+    fun matches(username: String?, password: String?): Boolean =
+        username == USERNAME && password == PASSWORD
+
+    /** Whether the given credentials are the ones of the demo account, see the other [matches]. */
+    fun matches(credentials: Credentials): Boolean =
+        matches(username = credentials.username, password = credentials.password)
+
+    /**
+     * The made-up library account with loans in every state a loan can be in.
+     *
+     * On iOS it also has a charge of 1,50 € ("Säumnisgebühr") for the overdue "Kinder- und
+     * Hausmärchen"; charges come to Android in Step 3, and the demo charge with them.
+     *
+     * @param today the day the demo account is loaded; the due dates are relative to it
+     */
+    fun account(today: LocalDate): Account = Account(
+        accountId = USERNAME,
+        name = "Demo",
+        loans = loans.map { it.toLoan(today) },
+    )
+
+    /**
+     * A demo loan as on iOS. The shelf mark ("Signatur") and the day it was borrowed are kept for
+     * the loan details of Step 2, which add them to [Loan].
+     */
+    private class DemoLoan(
+        val number: Int,
+        val title: String,
+        val author: String,
+        val signature: String,
+        val dueInDays: Long,
+        val borrowedDaysAgo: Long,
+        val renewalsCount: Int,
+        val canRenew: Boolean,
+        val lockedByPreorder: Boolean = false,
+    ) {
+        fun toLoan(today: LocalDate): Loan = Loan(
+            title = title,
+            author = author,
+            barcode = BARCODE_PREFIX + number.toString().padStart(4, '0'),
+            dueDate = today.plusDays(dueInDays),
+            canRenew = canRenew,
+            renewalsCount = renewalsCount,
+            renewalToken = if (canRenew) "demo-renewal-token-$number" else null,
+            lockedByPreorder = lockedByPreorder,
+        )
+    }
+
+    private val loans = listOf(
+        DemoLoan(
+            number = 1,
+            title = "Der Process",
+            author = "Franz Kafka",
+            signature = "DE 5 KAF",
+            dueInDays = 2,
+            borrowedDaysAgo = 26,
+            renewalsCount = 0,
+            canRenew = true,
+        ),
+        DemoLoan(
+            number = 2,
+            title = "Effi Briest",
+            author = "Theodor Fontane",
+            signature = "DE 5 FON",
+            dueInDays = 9,
+            borrowedDaysAgo = 47,
+            renewalsCount = 1,
+            canRenew = true,
+        ),
+        DemoLoan(
+            number = 3,
+            title = "Faust. Der Tragödie erster Teil",
+            author = "Johann Wolfgang von Goethe",
+            signature = "DE 5 GOE",
+            dueInDays = 0,
+            borrowedDaysAgo = 84,
+            renewalsCount = 2,
+            canRenew = false,
+        ),
+        DemoLoan(
+            number = 4,
+            title = "Der Schimmelreiter",
+            author = "Theodor Storm",
+            signature = "DE 5 STO",
+            dueInDays = 21,
+            borrowedDaysAgo = 7,
+            renewalsCount = 0,
+            canRenew = false,
+            lockedByPreorder = true,
+        ),
+        DemoLoan(
+            number = 5,
+            title = "Kinder- und Hausmärchen",
+            author = "Jacob Grimm, Wilhelm Grimm",
+            signature = "DE 3 GRI",
+            dueInDays = -3,
+            borrowedDaysAgo = 31,
+            renewalsCount = 0,
+            canRenew = false,
+        ),
+    )
+}

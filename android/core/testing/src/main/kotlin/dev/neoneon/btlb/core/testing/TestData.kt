@@ -1,0 +1,71 @@
+package dev.neoneon.btlb.core.testing
+
+import dev.neoneon.btlb.core.model.Account
+import dev.neoneon.btlb.core.model.Credentials
+import dev.neoneon.btlb.core.model.Library
+import dev.neoneon.btlb.core.model.Loan
+import java.time.LocalDate
+
+/**
+ * Libraries, accounts and loans for tests, made up but shaped like paper's.
+ */
+object TestData {
+
+    val berlin = Library(
+        identifier = "BERLIN",
+        name = "Berlin",
+        subtitle = "Staatsbibliothek Preußischer Kulturbesitz",
+        enabledForLogin = true,
+        enabledForSearch = true,
+    )
+
+    val hamburg = Library(
+        identifier = "HAMBURGPUBLIC",
+        name = "Hamburg",
+        subtitle = "Bücherhallen Hamburg",
+        enabledForLogin = true,
+        enabledForSearch = true,
+    )
+
+    /** A library that can be searched but not signed in to */
+    val searchOnly = Library(
+        identifier = "K10PLUS",
+        name = "K10plus",
+        subtitle = "Verbundkatalog",
+        enabledForLogin = false,
+        enabledForSearch = true,
+    )
+
+    val libraries: List<Library> = listOf(berlin, hamburg, searchOnly)
+
+    val credentials = Credentials(username = "A123456789", password = "secret")
+
+    fun loan(
+        title: String = "Effi Briest",
+        author: String = "Theodor Fontane",
+        barcode: String = "M12345",
+        dueDate: LocalDate? = LocalDate.of(2026, 11, 3),
+        canRenew: Boolean = true,
+        renewalsCount: Int = 0,
+        renewalToken: String? = null,
+        lockedByPreorder: Boolean = false,
+    ) = Loan(
+        title = title,
+        author = author,
+        barcode = barcode,
+        dueDate = dueDate,
+        canRenew = canRenew,
+        renewalsCount = renewalsCount,
+        renewalToken = renewalToken,
+        lockedByPreorder = lockedByPreorder,
+    )
+
+    fun account(
+        accountId: String = "A123456789",
+        name: String = "Erika Mustermann",
+        loans: List<Loan> = listOf(
+            loan(title = "Effi Briest", barcode = "M1", dueDate = LocalDate.of(2026, 11, 17)),
+            loan(title = "Der Process", barcode = "M2", dueDate = LocalDate.of(2026, 11, 3)),
+        ),
+    ) = Account(accountId = accountId, name = name, loans = loans)
+}
