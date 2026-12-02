@@ -29,8 +29,13 @@
         "AccessibilityAuditTests",
         "AccountsListAccessibilityTests",
         "AddAccountAccessibilityTests",
+        "BookmarksAccessibilityTests",
         "EditAccountAccessibilityTests",
-        "LoanDetailAccessibilityTests"
+        "LoanDetailAccessibilityTests",
+        "SearchHistoryAccessibilityTests",
+        "SearchResultDetailAccessibilityTests",
+        "SearchResultsAccessibilityTests",
+        "SettingsAccessibilityTests"
       ],
       "target" : {
         "containerPath" : "container:BTLB.xcodeproj",

@@ -178,6 +178,62 @@ struct LoanPage: PageModel {
     }
 }
 
+/// The search tab. The accessibility tests search the made-up results of the search stub (`UITestLaunch.SearchStub`).
+struct SearchPage: PageModel {
+    var app: XCUIApplication
+
+    init(app: XCUIApplication) {
+        self.app = app
+    }
+
+    /// The search field, in the search tab at the bottom of the screen from iOS 26 on
+    var searchField: XCUIElement {
+        app.searchFields.firstMatch
+    }
+
+    /// The button that opens the selection of the catalogue to search
+    var catalogueButton: XCUIElement {
+        app.buttons[AccessibilityIdentifier.Search.catalogue]
+    }
+
+    /// The previous searches, each one element with the term, the number of hits and the day
+    var historyItems: XCUIElementQuery {
+        app.descendants(matching: .any).matching(identifier: AccessibilityIdentifier.Search.historyItem)
+    }
+
+    /// The rows of the results
+    var resultRows: XCUIElementQuery {
+        app.buttons.matching(identifier: AccessibilityIdentifier.Search.resultsItem)
+    }
+
+    /// The row of a result, by its title. "Erfundenes Buch 1" doesn't match "Erfundenes Buch 10".
+    func resultRow(title: String) -> XCUIElement {
+        app.buttons
+            .matching(NSPredicate(format: "identifier == %@ AND (label == %@ OR label BEGINSWITH %@)",
+                                  AccessibilityIdentifier.Search.resultsItem, title, "\(title), "))
+            .firstMatch
+    }
+
+    /// Selects the catalogue to search, for example ``TestLibrary/hamburgPublic``
+    func selectCatalogue(libraryIdentifier: String) {
+        catalogueButton.tap()
+
+        let libraryItem = app.buttons[AccessibilityIdentifier.Libraries.listItem(identifier: libraryIdentifier)]
+        if libraryItem.waitForExistence(timeout: 5) == false {
+            app.swipeUp()
+        }
+        libraryItem.tap()
+    }
+
+    /// Types the term into the search field and searches
+    func search(for term: String) {
+        _ = searchField.waitForExistence(timeout: 5)
+        searchField.tap()
+        searchField.typeText(term)
+        app.typeText(XCUIKeyboardKey.return.rawValue)
+    }
+}
+
 /// The tabs of the app, by their German titles.
 ///
 /// SwiftUI's `Tab` takes no accessibility identifier, so the tab bar buttons are found by their titles, in this one place.
@@ -269,6 +325,12 @@ extension XCUIApplication {
         tapTab(.accounts)
 
         return LoansPage(app: self)
+    }
+
+    func navigateToSearchSection() -> SearchPage {
+        tapTab(.search)
+
+        return SearchPage(app: self)
     }
 
     /// Selects a tab in the tab bar

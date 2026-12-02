@@ -15,6 +15,9 @@ typealias UITestSeed = UITestLaunch.Seed
 /// The launch environment keys of the app's `DEBUG`-only UI test hooks, shared with `UITestHooks.Key` in the app.
 typealias UITestLaunchKey = UITestLaunch.Key
 
+/// The made-up search terms and results of the app's search stub (`BTLB_UI_TEST_SEARCH=stub`)
+typealias SearchStub = UITestLaunch.SearchStub
+
 /// The base class of the accessibility UI tests.
 ///
 /// Every test starts from a fresh app: it launches with all data deleted and, by default, seeded with the demo account,
