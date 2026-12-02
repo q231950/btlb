@@ -20,6 +20,14 @@ public struct ValidateAccountUseCase: AccountValidatingUseCase {
     public init() {}
 
     public func validate(account: String?, password: String?, library: LibraryModel) async throws -> LibraryCore.ValidationStatus {
+        #if DEBUG
+        // the UI tests' failure, error and slow sign-ins, which reach no library
+        if let signInStub = UITestHooks.signInStub {
+            os_log("Validating with the UI test sign-in stub", log: self.log, type: .debug)
+            return try await signInStub.validate(account: account, password: password, library: library)
+        }
+        #endif
+
         // the demo account signs in at any library without reaching it
         if LibraryCore.DemoAccount.matches(username: account, password: password) {
             os_log("Signing in to the demo account", log: self.log, type: .debug)
