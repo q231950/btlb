@@ -1,6 +1,6 @@
 # Plan: BTLB for Android
 
-Status: Step 1 is in progress (see "Steps"); the steps after it are still a plan. There is no Android SDK, NDK, JDK or Rust toolchain on the planning machine, so nothing here was built or run. The iOS feature inventory comes from reading the code on `main` (`4024fc4`), the paper facts from q231950/paper `main` (`78840d8`, the commit the `Packages/shared/paper` submodule points at). Decisions are recorded as ADRs in [`adr/`](adr/). The person has answered all open questions of the first draft (see "Settled questions"); the ADRs those answers settle are Accepted, the others are still Proposed.
+Status: Step 1 is written and awaits its first build and test run (see "Steps"); the steps after it are still a plan. There is no Android SDK, NDK, JDK or Rust toolchain on the planning machine, so nothing here was built or run. The iOS feature inventory comes from reading the code on `main` (`4024fc4`), the paper facts from q231950/paper `main` (`78840d8`, the commit the `Packages/shared/paper` submodule points at). Decisions are recorded as ADRs in [`adr/`](adr/). The person has answered all open questions of the first draft (see "Settled questions"); the ADRs those answers settle are Accepted, the others are still Proposed.
 
 ## Summary
 
@@ -175,7 +175,7 @@ A milestone goes to production when all its steps are done and:
 | Step | Milestone | Ships | Status |
 |---|---|---|---|
 | 0 | 1 | paper builds for Android (no app release) | in review (paper#25) |
-| 1 | 1 | Sign in and see your loans | in progress |
+| 1 | 1 | Sign in and see your loans | done, awaiting build and testing (#74, #75, #76) |
 | 2 | 1 | Loan details and renewal | not started |
 | 3 | 1 | Charges | not started |
 | 4 | 1 | Several accounts | not started |
