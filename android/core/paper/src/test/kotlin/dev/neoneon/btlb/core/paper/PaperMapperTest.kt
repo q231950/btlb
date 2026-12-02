@@ -1,0 +1,149 @@
+package dev.neoneon.btlb.core.paper
+
+import dev.neoneon.btlb.core.model.Account
+import dev.neoneon.btlb.core.model.Library
+import dev.neoneon.btlb.core.model.Loan
+import dev.neoneon.paper.Api
+import dev.neoneon.paper.ItemAvailability
+import dev.neoneon.paper.Loans
+import dev.neoneon.paper.SearchResultDetail
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Test
+import java.time.LocalDate
+import dev.neoneon.paper.Account as PaperAccount
+import dev.neoneon.paper.Library as PaperLibrary
+import dev.neoneon.paper.Loan as PaperLoan
+
+/** Maps records built in the test; no libpaper is loaded. */
+class PaperMapperTest {
+
+    @Test
+    fun mapsALibrary() {
+        val library = PaperLibrary(
+            identifier = "HAMBURGPUBLIC",
+            name = "Hamburg",
+            subtitle = "Bücherhallen Hamburg",
+            api = Api.HamburgPublic,
+            searchApi = null,
+            enabledForSearch = true,
+            enabledForLogin = false,
+        )
+
+        assertEquals(
+            Library(
+                identifier = "HAMBURGPUBLIC",
+                name = "Hamburg",
+                subtitle = "Bücherhallen Hamburg",
+                enabledForLogin = false,
+                enabledForSearch = true,
+            ),
+            library.toModel(),
+        )
+    }
+
+    @Test
+    fun mapsAnAccountWithItsLoans() {
+        val account = paperAccount(
+            loans = listOf(
+                paperLoan(title = "Effi Briest", dateDue = "03.11.2026"),
+                paperLoan(title = "Der Process", dateDue = "17.11.2026"),
+            ),
+        )
+
+        val expected = Account(
+            accountId = "A123",
+            name = "Erika Mustermann",
+            loans = listOf(
+                loan(title = "Effi Briest", dueDate = LocalDate.of(2026, 11, 3)),
+                loan(title = "Der Process", dueDate = LocalDate.of(2026, 11, 17)),
+            ),
+        )
+        assertEquals(expected, account.toModel())
+    }
+
+    @Test
+    fun mapsTheFieldsOfALoan() {
+        val paperLoan = PaperLoan(
+            title = "Faust",
+            author = "Johann Wolfgang von Goethe",
+            canRenew = false,
+            renewalToken = "token",
+            renewalsCount = 2u,
+            dateDue = "01.12.2026",
+            borrowedAt = "03.11.2026",
+            itemNumber = "M12345",
+            lockedByPreorder = true,
+            details = emptyDetails(),
+            searchResultDetailUrl = null,
+        )
+
+        assertEquals(
+            Loan(
+                title = "Faust",
+                author = "Johann Wolfgang von Goethe",
+                barcode = "M12345",
+                dueDate = LocalDate.of(2026, 12, 1),
+                canRenew = false,
+                renewalsCount = 2,
+                renewalToken = "token",
+                lockedByPreorder = true,
+            ),
+            paperLoan.toModel(),
+        )
+    }
+
+    @Test
+    fun aLoanWithoutAReadableDueDateHasNoDueDate() {
+        assertNull(paperLoan(dateDue = "").toModel().dueDate)
+        assertNull(paperLoan(dateDue = "unknown").toModel().dueDate)
+    }
+
+    private fun paperAccount(loans: List<PaperLoan>) = PaperAccount(
+        accountId = "A123",
+        name = "Erika Mustermann",
+        address = "",
+        phone = "",
+        email = "",
+        chargeInfo = emptyMap(),
+        loans = Loans(loans = loans),
+        balance = null,
+        notifications = emptyList(),
+    )
+
+    private fun paperLoan(title: String = "Effi Briest", dateDue: String) = PaperLoan(
+        title = title,
+        author = "Author",
+        canRenew = true,
+        renewalToken = null,
+        renewalsCount = 0u,
+        dateDue = dateDue,
+        borrowedAt = "",
+        itemNumber = "B-$title",
+        lockedByPreorder = false,
+        details = emptyDetails(),
+        searchResultDetailUrl = null,
+    )
+
+    private fun loan(title: String, dueDate: LocalDate) = Loan(
+        title = title,
+        author = "Author",
+        barcode = "B-$title",
+        dueDate = dueDate,
+        canRenew = true,
+        renewalsCount = 0,
+        renewalToken = null,
+        lockedByPreorder = false,
+    )
+
+    private fun emptyDetails() = SearchResultDetail(
+        mediumTitle = null,
+        mediumAuthor = null,
+        fullTitle = null,
+        smallImageUrl = null,
+        signature = null,
+        dataEntries = emptyList(),
+        hint = null,
+        availability = ItemAvailability(availabilities = emptyList()),
+    )
+}
