@@ -16,6 +16,82 @@ public enum UITestLaunch {
 
         /// A ``Seed`` to add on launch
         public static let seed = "BTLB_UI_TEST_SEED"
+
+        /// A ``SearchMode``. `stub` searches the made-up results of ``SearchStub`` instead of a library's catalogue.
+        public static let search = "BTLB_UI_TEST_SEARCH"
+
+        /// A ``NotificationAuthorization``, which the app reports instead of asking the system. It also turns notifications on
+        /// in the settings, so the threshold slider shows when they're authorized.
+        public static let notifications = "BTLB_UI_TEST_NOTIFICATIONS"
+    }
+
+    /// The values of ``Key/search``
+    public enum SearchMode: String, Sendable {
+        /// Searches ``SearchStub`` and reaches no catalogue
+        case stub
+    }
+
+    /// The values of ``Key/notifications``
+    public enum NotificationAuthorization: String, Sendable {
+        /// Notifications are allowed for the app
+        case authorized
+
+        /// Notifications are turned off for the app in the Settings app
+        case denied
+    }
+
+    /// The made-up data of the search stub (``SearchMode/stub``), which the app's stub returns and the UI tests look for.
+    ///
+    /// Any search term returns ``resultCount`` results on two pages, except ``noMatchesTerm`` and ``errorTerm``.
+    /// Every result has the same detail, with an available, an on loan, an elsewhere available and an unknown copy.
+    public enum SearchStub {
+        /// A search term with results, though any other term than ``noMatchesTerm`` and ``errorTerm`` has the same results
+        public static let term = "Elbe"
+
+        /// The search term without results
+        public static let noMatchesTerm = "Nichts"
+
+        /// The search term that fails, which shows the "technical error" alert
+        public static let errorTerm = "Fehler"
+
+        /// The number of results of a search
+        public static let resultCount = 30
+
+        /// The number of results on the first page. The rest is on the second page.
+        public static let pageSize = 20
+
+        /// How long the second page takes to load, so the loading row stays on screen long enough to be found and audited
+        public static let nextPageDelaySeconds = 5
+
+        /// The title of a result
+        /// - Parameter number: the result's number, from 1 to ``resultCount``
+        public static func title(ofResult number: Int) -> String {
+            "Erfundenes Buch \(number)"
+        }
+
+        /// The item number of a result, which a bookmark of it is identified by
+        /// - Parameter number: the result's number, from 1 to ``resultCount``
+        public static func itemNumber(ofResult number: Int) -> String {
+            "STUB-\(number)"
+        }
+
+        /// The author of every result
+        public static let author = "Erika Mustermann"
+
+        /// The publisher of every result
+        public static let publisher = "Erfundener Verlag"
+
+        /// The branch with an available copy
+        public static let availableBranch = "Zentralbibliothek"
+
+        /// The branch whose copy is on loan
+        public static let onLoanBranch = "Bücherhalle Altona"
+
+        /// Another branch with an available copy
+        public static let otherBranch = "Bücherhalle Harburg"
+
+        /// The branch whose copy's availability isn't known
+        public static let unknownBranch = "Fahrbibliothek"
     }
 
     /// The data the app is seeded with on launch. Only the demo account, it never reaches a library.

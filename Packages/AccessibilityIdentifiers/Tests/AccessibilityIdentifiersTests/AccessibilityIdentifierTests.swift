@@ -22,4 +22,19 @@ final class AccessibilityIdentifierTests: XCTestCase {
         XCTAssertTrue(AccessibilityIdentifier.Libraries.listItem(identifier: "x").hasPrefix(AccessibilityIdentifier.Libraries.listItemPrefix))
         XCTAssertTrue(AccessibilityIdentifier.Avatars.item(imageName: "x").hasPrefix(AccessibilityIdentifier.Avatars.itemPrefix))
     }
+
+    func test_launchKeys_haveTheUITestPrefixAndDiffer() {
+        let keys = [UITestLaunch.Key.reset, UITestLaunch.Key.seed, UITestLaunch.Key.search, UITestLaunch.Key.notifications]
+
+        XCTAssertTrue(keys.allSatisfy { $0.hasPrefix("BTLB_UI_TEST_") })
+        XCTAssertEqual(Set(keys).count, keys.count)
+    }
+
+    func test_searchStub_hasASecondPageAndDistinctTerms() {
+        XCTAssertGreaterThan(UITestLaunch.SearchStub.resultCount, UITestLaunch.SearchStub.pageSize)
+        XCTAssertEqual(Set([UITestLaunch.SearchStub.term,
+                            UITestLaunch.SearchStub.noMatchesTerm,
+                            UITestLaunch.SearchStub.errorTerm]).count, 3)
+        XCTAssertNotEqual(UITestLaunch.SearchStub.title(ofResult: 1), UITestLaunch.SearchStub.title(ofResult: 2))
+    }
 }
