@@ -17,9 +17,9 @@ The person decided: start at minSdk 28, but user experience comes first. If a fe
 - `minSdk = 28` (Android 9) as the starting point.
 - `targetSdk` and `compileSdk` at the latest API level Play requires at the time of each release (36 or later at the time of writing).
 - **Experience first:** when a step needs an API above minSdk for the experience it promises, minSdk is raised in that step rather than building a reduced version for older devices. Version checks remain fine where the older path gives the same experience (a back-port library, or behaviour that only exists on newer Android, such as the notification permission dialog on 33+).
-- Raising minSdk updates this ADR, is mentioned in the release notes of the milestone, and moves the lower CI emulator to the new minSdk. Play keeps serving the last compatible version to older devices.
+- Raising minSdk updates this ADR, is mentioned in the release notes of the milestone, and moves the lower test emulator to the new minSdk. Play keeps serving the last compatible version to older devices.
 - Known candidate: device search (Step 14) needs AppSearch platform storage, API 31. Following this decision the default is to raise minSdk to 31 with that step; when it starts, the Play Console's share of active installs on Android 9 to 11 is looked at and the choice is confirmed with the person.
-- CI runs instrumented tests at minSdk and at the latest API.
+- Instrumented tests run locally on emulators at minSdk and at the latest API (there is no Android CI, ADR 0014).
 
 ## Consequences
 

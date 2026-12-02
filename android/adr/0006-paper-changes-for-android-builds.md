@@ -29,8 +29,10 @@ Step 0 of the plan changes paper, keeping everything the iOS app uses as it is:
 5. `#[uniffi::export] fn library_search_api(library: Library) -> API`.
 6. `paper/Makefile` targets `android`, `android-release` (cargo-ndk for `arm64-v8a`, `armeabi-v7a`, `x86_64`, then `uniffi-bindgen generate --library ... --language kotlin`) and `host` (for JVM tests); 16 KB page alignment of the `.so` files.
 7. `prepare-android` also installs `cargo-ndk`.
-8. A CI job in paper that builds the Android libraries and bindings and checks alignment.
+8. A JVM smoke test, `kotlin-smoke-test/`, that loads the host library and calls `LibraryList().libraries()`.
 9. README section on the Kotlin bindings.
+
+There is no Android CI job in paper (ADR 0014). Building the Android libraries and bindings, checking their 16 KB alignment (`llvm-readelf -l`) and running the smoke test are done locally; paper's existing `cargo build` and `cargo test` workflow stays as it is.
 
 ## Consequences
 
