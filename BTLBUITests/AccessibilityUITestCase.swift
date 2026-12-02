@@ -18,6 +18,12 @@ typealias UITestLaunchKey = UITestLaunch.Key
 /// The made-up search terms and results of the app's search stub (`BTLB_UI_TEST_SEARCH=stub`)
 typealias SearchStub = UITestLaunch.SearchStub
 
+/// The made-up login and timing of the app's sign-in stub (`BTLB_UI_TEST_SIGN_IN`)
+typealias SignInStub = UITestLaunch.SignInStub
+
+/// The made-up recommendations of the app's recommender stub (`BTLB_UI_TEST_RECOMMENDER=stub`)
+typealias RecommenderStub = UITestLaunch.RecommenderStub
+
 /// The base class of the accessibility UI tests.
 ///
 /// Every test starts from a fresh app: it launches with all data deleted and, by default, seeded with the demo account,
@@ -238,6 +244,24 @@ class AccessibilityUITestCase: XCTestCase {
         environment["THE_STUBBORN_NETWORK_UI_TESTING"] = "YES"
 
         return environment
+    }
+
+    // MARK: Steps
+
+    /// Bookmarks a loan of the seeded demo account in its detail and closes the detail, so the bookmarks tab has a bookmark.
+    func bookmark(_ loan: DemoLoan) {
+        let loansPage = app.navigateToAccountsSection()
+        // the seeded demo account loads its loans after launch
+        waitForElement(loansPage.loanRow(barcode: loan.barcode), timeout: 20)
+
+        let loanPage = loansPage.selectLoan(barcode: loan.barcode)
+        let bookmark = waitForElement(app.descendants(matching: .any)
+            .matching(identifier: AccessibilityIdentifier.Detail.bookmark)
+            .firstMatch)
+        bookmark.tap()
+        waitFor(bookmark, toMatch: NSPredicate(format: "isSelected == true"))
+
+        loanPage.tapDone()
     }
 
     // MARK: Audits
