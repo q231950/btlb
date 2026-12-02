@@ -25,3 +25,4 @@ rootProject.name = "BTLB"
 // Modules are added with the step that fills them (ADR 0003).
 include(":core:model")
 include(":core:paper")
+include(":core:data")
