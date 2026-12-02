@@ -1,12 +1,12 @@
 # Plan: BTLB for Android
 
-Status: plan only, nothing implemented. There is no Android SDK, NDK, JDK or Rust toolchain on the planning machine, so nothing here was built or run. The iOS feature inventory comes from reading the code on `main` (`4024fc4`), the paper facts from q231950/paper `main` (`78840d8`, the commit the `Packages/shared/paper` submodule points at). Decisions are recorded as ADRs in [`adr/`](adr/), all with status Proposed. Points that need the person's input are collected under "Open questions".
+Status: plan only, nothing implemented. There is no Android SDK, NDK, JDK or Rust toolchain on the planning machine, so nothing here was built or run. The iOS feature inventory comes from reading the code on `main` (`4024fc4`), the paper facts from q231950/paper `main` (`78840d8`, the commit the `Packages/shared/paper` submodule points at). Decisions are recorded as ADRs in [`adr/`](adr/). The person has answered all open questions of the first draft (see "Settled questions"); the ADRs those answers settle are Accepted, the others are still Proposed.
 
 ## Summary
 
-The Android app is a native Kotlin and Jetpack Compose app in `android/` of this repository. It talks to libraries only through paper, the Rust library the iOS app already uses, via Kotlin bindings that uniffi generates and a `libpaper.so` built for the Android ABIs from the existing `Packages/shared/paper` submodule (ADR 0005, 0006). Nothing in the iOS app is moved or changed by this plan.
+The Android app is a native Kotlin and Jetpack Compose app in `android/` of this repository, with a standard Material 3 look that follows Android's conventions rather than copying iOS (ADR 0002). It talks to libraries only through paper, the Rust library the iOS app already uses, via Kotlin bindings that uniffi generates and a `libpaper.so` built for the Android ABIs from the existing `Packages/shared/paper` submodule, the same pointer iOS builds from (ADR 0005, 0006). Nothing in the iOS app is moved or changed by this plan.
 
-The port is cut into 13 increments (Step 0 to Step 12). Step 0 changes only paper, so that it builds for Android; it ships nothing to users. Every later step is a release on Google Play: it builds, is tested, has no half-finished screens or buttons that lead nowhere, and is useful on its own. Step 1 is the person's example: a single screen to sign in, which then shows that one account and its loans. When Step 12 is done, every feature of the iOS app listed in the inventory below is on Android, or is listed there as deliberately not ported with a reason.
+The port is cut into 16 steps (Step 0 to Step 15), grouped into five milestones. Step 0 changes only paper, so that it builds for Android; it ships nothing to users. Every later step is a small increment that builds, is tested, has no half-finished screens or buttons that lead nowhere, and goes to Play's internal and closed testing tracks. Each milestone ends with a production release on Google Play with a staged rollout (ADR 0015). Step 1 is the person's example: a single screen to sign in, which then shows that one account and its loans. When Milestone 5 is done, every feature of the iOS app listed in the inventory below is on Android, or is listed there as deliberately not ported with a reason.
 
 ## Where things are
 
@@ -64,7 +64,7 @@ Not features, checked and left out: no onboarding flow (empty states explain the
 |---|---|---|---|---|
 | 1 | Libraries | paper `LibraryList` | paper `LibraryList` via uniffi | 1 |
 | 2 | Sign in per library | SwiftUI flow, paper `Authenticator`/`LibraryScraper` | Compose flow, same paper calls | 1 |
-| 3 | Demo account | `LibraryCore/DemoAccount` | Kotlin port in `core/data` (ADR 0016) | 1 |
+| 3 | Demo account | `LibraryCore/DemoAccount` | Kotlin rewrite in `core/data`, not in paper (ADR 0016) | 1 |
 | 4 | Accounts overview, several accounts | Core Data, `Accounts` package | Room, `feature/accounts` | 1 (one), 4 (several) |
 | 5 | Edit account, avatars, activate, delete | `EditAccount`, `Avatars` | Compose screens | 4 |
 | 6 | Loans list, due status | `Loans` package | `feature/loans` | 1 |
@@ -72,33 +72,33 @@ Not features, checked and left out: no onboarding flow (empty states explain the
 | 7 | Renewal | paper `RenewalService` | paper `RenewalService` | 2 |
 | 8 | Charges | `Charges` package | Compose section | 3 |
 | 9 | Launch refresh after 12 h | `AppRefreshingView` | Same rule at app start | 4 |
-| 10 | Background refresh | `BGAppRefreshTask` | WorkManager periodic work (ADR 0009) | 5 |
-| 10 | Silent push refresh | APNs + push server | Not ported at first: WorkManager covers it; FCM only if the push server is extended (open question 6) | 5 / later |
+| 10 | Background refresh | `BGAppRefreshTask` | WorkManager periodic work every 12 hours, one run aimed at the early morning (ADR 0009) | 5 |
+| 10 | Silent push refresh | APNs, token registered with neoneon | FCM data messages from neoneon, token registered with neoneon through paper; needs FCM support in neoneon (ADR 0009) | 12 |
 | 11 | Due-date reminders and actions | `UNUserNotificationCenter`, categories | `NotificationManagerCompat`, channels, actions handled by a receiver and WorkManager | 5 |
 | 12 | Catalogue search, detail, availability | `Search` package, paper scrapers | `feature/search`, same paper calls | 6 |
-| 13 | Search history, synced | `NSUbiquitousKeyValueStore` | DataStore, restored by Auto Backup; no live sync (ADR 0010) | 6 |
+| 13 | Search history, synced | `NSUbiquitousKeyValueStore` | DataStore, on the device only: no sync, no backup (ADR 0010) | 6 |
 | 14 | Bookmarks | Core Data `EDItem`, `Bookmarks` | Room, `feature/bookmarks` | 7 |
 | 15 | Export Text, Markdown, RIS | `ShareLink`, `Transferable` | `ACTION_SEND` with `FileProvider` | 8 |
-| 16 | AI recommender | neoneon.dev, App Attest | paper client for neoneon.dev, Play Integrity (needs paper and server changes) | 11 |
+| 16 | AI recommender | neoneon.dev, App Attest | paper client for neoneon, Play Integrity verified by neoneon; needs Play Integrity support in neoneon | 11 |
 | 17 | Widgets | WidgetKit, App Group | Jetpack Glance widgets (no lock screen widgets on Android phones) | 9 |
 | 18 | Renew via Siri / Shortcuts | App Intents, App Shortcuts | Launcher app shortcuts, a "Renew items" screen, widget and notification actions (ADR 0017) | 10 |
 | 18 | Search via Siri / Shortcuts | `PerformSearchIntent`, `SearchIntent` | Launcher shortcut "Search", `btlb://search` deep link | 10 |
 | 18 | Siri tip, Shortcuts link | `SiriTipView`, `ShortcutsLink` | Hint card for the launcher shortcuts | 10 |
-| 19 | Spotlight | Core Spotlight | AppSearch indexing where the device supports it (open question 9) | 10 |
+| 19 | Spotlight | Core Spotlight | AppSearch platform storage (API 31+, ADR 0011) | 14 |
 | 20 | `btlb://search` | `onOpenURL` | Intent filter for `btlb://search` | 6 |
-| 21 | More tab | `More` package | Bottom navigation "More" | 5 |
+| 21 | More tab | `More` package | Navigation bar destination "More" | 5 |
 | 22 | Settings: notifications | `SettingsSectionView` | Settings screen | 5 |
 | 22 | Settings: AI recommender | same | Settings screen | 11 |
-| 22 | Settings: alternate app icon | `setAlternateIconName` | `activity-alias` switch | 12 |
-| 22 | Settings: debug info | `DebugCenter` | Debug info screen | 12 |
+| 22 | Settings: alternate app icon | `setAlternateIconName` | `activity-alias` switch | 13 |
+| 22 | Settings: debug info | `DebugCenter` | Debug info screen | 13 |
 | 23 | About | `AboutSectionView` | About screen | 5 |
 | 24 | Open Source | `OpenSourceSectionView` | Open Source screen with licences | 5 |
 | 25 | App review prompt | `requestReview`, App Store link | Play In-App Review API, Play Store link | 5 |
-| 26 | Accessibility | VoiceOver, Dynamic Type, ... | TalkBack, font scale, Switch Access, Voice Access, in every step; verification in 12 | 1 to 12 |
-| 27 | Localisation (6 languages) | String catalogues | `strings.xml` in the same 6 languages, every step (ADR 0012) | 1 to 12 |
+| 26 | Accessibility | VoiceOver, Dynamic Type, ... | TalkBack, font scale, Switch Access, Voice Access, in every step; final pass in 15 | 1 to 15 |
+| 27 | Localisation (6 languages) | String catalogues | `strings.xml`: English and German in every step from 1, Spanish, French, Turkish and Ukrainian from 15 (ADR 0012) | 1 to 15 |
 | 28 | Credentials in keychain | Keychain | Android Keystore + Tink (ADR 0008) | 1 |
 | 28 | Haptics | `FeedbackController` | Compose `HapticFeedback` | 2, 7 |
-| — | Large screens (iPad) | SwiftUI adapts | Material 3 adaptive list-detail | 12 |
+| — | Large screens (iPad) | SwiftUI adapts | Material 3 adaptive list-detail | 13 |
 | — | Universal links, `SearchTip`, notification service extension | declared but without behaviour | Not ported | — |
 | — | `Libraries/*.plist`, legacy Core Data entities | unused | Not ported | — |
 
@@ -114,48 +114,84 @@ See [`adr/`](adr/):
 - [0006 paper changes for Android builds](adr/0006-paper-changes-for-android-builds.md)
 - [0007 Persistence with Room and DataStore](adr/0007-persistence-room-and-datastore.md)
 - [0008 Credential storage with Android Keystore and Tink](adr/0008-credential-storage-keystore-and-tink.md)
-- [0009 Background refresh and notifications with WorkManager](adr/0009-background-refresh-and-notifications-workmanager.md)
-- [0010 No CloudKit replacement: local data and Auto Backup](adr/0010-no-cloudkit-replacement-local-data-and-auto-backup.md)
-- [0011 minSdk 28, target the latest SDK Play requires](adr/0011-min-sdk-and-target-sdk.md)
-- [0012 Localisation in six languages](adr/0012-localisation-six-languages.md)
+- [0009 Background refresh and notifications with WorkManager, push refresh through neoneon](adr/0009-background-refresh-and-notifications-workmanager.md)
+- [0010 No sync and no backup: all data stays on the device](adr/0010-no-sync-and-no-backup-data-stays-on-the-device.md)
+- [0011 minSdk 28 to start, raised when a newer API gives a better experience](adr/0011-min-sdk-and-target-sdk.md)
+- [0012 Localisation: English and German first, four more languages later](adr/0012-localisation-english-and-german-first.md)
 - [0013 Testing strategy](adr/0013-testing-strategy.md)
 - [0014 CI on GitHub Actions](adr/0014-ci-github-actions.md)
-- [0015 Distribution through Google Play, one release per step](adr/0015-distribution-play-one-release-per-step.md)
+- [0015 Distribution through Google Play, one production release per milestone](adr/0015-distribution-play-one-production-release-per-milestone.md)
 - [0016 What lives in paper and what in the app](adr/0016-what-lives-in-paper-and-what-in-the-app.md)
 - [0017 Android counterparts of iOS system integrations](adr/0017-android-counterparts-of-ios-system-integrations.md)
 
-## How every step ships
+## Milestones
 
-Each step below starts with what people get, then how it is built, how it is tested and when it is done. On top of its own criteria, every step from Step 1 on ships only when:
+Steps are small so that each can be built, reviewed and tested on its own; milestones are what the public gets. Each milestone is one production release with a staged rollout (ADR 0015). The steps inside it go to Play's internal and closed testing tracks as they are done.
+
+| Milestone | Version | Steps | What people get |
+|---|---|---|---|
+| 1 | 1.0.0 | 0, 1, 2, 3, 4, 5 | Your loans, renewals and reminders |
+| 2 | 1.1.0 | 6, 7, 8 | Search, bookmarks and export |
+| 3 | 1.2.0 | 9, 10 | Widgets and launcher shortcuts |
+| 4 | 1.3.0 | 11, 12 | AI recommender and push refresh (needs neoneon) |
+| 5 | 1.4.0 | 13, 14, 15 | Large screens, device search, four more languages |
+
+Why this grouping:
+
+- **Milestone 1** is the smallest app that does what people use BTLB for: see every account's loans, renew them, and get reminded before they are due. A public version without reminders or with only one account would fall short of the iOS app's core. The closed test that a personal Play account needs before its first production release (12 testers for 14 days) starts after Step 1 and runs while Steps 2 to 5 are built, so it costs little extra time.
+- **Milestone 2** adds the other half of the app, finding books: catalogue search, bookmarks and their export build on each other and are useful together.
+- **Milestone 3** brings BTLB outside the app: home screen widgets, launcher shortcuts and renewing several loans at once. Device search is not in it, so these don't wait for it.
+- **Milestone 4** holds the two steps that need server work in q231950/neoneon: Play Integrity verification for the recommender and FCM for push refresh. Their paper clients share the neoneon groundwork. If neoneon isn't ready when Milestone 5 is, Milestone 5 ships first and the versions follow the release order; if only one of the two server pieces is ready, its step may move into the milestone being built.
+- **Milestone 5** completes the port: tablets and foldables, the alternate icon and debug info, device search as its own step, and Spanish, French, Turkish and Ukrainian, added once every screen exists (ADR 0012). It ends with the parity check against the inventory.
+
+## How a step ships
+
+Each step below starts with what people get, then how it is built, how it is tested and when it is done. On top of its own criteria, every step from Step 1 on reaches testers only when:
 
 - CI is green: Gradle build of `debug` and `release`, unit tests, Robolectric and Compose UI tests, Android Lint without new warnings, instrumented tests on an emulator at minSdk and at the latest API (ADR 0013, 0014).
 - The paper bindings smoke test passes on the JVM and on the emulator (the `.so` loads, `LibraryList().libraries()` returns the libraries).
-- Every new string exists in all six languages (ADR 0012).
-- New screens were checked with TalkBack, at font scale 200 % and in dark theme, and the Compose accessibility checks in the UI tests pass.
-- There is no screen, button or setting that leads nowhere or says "coming soon".
+- Every new string exists in English and German, and from Step 15 on in all six languages (ADR 0012).
+- New screens use standard Material 3 components and patterns (ADR 0002), were checked with TalkBack, at font scale 200 % and in dark theme, and the Compose accessibility checks in the UI tests pass.
+- There is no screen, button or setting that leads nowhere or says "coming soon", in testing builds too.
 - A real device was used for a manual smoke test with the demo account and, where the step touches libraries, a real account (at least one PAIA library and Bücherhallen Hamburg, if a person with such an account can test).
-- `versionCode` is raised, `versionName` set, release notes written in the six languages, the release bundle is signed (Play App Signing) and uploaded to the internal testing track, then promoted as agreed (ADR 0015, open question 4).
-- Database changes come with a Room migration and a migration test from the previous release (ADR 0007).
-- The Data safety form in Play Console is updated if the step changes what data the app handles.
+- Any API above minSdk the step needs was handled as ADR 0011 says: minSdk raised, not a reduced fallback, unless the older path gives the same experience.
+- Any paper bump in the step keeps the iOS app building and passing its tests, confirmed on a Mac (ADR 0005).
+- `versionCode` is raised, `versionName` is the milestone's version with a testing suffix (`1.0.0-beta.N`), the bundle is signed (Play App Signing), uploaded to the internal testing track and, once checked there, promoted to closed testing (ADR 0015).
+- Database changes come with a Room migration and a migration test from the previous build that reached testers (ADR 0007).
 - The Status column of this plan's step list is updated.
+
+## How a milestone ships
+
+A milestone goes to production when all its steps are done and:
+
+- Its last build has been on closed testing long enough for testers to use it day to day (at least a few days), without open crashes or regressions. For Milestone 1 additionally: the closed test with at least 12 testers for 14 days is complete and Play has granted production access (ADR 0015).
+- An install of the previous production version (for Milestone 1: of the first testing build) upgrades to it and keeps its accounts, loans and settings.
+- Release notes, the store listing and screenshots are up to date in the app's languages.
+- The Data safety form in Play Console matches what the app now handles.
+- It is tagged `android-vX.Y.Z`, passes Play review, and is rolled out in stages while Android vitals and reports are watched; the rollout is halted if they get worse.
 
 ## Steps
 
-| Step | Ships | Status |
-|---|---|---|
-| 0 | paper builds for Android (no app release) | not started |
-| 1 | Sign in and see your loans | not started |
-| 2 | Loan details and renewal | not started |
-| 3 | Charges | not started |
-| 4 | Several accounts | not started |
-| 5 | Reminders, background refresh and the More tab | not started |
-| 6 | Catalogue search | not started |
-| 7 | Bookmarks | not started |
-| 8 | Export | not started |
-| 9 | Home screen widgets | not started |
-| 10 | Shortcuts and device search | not started |
-| 11 | AI recommender | not started |
-| 12 | Large screens, app icon, debug info and the parity check | not started |
+| Step | Milestone | Ships | Status |
+|---|---|---|---|
+| 0 | 1 | paper builds for Android (no app release) | not started |
+| 1 | 1 | Sign in and see your loans | not started |
+| 2 | 1 | Loan details and renewal | not started |
+| 3 | 1 | Charges | not started |
+| 4 | 1 | Several accounts | not started |
+| 5 | 1 | Reminders, background refresh and the More tab | not started |
+| 6 | 2 | Catalogue search | not started |
+| 7 | 2 | Bookmarks | not started |
+| 8 | 2 | Export | not started |
+| 9 | 3 | Home screen widgets | not started |
+| 10 | 3 | Launcher shortcuts and renewing several loans | not started |
+| 11 | 4 | AI recommender | not started |
+| 12 | 4 | Push refresh through neoneon | not started |
+| 13 | 5 | Large screens, app icon and debug info | not started |
+| 14 | 5 | Device search | not started |
+| 15 | 5 | Spanish, French, Turkish and Ukrainian, and the parity check | not started |
+
+## Milestone 1: Your loans, renewals and reminders (1.0.0)
 
 ### Step 0: paper builds for Android
 
@@ -175,32 +211,33 @@ Each step below starts with what people get, then how it is built, how it is tes
 - `cargo test` as before.
 - New CI job in paper: install the NDK, `make prepare-android`, `make android-release`, check that the three `.so` files exist and are 16 KB aligned (`llvm-readelf -l`), and that the Kotlin file was generated.
 - A small JVM test (Gradle project under `paper/kotlin-smoke-test/` or a script with `kotlinc`) that loads the host library through JNA and calls `LibraryList().libraries()`.
-- iOS: `make apple` and an Xcode build of BTLB on a Mac, to confirm nothing changed for iOS (the person or the iOS agent, not possible on Linux).
+- iOS: `make apple`, an Xcode build of BTLB and the iOS tests on a Mac, to confirm nothing changed for iOS (the person or the iOS agent, not possible on Linux). The submodule pointer is shared, so this is required before the bump (ADR 0005).
 
-**Done when:** the paper PR is merged with CI green, `make apple` and the iOS build were confirmed on a Mac, and the README explains the Android build.
+**Done when:** the paper PR is merged with CI green, `make apple`, the iOS build and its tests were confirmed on a Mac, and the README explains the Android build.
 
 ### Step 1: Sign in and see your loans
 
-**What people get:** the first BTLB for Android. On first launch a single screen asks for a library, username and password. After signing in, the same screen shows that account: name, library, and its loans with title, author, due date and due status ("Due in 3 days", "Overdue by 2 days"), soonest first. Pull down to update. A menu offers "Sign out", which removes the account and its password from the device. Wrong credentials, a library that is down, or no network show a clear message. Signing in with `demo`/`demo` shows a demo account, so anyone, including Play's reviewers, can try the app.
+**What people get:** the first BTLB for Android, for testers. On first launch a single screen asks for a library, username and password. After signing in, the same screen shows that account: name, library, and its loans with title, author, due date and due status ("Due in 3 days", "Overdue by 2 days"), soonest first. Pull down to update. A menu offers "Sign out", which removes the account and its password from the device. Wrong credentials, a library that is down, or no network show a clear message. Signing in with `demo`/`demo` shows a demo account, so anyone, including Play's reviewers, can try the app. The sign-in screen is also what people see after a reinstall or on a new phone, since nothing is backed up (ADR 0010).
 
 **Implementation:**
-- Gradle project in `android/` (ADR 0003): `app`, `core/model`, `core/paper`, `core/data`, `core/ui`, `core/testing`, `feature/accounts`, `feature/loans`; version catalogue `gradle/libs.versions.toml`; package `dev.neoneon.btlb` (open question 1).
+- Gradle project in `android/` (ADR 0003): `app`, `core/model`, `core/paper`, `core/data`, `core/ui`, `core/testing`, `feature/accounts`, `feature/loans`; version catalogue `gradle/libs.versions.toml`; application ID and package `dev.neoneon.btlb`.
 - `core/paper`: Gradle task that runs `make android` (or `android-release` for release builds) in `../Packages/shared/paper` and adds the generated Kotlin and `jniLibs` as generated sources (ADR 0005). JNA and kotlinx-coroutines dependencies. A `PaperGateway` interface with `signIn`, `fetchAccount`, `libraries`, and its implementation that maps paper records to `core/model` types and `PaperException` to app errors (the mapping that `PaperMapper.swift` does on iOS). paper objects are closed after use.
 - `core/model`: `Library`, `Account`, `Loan`, `DueStatus` (port of `DueStatus.swift` with its tests), due date parsing of paper's `dd.MM.yyyy` strings.
-- `core/data`: Room database with `account` and `loan` tables (ADR 0007), `AccountRepository` (sign in, refresh, sign out), credential store on Keystore and Tink (ADR 0008), `DemoAccount` (port of `LibraryCore/DemoAccount.swift`, ADR 0016).
+- `core/data`: Room database with `account` and `loan` tables (ADR 0007), `AccountRepository` (sign in, refresh, sign out), credential store on Keystore and Tink (ADR 0008), `DemoAccount` (Kotlin rewrite of `LibraryCore/DemoAccount.swift`, ADR 0016).
 - `feature/accounts`: sign-in form (library picker with the libraries enabled for login, username, password with show/hide, sign-in button with progress), account screen with loans. `feature/loans`: loan row.
-- `app`: `MainActivity`, theme (light and dark, dynamic colour off so BTLB keeps its colours, open question 11), app icon from `app-icon/`, Auto Backup rules that exclude the credential store (ADR 0010).
-- Strings for these screens in six languages, taken from the iOS catalogues where the same text exists (ADR 0012).
+- `app`: `MainActivity`, Material 3 theme (light and dark, dynamic colour on Android 12 and later with a BTLB colour scheme as fallback, ADR 0002), app icon from `app-icon/` as an adaptive icon, `android:allowBackup="false"` and no backup or data extraction rules (ADR 0010).
+- Strings for these screens in English and German, taken from the iOS catalogues where the same text exists (ADR 0012).
 - CI workflow `.github/workflows/android.yml` (ADR 0014). This is the one file outside `android/` that the port adds; it is not iOS code.
-- Play Console: app created, internal testing track, Play App Signing, store listing draft, privacy policy URL, Data safety form ("no data collected": credentials stay on the device and are sent only to the library), demo credentials in the App access section.
+- Play Console (ADR 0015): the person's existing personal developer account if Google hasn't closed it, otherwise a new personal account; app created, Play App Signing, internal and closed testing tracks, at least 12 testers recruited for the closed test, store listing draft in English and German, privacy policy URL, Data safety form ("no data collected": credentials stay on the device and are sent only to the library), demo credentials in the App access section.
 
 **Tests:**
 - Unit: `DueStatus` (all cases, like the iOS tests), date parsing, error mapping, `DemoAccount`, `AccountRepository` with a fake `PaperGateway` and an in-memory Room database, credential store round trip (Robolectric).
 - Paper integration: JVM test against the host `libpaper` for `LibraryList` and the error mapping of a failed sign-in with empty credentials (`CredentialsBadInput`, no network needed).
 - Compose UI tests with a fake gateway: sign in succeeds, wrong password, library down, no network, sign out, pull to refresh; accessibility checks on.
 - Instrumented smoke test on the emulator: the app starts, the demo account signs in and shows loans, the `.so` loads on x86_64.
+- Manual: a device-to-device transfer to a second phone (or `adb shell bmgr`) confirms that no BTLB data is copied with `allowBackup="false"` (ADR 0010).
 
-**Done when:** the common criteria above hold, a real account at a PAIA library and one at Bücherhallen Hamburg were signed in on a real device, the app was promoted beyond internal testing as agreed, and Play review accepted the release.
+**Done when:** the common criteria above hold, a real account at a PAIA library and one at Bücherhallen Hamburg were signed in on a real device, and the build is on the closed testing track with the 14-day closed test running.
 
 ### Step 2: Loan details and renewal
 
@@ -231,30 +268,34 @@ Each step below starts with what people get, then how it is built, how it is tes
 
 **Implementation:** account list, edit screen and avatar picker in `feature/accounts` (13 avatar images exported from `Packages/LibraryUI/.../Media.xcassets`); parallel refresh with structured concurrency, one failure doesn't cancel the others; last manual and automatic update dates in DataStore; Step 1's single-account screen becomes the list (sign out becomes "delete account" in the edit screen).
 
-**Tests:** repository tests for add, edit, (de)activate, delete (password removed too), parallel refresh with mixed results; launch refresh rule (older or younger than 12 hours, no active accounts); Compose tests of the list, edit and delete flows; migration test from Step 1's database version.
+**Tests:** repository tests for add, edit, (de)activate, delete (password removed too), parallel refresh with mixed results; launch refresh rule (older or younger than 12 hours, no active accounts); Compose tests of the list, edit and delete flows; migration test from Step 3's database version.
 
-**Done when:** the common criteria hold, and an install of Step 3 upgraded to Step 4 kept its account.
+**Done when:** the common criteria hold, and an install of the Step 3 build upgraded to Step 4 kept its account.
 
 ### Step 5: Reminders, background refresh and the More tab
 
-**What people get:** BTLB keeps accounts up to date in the background and reminds people before loans are due: on each of the last N days before the due date (N from 2 to 7, 3 by default), on the due date, and every day once overdue, at 6 in the morning like on iOS. Reminders for renewable loans have a "Renew" action, the due-date one also "Refresh accounts"; renewing from a notification confirms success or failure with another notification. A notification tells when a background update found changes. A bottom bar appears with "Accounts" and "More". More holds Settings (notifications on or off with a link to system settings when Android blocks them, reminder days, "accounts updated" notifications, last automatic and manual update), About (the iOS texts, supported libraries, privacy policy, "Rate BTLB"), and Open Source (licence, GitHub link, third-party licences). After a few renewals the app asks once for a Play rating, at most every 8 months.
+**What people get:** BTLB keeps accounts up to date in the background, twice a day with one update in the early morning, and reminds people before loans are due: on each of the last N days before the due date (N from 2 to 7, 3 by default), on the due date, and every day once overdue, at 6 in the morning like on iOS. Reminders for renewable loans have a "Renew" action, the due-date one also "Refresh accounts"; renewing from a notification confirms success or failure with another notification. A notification tells when a background update found changes. A navigation bar appears with "Accounts" and "More". More holds Settings (notifications on or off with a link to system settings when Android blocks them, reminder days, "accounts updated" notifications, last automatic and manual update), About (the iOS texts, supported libraries, privacy policy, a note that all data stays on this device and isn't backed up, "Rate BTLB"), and Open Source (licence, GitHub link, third-party licences). After a few renewals the app asks once for a Play rating, at most every 8 months.
 
 **Implementation (ADR 0009):**
-- `RefreshAccountsWorker`: unique periodic work (every 6 hours, needs network, open question 7), updates all active accounts through the repository, then reschedules reminders. Ports the rules of `NotificationSynchronisation.swift` and `NotificationType` into a pure `ReminderPlanner` (input: loans, settings, now; output: notifications to post).
+- `RefreshAccountsWorker`: unique periodic work every 12 hours, needs network, enqueued with an initial delay so that one run falls in the early morning, one hour before the preferred reminder hour (5 o'clock by default); re-anchored when it has drifted by more than about two hours. Updates all active accounts through the repository, then reschedules reminders. Ports the rules of `NotificationSynchronisation.swift` and `NotificationType` into a pure `ReminderPlanner` (input: loans, settings, now; output: notifications to post).
 - `ReminderWorker`: one daily unique work at the preferred hour that posts what `ReminderPlanner` says is due today; no exact alarms.
 - Notification channels (reminders, renewals, account updates), `POST_NOTIFICATIONS` request on Android 13+ when reminders are switched on, actions handled by a `BroadcastReceiver` that enqueues expedited work for renew and refresh.
 - The loan detail says when the next reminder for the loan is due, like `ExpirationNotificationView` on iOS.
-- `feature/more`: Settings, About, Open Source (OSS licences plugin or a generated list); bottom navigation in `app`; Play In-App Review.
+- `feature/more`: Settings, About, Open Source (OSS licences plugin or a generated list); Material 3 navigation bar in `app`; Play In-App Review.
 
-**Tests:** `ReminderPlanner` unit tests ported from `NotificationSchedulerTests.swift` and extended (thresholds 2 and 7, due today before and after the preferred hour, overdue, not renewable, notifications off); worker tests with `WorkManagerTestInitHelper`; receiver test for each action; settings view model tests; manual test on a device with Doze (`adb shell dumpsys deviceidle force-idle`) and with notifications denied.
+**Tests:** `ReminderPlanner` unit tests ported from `NotificationSchedulerTests.swift` and extended (thresholds 2 and 7, due today before and after the preferred hour, overdue, not renewable, notifications off); tests of the initial-delay calculation (before and after the morning time, across a daylight saving change, a changed reminder hour) and of the re-anchoring rule; worker tests with `WorkManagerTestInitHelper`; receiver test for each action; settings view model tests; manual test on a device with Doze (`adb shell dumpsys deviceidle force-idle`) and with notifications denied.
 
-**Done when:** the common criteria hold and a device left alone overnight refreshed and reminded as expected.
+**Done when:** the common criteria hold and a device left alone overnight refreshed in the early morning and reminded as expected.
+
+**Milestone 1 is done when** Steps 0 to 5 are done and "How a milestone ships" holds, including the completed 14-day closed test and production access.
+
+## Milestone 2: Search, bookmarks and export (1.1.0)
 
 ### Step 6: Catalogue search
 
-**What people get:** a "Search" tab. Search starts in the Staatsbibliothek zu Berlin; a library button switches to any library that supports search. Results load page by page while scrolling; a result opens its details with cover, all catalogue data and availability per location. The last 15 searches are offered as suggestions and can be deleted. `btlb://search?query=...` links open the search with that text. When a library can't search or something goes wrong, the screen says so.
+**What people get:** a "Search" destination in the navigation bar. Search starts in the Staatsbibliothek zu Berlin; a library button switches to any library that supports search. Results load page by page while scrolling; a result opens its details with cover, all catalogue data and availability per location. The last 15 searches are offered as suggestions and can be deleted. `btlb://search?query=...` links open the search with that text. When a library can't search or something goes wrong, the screen says so.
 
-**Implementation:** `feature/search`; `PaperGateway.search(text, nextPageUrl, library)` and `details(url, library)` through `SearchScraper` and `SearchDetailScraper` with `library_search_api(library)` (Step 0); availability status through `SearchDetailScraper.status`; search history and chosen library in DataStore (included in Auto Backup, ADR 0010); deep link intent filter.
+**Implementation:** `feature/search` with a Material 3 search bar; `PaperGateway.search(text, nextPageUrl, library)` and `details(url, library)` through `SearchScraper` and `SearchDetailScraper` with `library_search_api(library)` (Step 0); availability status through `SearchDetailScraper.status`; search history and chosen library in DataStore, on the device only (ADR 0010); deep link intent filter.
 
 **Tests:** view model tests for paging, empty, error, library change; history tests (order, de-duplication, limit 15, delete); deep link test; Compose UI tests with a fake gateway; manual searches at BERLIN (K10plus SRU), HAMBURGPUBLIC and an OPAC library.
 
@@ -262,7 +303,7 @@ Each step below starts with what people get, then how it is built, how it is tes
 
 ### Step 7: Bookmarks
 
-**What people get:** loans and search results can be bookmarked from the row, the loan detail and the result detail. A "Bookmarks" tab lists them with a filter; a bookmark opens its saved details; bookmarks are deleted by swiping or from the detail, after a confirmation. Bookmarking gives a haptic.
+**What people get:** loans and search results can be bookmarked from the row, the loan detail and the result detail. A "Bookmarks" destination lists them with a filter; a bookmark opens its saved details; bookmarks are deleted by swiping or from the detail, after a confirmation. Bookmarking gives a haptic.
 
 **Implementation:** `bookmark` and `bookmark_info` tables (the fields of Core Data `EDItem` and `InfoPair` that are used: title, author, barcode, ISBN, shelf mark, image URL, library, created date, info pairs); `feature/bookmarks`; bookmark toggles in loans and search.
 
@@ -280,77 +321,142 @@ Each step below starts with what people get, then how it is built, how it is tes
 
 **Done when:** the common criteria hold and a RIS file shared from the Android app was imported into Zotero.
 
+**Milestone 2 is done when** Steps 6 to 8 are done and "How a milestone ships" holds.
+
+## Milestone 3: Widgets and launcher shortcuts (1.2.0)
+
 ### Step 9: Home screen widgets
 
 **What people get:** BTLB widgets for the home screen in small, medium and large sizes: the next due date and the loans due soonest, "and N more", or a hint to add or activate an account. Tapping a loan opens it in the app. Widgets update after every refresh and renewal.
 
-**Implementation:** Jetpack Glance in a `widget` module (ADR 0017); widget state built from Room like `WidgetState.swift`; `GlanceAppWidget.updateAll` after refresh and renewal; responsive sizes instead of iOS's families. Lock screen widgets have no phone counterpart on Android and are not ported.
+**Implementation:** Jetpack Glance in a `widget` module (ADR 0017) with Glance's Material 3 theming; widget state built from Room like `WidgetState.swift`; `GlanceAppWidget.updateAll` after refresh and renewal; responsive sizes instead of iOS's families. Lock screen widgets have no phone counterpart on Android and are not ported.
 
 **Tests:** unit tests of the widget state (no account, inactive accounts, no loans, more loans than fit); Glance `runGlanceAppWidgetUnitTest` for each size; manual check on two launchers.
 
 **Done when:** the common criteria hold.
 
-### Step 10: Shortcuts and device search
+### Step 10: Launcher shortcuts and renewing several loans
 
-**What people get:** long-pressing the app icon offers "Search" and "Renew items". "Renew items" opens a screen listing all renewable loans across accounts; choose some, renew them together and see the result, like the iOS "Renew items" Shortcut. A hint card in the Accounts tab mentions the shortcuts, as the Siri tip does on iOS. Where the device supports it, loans can be found in the device search and open their details.
+**What people get:** long-pressing the app icon offers "Search" and "Renew items". "Renew items" opens a screen listing all renewable loans across accounts; choose some, renew them together and see the result, like the iOS "Renew items" Shortcut. A hint card in the Accounts tab mentions the shortcuts, as the Siri tip does on iOS.
 
-**Implementation (ADR 0017):** static shortcuts in `shortcuts.xml` with deep links; `feature/loans` renew-several screen reusing Step 2's renewal; AppSearch platform storage indexing loans after refresh (open question 9), deleting the index when accounts are removed.
+**Implementation (ADR 0017):** static shortcuts in `shortcuts.xml` with deep links; `feature/loans` renew-several screen reusing Step 2's renewal. Device search, planned here at first, is Step 14, so this step doesn't wait for it.
 
-**Tests:** renew-several view model (all succeed, some fail, none chosen, nothing renewable); shortcut intents resolve; AppSearch indexer unit test with a fake session.
+**Tests:** renew-several view model (all succeed, some fail, none chosen, nothing renewable); shortcut intents resolve.
 
 **Done when:** the common criteria hold.
+
+**Milestone 3 is done when** Steps 9 and 10 are done and "How a milestone ships" holds.
+
+## Milestone 4: AI recommender and push refresh (1.3.0)
+
+Both steps need server work in q231950/neoneon, outside this repository and outside paper: Play Integrity verification for Step 11 and FCM sending for Step 12. Neither step can be done before its server part is in production. If neoneon isn't ready when Milestone 5 is, Milestone 5 ships first.
 
 ### Step 11: AI recommender
 
 **What people get:** the same recommender as on iOS. Switched on in Settings, it lets people choose up to 10 bookmarks and suggests up to three books; an info screen explains it and offers to send feedback by mail.
 
 **Implementation:**
-- paper: a client for neoneon.dev's recommender API (`/btlb/recommender/challenge`, `/keys`, `/recommendations`, canonical payload as in `Packages/Bookmarks/.../Neoneon/RecommenderAPI.swift`), with attestation through a uniffi callback interface that each platform implements. The iOS app keeps its Swift client until it chooses to switch, so iOS is unaffected (ADR 0016).
+- paper: a client for neoneon.dev's recommender API (`/btlb/recommender/challenge`, `/keys`, `/recommendations`, canonical payload as in `Packages/Bookmarks/.../Neoneon/RecommenderAPI.swift`), with attestation through a uniffi callback interface that each platform implements. The iOS app keeps its Swift client until it chooses to switch, so iOS is unaffected; the bump is still checked on a Mac (ADR 0005, 0016).
 - Android: Play Integrity standard requests as the attestation; settings toggle; selection, results and info screens in `feature/bookmarks`; mail via `ACTION_SENDTO`.
-- neoneon (q231950/neoneon, outside both repositories): verify Play Integrity tokens next to App Attest. This plan can't do it; it blocks the step (open question 8).
+- neoneon (q231950/neoneon): verifies Play Integrity tokens for Android requests the way it verifies App Attest for iOS. This step depends on that server work.
+- Data safety form: bookmark titles are sent to neoneon when the recommender is used (ADR 0015).
 
-**Tests:** paper tests for the canonical payload against the shared fixture in neoneon's `docs/btlb-recommender-api.md`; Kotlin tests with a fake attestation and fake gateway; manual test against neoneon with a Play-installed build (Integrity verdicts need Play distribution).
+**Tests:** paper tests for the canonical payload against the shared fixture in neoneon's `docs/btlb-recommender-api.md`; Kotlin tests with a fake attestation and fake gateway; manual test against neoneon with a Play-installed build (Integrity verdicts need Play distribution, the internal track is enough).
 
-**Done when:** the common criteria hold and the server accepts Android requests in production.
+**Done when:** the common criteria hold and neoneon accepts Android requests in production.
 
-### Step 12: Large screens, app icon, debug info and the parity check
+### Step 12: Push refresh through neoneon
 
-**What people get:** on tablets and foldables, lists and details sit side by side. Settings gain the alternate app icon and a debug info screen with background refresh counts. Everything has been checked once more with TalkBack, Switch Access, Voice Access and the largest font.
+**What people get:** like on iOS, BTLB's server can ask the app to update accounts, so loans are fresher than the twice-daily background refresh alone makes them. Nothing changes in the app's screens; the background refresh of Step 5 keeps running.
 
-**Implementation:** Material 3 adaptive list-detail layouts for accounts, search and bookmarks; `activity-alias` with the alternative icon, switched by `PackageManager.setComponentEnabledSetting`; refresh counters in DataStore; an accessibility pass following the checklist of `Documentation/Accessibility-plan.md`, translated to Android; walk the feature inventory and mark every row of the coverage table done or not ported.
+**Implementation (ADR 0009, 0016):**
+- paper: a client that registers a push token with neoneon, with the platform (`apns`, `fcm`) as a parameter, matching what `PushNotificationManager.swift` sends today. The iOS app may keep its Swift code; the bump is checked on a Mac.
+- Android: Firebase Cloud Messaging only (no Analytics, no Crashlytics); a `FirebaseMessagingService` whose `onNewToken` registers the token through paper and whose `onMessageReceived` enqueues the refresh work for `refresh` data messages; the Firebase configuration for the app ID `dev.neoneon.btlb`.
+- neoneon (q231950/neoneon): stores FCM tokens next to APNs tokens and sends the same `refresh` pushes through FCM. This step depends on that server work.
+- Data safety form: the FCM token is sent to neoneon (ADR 0015).
 
-**Tests:** Compose tests at compact, medium and expanded widths; icon switch instrumented test; the manual accessibility checklist; screenshot tests if introduced earlier.
+**Tests:** paper tests of the registration request; Kotlin tests that a new token is registered (and retried after a failure) and that a `refresh` message enqueues the work once; manual test with a push sent from neoneon to a Play-installed build on a device with Google Play services, and a check that a device without them still refreshes through WorkManager.
+
+**Done when:** the common criteria hold and a push from neoneon in production triggered a refresh on a device.
+
+**Milestone 4 is done when** Steps 11 and 12 are done and "How a milestone ships" holds.
+
+## Milestone 5: Large screens, device search, four more languages (1.4.0)
+
+### Step 13: Large screens, app icon and debug info
+
+**What people get:** on tablets and foldables, lists and details sit side by side. Settings gain the alternate app icon and a debug info screen with background refresh counts.
+
+**Implementation:** Material 3 adaptive list-detail layouts for accounts, search and bookmarks, and a navigation rail on wide screens; `activity-alias` with the alternative icon, switched by `PackageManager.setComponentEnabledSetting`; refresh counters (periodic work and, from Step 12, pushes) in DataStore.
+
+**Tests:** Compose tests at compact, medium and expanded widths; icon switch instrumented test; screenshot tests if introduced earlier.
+
+**Done when:** the common criteria hold.
+
+### Step 14: Device search
+
+**What people get:** loans can be found in the device search, where the launcher supports it, and open their details, like Spotlight on iOS.
+
+**Implementation (ADR 0017):** AppSearch platform storage indexing loans after each refresh and renewal, deleting entries when loans go and the whole index when accounts are removed; opening a result deep-links to the loan detail. AppSearch platform storage needs API 31: following ADR 0011, minSdk is raised to 31 with this step rather than leaving older devices without it, after a look at Play Console's share of Android 9 to 11 installs and confirmation by the person.
+
+**Tests:** indexer unit test with a fake session (add, update, remove loans, remove account); deep link from a search result; manual check on a Pixel launcher.
+
+**Done when:** the common criteria hold and a loan was found in the device search on a real device.
+
+### Step 15: Spanish, French, Turkish and Ukrainian, and the parity check
+
+**What people get:** BTLB in all six languages of the iOS app. Everything has been checked once more with TalkBack, Switch Access, Voice Access and the largest font.
+
+**Implementation:** import Spanish, French, Turkish and Ukrainian from the iOS catalogues with the `android/tools/` script and translate the Android-only texts (ADR 0012); `locales_config.xml`, store listing, screenshots and release notes in the four languages; an accessibility pass following the checklist of `Documentation/Accessibility-plan.md`, translated to Android; walk the feature inventory and mark every row of the coverage table done or not ported (rows of Milestone 4 are marked as waiting for neoneon if that milestone hasn't shipped yet).
+
+**Tests:** a lint or unit check that every string resource exists in all six languages; plurals checked for Turkish and Ukrainian; a manual run through every screen in each new language, at the largest font, looking for truncated text; the manual accessibility checklist.
 
 **Done when:** the common criteria hold and every row of the coverage table is done or explained.
+
+**Milestone 5 is done when** Steps 13 to 15 are done and "How a milestone ships" holds.
 
 ## Changes to paper, by step
 
 | Step | paper change | Effect on iOS |
 |---|---|---|
-| 0 | `cdylib`; TLS per target; `openai-recommender` feature; `uniffi.toml`; `library_search_api`; `make android`; CI job | None intended; to be confirmed with `make apple` on a Mac |
-| 11 | neoneon recommender client with an attestation callback | None until iOS adopts it |
-| any | Fixes found while porting (for example error cases Android shows differently) go to paper, never into Kotlin | Bump of the shared submodule, see ADR 0005 |
+| 0 | `cdylib`; TLS per target; `openai-recommender` feature; `uniffi.toml`; `library_search_api`; `make android`; CI job | None intended; confirmed with `make apple`, an Xcode build and the iOS tests on a Mac |
+| 11 | neoneon recommender client with an attestation callback | None until iOS adopts it; build and tests checked on a Mac |
+| 12 | neoneon push token registration client (`apns`, `fcm`) | None until iOS adopts it; build and tests checked on a Mac |
+| any | Fixes found while porting (for example error cases Android shows differently) go to paper, never into Kotlin | The shared submodule pointer moves for both apps; both must build and pass their tests (ADR 0005) |
 
-## Open questions
+## Work outside this repository
 
-1. **Application ID.** Proposal: `dev.neoneon.btlb` (matches the notification and background task identifiers in the iOS code and the neoneon.dev domain). Alternative: `com.elbedev.sync`, the iOS bundle ID. It can never change once published.
-2. **Play Console account.** Which developer account publishes the app (personal or organisation)? New personal accounts must run a closed test with at least 12 testers for 14 days before they may publish to production, which affects when Step 1 can reach the public.
-3. **minSdk.** Proposal: 28 (Android 9), ADR 0011. Lower reaches a few more old devices at more test cost.
-4. **How far does each step go?** Production (staged rollout) after every step, or internal/closed testing until a certain step, for example Step 5 with reminders?
-5. **Shared submodule.** Android builds paper from the same `Packages/shared/paper` pointer as iOS (ADR 0005). Is it fine that an Android-driven bump also bumps iOS, or should Android pin its own copy? And should paper later publish an AAR instead?
-6. **Push.** iOS gets silent "refresh" pushes from the push server. Is that server still in use, and should it learn FCM? The plan uses WorkManager only.
-7. **Refresh interval.** Every 6 hours in the background is the proposal. More often costs battery and library server load.
-8. **Recommender on Android.** Can neoneon.dev accept Play Integrity verdicts (server work in q231950/neoneon)? Without it Step 11 can't ship.
-9. **Device search.** AppSearch results show only on some launchers (Pixel). Worth doing in Step 10, or leave Spotlight's counterpart out?
-10. **Languages.** All six iOS languages from Step 1 (the proposal), or English and German first?
-11. **Look.** Material 3 with BTLB's colours and icons (the proposal), or a closer copy of the iOS look?
-12. **Search history sync.** iOS syncs it through iCloud. On Android it is only restored with a backup on a new phone (ADR 0010). Good enough?
-13. **Demo account in paper?** It is ported to Kotlin (ADR 0016). Moving it into paper would share it, but changes iOS.
+- **q231950/paper:** the changes in the table above, each as its own pull request before the submodule bump.
+- **q231950/neoneon:** Play Integrity verification for recommender requests from Android (Step 11) and FCM sending plus FCM token registration (Step 12). Milestone 4 waits for both.
+- **Play Console:** developer account, closed test with at least 12 testers for 14 days, production access (Step 1, Milestone 1).
+
+## Settled questions
+
+The open questions of the first draft and the person's answers, numbered as in the pull request:
+
+1. **Application ID:** `dev.neoneon.btlb` (ADR 0003).
+2. **Play Console account:** the person's personal developer account, reused if Google hasn't closed it for inactivity, otherwise a new one; the closed test with 12 testers for 14 days is planned before the first production release (ADR 0015, Step 1, Milestone 1).
+3. **minSdk:** 28 to start; raised when a newer API gives a better experience, instead of a degraded fallback (ADR 0011, Step 14).
+4. **How far each step goes:** steps go to internal and closed testing; each milestone is a production release with a staged rollout ("Milestones", ADR 0015).
+5. **Shared submodule:** iOS and Android always build paper from the same pointer; no Android pin, no published AAR; every bump keeps both apps building and passing tests (ADR 0005).
+6. **Push:** neoneon learns FCM alongside APNs, Android registers its FCM token with neoneon, WorkManager stays for the local refresh (ADR 0009, Step 12).
+7. **Refresh interval:** every 12 hours, one run aimed at the early morning (ADR 0009, Step 5).
+8. **Recommender:** neoneon verifies Play Integrity for Android as it verifies App Attest for iOS; Step 11 depends on it (ADR 0016, 0017).
+9. **Device search:** built, as its own step, Step 14, split out of Step 10 (ADR 0017).
+10. **Languages:** English and German first; Spanish, French, Turkish and Ukrainian in Step 15 (ADR 0012).
+11. **Look:** standard Material 3, following Android's conventions, not the iOS look (ADR 0002).
+12. **Search history and backup:** no sync and no backup of anything; `android:allowBackup="false"`; after a new phone or reinstall, people add their accounts again (ADR 0010).
+13. **Demo account:** on Android too, rewritten in Kotlin in the app, not in paper (ADR 0016).
 
 ## Risks
 
 - **TLS and library servers.** With rustls and its bundled roots, servers with incomplete certificate chains fail on Android although they work on iOS. Step 0's CI and Step 1's smoke test should sign in at least once per library system; a library that fails needs a paper fix.
 - **Build time.** Every Android build compiles Rust for three ABIs. Gradle caching and a host-only debug option help; CI caches `target/`.
 - **uniffi version.** Kotlin and Swift bindings come from the same uniffi 0.29.4; upgrading uniffi means regenerating both and testing both apps.
-- **Background limits.** Android may delay or skip periodic work (Doze, app standby buckets, vendor battery savers). Reminders at the preferred hour may arrive late on some devices.
-- **Nothing was built.** All tool and API details (cargo-ndk options, Glance, AppSearch, Play policies) are from knowledge, not from a run on this machine, and need checking in the step that uses them.
+- **Shared paper pointer.** Every paper bump needs both apps green, and the iOS check needs a Mac; an Android step can wait on it, and an iOS change can wait on the Android CI.
+- **Background limits.** Android may delay or skip periodic work (Doze, app standby buckets, vendor battery savers). The morning refresh and reminders at the preferred hour may arrive late on some devices.
+- **Device-to-device transfer.** `android:allowBackup="false"` is documented not to stop device-to-device transfer for apps targeting Android 12 or later. If Step 1's check shows data being copied, keeping all data on the device needs a `dataExtractionRules` file excluding everything from device transfer, which goes back to the person (ADR 0010).
+- **Server dependencies.** Milestone 4 depends on neoneon gaining Play Integrity and FCM support, which this plan can't do.
+- **Raising minSdk.** Device search makes minSdk 31 the default (ADR 0011), which drops Android 9 to 11 devices from later updates.
+- **No backup.** People who change phones lose bookmarks and settings and must add their accounts again; the store listing and About text should say so plainly.
+- **Nothing was built.** All tool and API details (cargo-ndk options, Glance, AppSearch, FCM, Play Integrity, Play policies) are from knowledge, not from a run on this machine, and need checking in the step that uses them.

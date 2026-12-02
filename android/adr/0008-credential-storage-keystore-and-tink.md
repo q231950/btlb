@@ -14,14 +14,14 @@ The library password is needed for every account update and renewal, because pap
 
 - Passwords are encrypted with **Tink** AEAD (AES-256-GCM), whose keyset is wrapped by a master key in the **Android Keystore** (hardware-backed where available). Ciphertexts are stored in a dedicated DataStore file keyed by account ID; the account ID is the associated data.
 - The key does not require user authentication, so background refresh works after the first unlock.
-- The credential file and the keyset are **excluded from Auto Backup** and device-to-device transfer (ADR 0010): Keystore keys don't leave the device, so restored ciphertexts would be useless.
-- Deleting an account deletes its password. If decryption fails (key lost, for example after a restore), the account asks for the password again instead of failing silently.
+- The credential file and the keyset stay on the device: the app has no backup at all (ADR 0010), and Keystore keys can't leave the device anyway, so copied ciphertexts would be useless.
+- Deleting an account deletes its password. If decryption fails (key lost or invalidated by the system), the account asks for the password again instead of failing silently.
 - Passwords are never logged, never put into crash reports, and are sent only to paper.
 
 ## Consequences
 
 - Same promise as on iOS: credentials stay on the device, encrypted with a device key.
-- After a restore on a new phone, accounts come back without passwords and ask for them.
+- On a new phone or after a reinstall, nothing comes back: people add their accounts again (ADR 0010).
 - Tink is an additional dependency, maintained by Google.
 
 ## Alternatives considered

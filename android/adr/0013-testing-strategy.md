@@ -8,7 +8,7 @@ Proposed
 
 ## Context
 
-Every step of the plan must be releasable, so tests have to cover each increment. paper is tested in its own repository with `cargo test` and HTML, JSON and XML fixtures. The iOS app has XCTest unit tests in its packages and `BTLBTests`, and UI and accessibility audit tests in `BTLBUITests`. paper's network calls go to the real library servers and can't be redirected from the app.
+Every step of the plan goes to testers and every milestone to production (ADR 0015), so tests have to cover each increment. paper is tested in its own repository with `cargo test` and HTML, JSON and XML fixtures. The iOS app has XCTest unit tests in its packages and `BTLBTests`, and UI and accessibility audit tests in `BTLBUITests`. paper's network calls go to the real library servers and can't be redirected from the app.
 
 ## Decision
 
@@ -18,7 +18,7 @@ Every step of the plan must be releasable, so tests have to cover each increment
 - **Compose UI tests:** screens with fake gateways, including Compose's accessibility checks; run on Robolectric in CI and on the emulator for the instrumented suite.
 - **Instrumented tests (emulator):** start-up with the real `.so` on x86_64, demo account sign-in, Room migrations, WorkManager with `WorkManagerTestInitHelper`, Glance widget tests.
 - **Screenshot tests** (Compose Preview Screenshot Testing or Roborazzi) are optional and introduced when the visual design settles.
-- **Manual checks per step:** real device, demo account, real accounts where testers have them, TalkBack, font scale 200 %, dark theme (see "How every step ships" in the plan).
+- **Manual checks per step:** real device, demo account, real accounts where testers have them, TalkBack, font scale 200 %, dark theme (see "How a step ships" and "How a milestone ships" in the plan).
 - Coverage is not a gate; every bug fix comes with a test.
 
 ## Consequences
@@ -30,4 +30,4 @@ Every step of the plan must be releasable, so tests have to cover each increment
 ## Alternatives considered
 
 - **End-to-end tests against real libraries:** need real accounts in CI and are flaky; left to manual checks.
-- **A paper "fake library" mode for tests:** possible later (could also host the demo account, ADR 0016), but changes paper for both apps.
+- **A paper "fake library" mode for tests:** possible later, but changes paper for both apps. The demo account stays in the app (ADR 0016).

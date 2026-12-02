@@ -22,7 +22,7 @@ iOS stores accounts, libraries, loans, charges and bookmarks in Core Data (`Pack
 
 - Flows from Room drive the UI (ADR 0004).
 - Room's compile-time checked queries and migration tests replace Core Data's mapping models.
-- Search history and settings live in DataStore files that Auto Backup includes (ADR 0010).
+- The database and DataStore files stay on the device only; nothing is backed up (ADR 0010).
 
 ## Alternatives considered
 

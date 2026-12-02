@@ -4,7 +4,7 @@ Date: 2026-12-02
 
 ## Status
 
-Proposed
+Accepted
 
 ## Context
 
@@ -18,7 +18,7 @@ Everything Android lives in `android/`, a self-contained Gradle project:
 android/
   PLAN.md, README.md, adr/
   settings.gradle.kts, build.gradle.kts, gradle.properties, gradlew, gradle/libs.versions.toml
-  app/                 application, MainActivity, navigation, theme, manifest, backup rules
+  app/                 application, MainActivity, navigation, theme, manifest
   core/model/          plain Kotlin models and pure logic (due status, reminder rules, export writers)
   core/paper/          builds and wraps paper: generated bindings, jniLibs, PaperGateway
   core/data/           Room, DataStore, repositories, credential store, demo account
@@ -37,7 +37,7 @@ Modules are added when the step that needs them is built, not all in Step 1.
 
 The only file outside `android/` the port adds is `.github/workflows/android.yml` (ADR 0014). paper is used from `../Packages/shared/paper` (ADR 0005).
 
-The application ID and the root Kotlin package are `dev.neoneon.btlb` (modules use `dev.neoneon.btlb.<module>`), subject to open question 1 of the plan. The generated paper bindings use the package `dev.neoneon.paper`.
+The application ID and the root Kotlin package are `dev.neoneon.btlb` (modules use `dev.neoneon.btlb.<module>`), as the person decided. The generated paper bindings use the package `dev.neoneon.paper`.
 
 ## Consequences
 
