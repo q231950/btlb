@@ -28,7 +28,8 @@ enum UITestHooks {
     ///
     /// `reset` (`YES`) deletes the Core Data store, the UserDefaults suite, the search history, the selected search
     /// catalogue and avatar selection style, and the stored demo password before anything reads them. `seed` names a ``Seed`` to add once the store
-    /// is loaded, for example `demo`.
+    /// is loaded, for example `demo`. `search` (`stub`) swaps the search for ``StubbedSearch``. `notifications` (`authorized` or
+    /// `denied`) swaps the notification scheduler for ``StubbedNotificationScheduler``.
     typealias Key = UITestLaunch.Key
 
     /// The data that ``seedIfRequested(dataStackProvider:)`` adds. Only the demo account, it never reaches a library.
@@ -145,6 +146,163 @@ enum UITestHooks {
         }
 
         log.debug("Seeded \(seed.rawValue, privacy: .public)")
+    }
+
+    // MARK: Settings
+
+    /// Sets the settings the stubs below need, when the launch environment asks for one of them.
+    ///
+    /// Call it at the start of launching, after ``resetIfRequested()`` and before anything reads the UserDefaults.
+    static func seedSettingsIfRequested() {
+        if environment[Key.notifications] != nil {
+            // The threshold slider only shows with notifications turned on and authorized. Turned on is the registered
+            // default too, set here so the tests don't depend on it.
+            UserDefaults.suite.notificationsEnabled = true
+        }
+    }
+
+    // MARK: Search
+
+    /// The search stub when the launch environment asks for it (`BTLB_UI_TEST_SEARCH=stub`), otherwise `nil`
+    static var searchStub: StubbedSearch? {
+        guard let rawValue = environment[Key.search] else { return nil }
+        guard UITestLaunch.SearchMode(rawValue: rawValue) == .stub else {
+            log.error("Unknown search mode \(rawValue, privacy: .public)")
+            return nil
+        }
+
+        return StubbedSearch()
+    }
+
+    /// Searches made-up results instead of a library's catalogue and reaches no server.
+    /// The terms and results are the ones of `UITestLaunch.SearchStub`, which the UI tests look for.
+    struct StubbedSearch: SearchScraping, SearchResultDetailsProviding {
+
+        private typealias StubData = UITestLaunch.SearchStub
+
+        /// The `nextPageUrl` of the first page
+        private static let secondPageUrl = "stub://search/page/2"
+
+        /// The error of ``UITestLaunch/SearchStub/errorTerm``, for the "technical error" alert
+        struct SearchError: LocalizedError {
+            var errorDescription: String? { "Erfundener Fehler der Suche" }
+        }
+
+        func search(text: String, in library: LibraryCore.LibraryModel, nextPageUrl: String?) async throws -> LibraryCore.SearchResultList {
+            if text == StubData.errorTerm {
+                throw SearchError()
+            }
+
+            if text == StubData.noMatchesTerm {
+                return LibraryCore.SearchResultList(text: text, nextPageUrl: nil, resultCount: 0, items: [])
+            }
+
+            if nextPageUrl == Self.secondPageUrl {
+                // long enough for the loading row to be found and audited
+                try await Task.sleep(for: .seconds(StubData.nextPageDelaySeconds))
+
+                return LibraryCore.SearchResultList(text: text,
+                                                    nextPageUrl: nil,
+                                                    resultCount: UInt32(StubData.resultCount),
+                                                    items: (StubData.pageSize + 1...StubData.resultCount).map(item))
+            }
+
+            return LibraryCore.SearchResultList(text: text,
+                                                nextPageUrl: Self.secondPageUrl,
+                                                resultCount: UInt32(StubData.resultCount),
+                                                items: (1...StubData.pageSize).map(item))
+        }
+
+        /// A result without a cover, so no image is loaded
+        private func item(_ number: Int) -> LibraryCore.SearchResultListItem {
+            LibraryCore.SearchResultListItem(identifier: StubData.itemNumber(ofResult: number),
+                                             title: StubData.title(ofResult: number),
+                                             subtitle: StubData.author,
+                                             itemNumber: StubData.itemNumber(ofResult: number),
+                                             detailUrl: "stub://search/detail/\(number)",
+                                             coverImageUrl: nil)
+        }
+
+        /// The same detail for every result: the result's title comes from the list, the rest is made up
+        func details(for url: URL?, in library: LibraryCore.LibraryModel) async throws -> any LibraryCore.SearchResultDescribing {
+            LibraryCore.SearchResultDetail(
+                mediumTitle: nil,
+                mediumAuthor: StubData.author,
+                fullTitle: nil,
+                smallImageUrl: nil,
+                signature: "STUB 1",
+                dataEntries: [
+                    LibraryCore.DataEntry(label: "Verfasser", value: StubData.author),
+                    LibraryCore.DataEntry(label: "Verlag", value: StubData.publisher),
+                    LibraryCore.DataEntry(label: "Medienart", value: "Buch"),
+                    LibraryCore.DataEntry(label: "Signatur", value: "STUB 1"),
+                ],
+                hint: nil,
+                availability: LibraryCore.ItemAvailability(availabilities: [
+                    .available(LibraryCore.Location(name: StubData.availableBranch)),
+                    .notAvailable(LibraryCore.Location(name: StubData.onLoanBranch)),
+                    .available(LibraryCore.Location(name: StubData.otherBranch)),
+                    .unknown(LibraryCore.Location(name: StubData.unknownBranch)),
+                ])
+            )
+        }
+
+        func status(availabilities: [LibraryCore.Availability], in library: LibraryCore.LibraryModel) -> LibraryCore.AvailabilityStatus {
+            let availableCount = availabilities.filter {
+                if case .available = $0 { return true } else { return false }
+            }.count
+
+            if availableCount == 0 {
+                return .noneAvailable
+            } else if availableCount == availabilities.count {
+                return .allAvailable
+            } else {
+                return .someAvailable
+            }
+        }
+    }
+
+    // MARK: Notifications
+
+    /// The notification scheduler stub when the launch environment asks for it (`BTLB_UI_TEST_NOTIFICATIONS=authorized`
+    /// or `=denied`), otherwise `nil`
+    static var notificationSchedulerStub: StubbedNotificationScheduler? {
+        guard let rawValue = environment[Key.notifications] else { return nil }
+        guard let authorization = UITestLaunch.NotificationAuthorization(rawValue: rawValue) else {
+            log.error("Unknown notification authorization \(rawValue, privacy: .public)")
+            return nil
+        }
+
+        return StubbedNotificationScheduler(isAuthorized: authorization == .authorized)
+    }
+
+    /// Reports a fixed authorization instead of asking the system, so the system prompt never shows, and schedules nothing.
+    struct StubbedNotificationScheduler: NotificationScheduling {
+        let isAuthorized: Bool
+
+        func authorized() async -> Bool {
+            isAuthorized
+        }
+
+        func shouldScheduleNotifications(notificationsEnabled: Bool) async -> Bool {
+            isAuthorized && notificationsEnabled
+        }
+
+        func scheduleNotification(for type: NotificationType, index: Int?) async {}
+
+        func pendingNotificationTriggerDate(for barcode: String) async -> Date? {
+            nil
+        }
+
+        func hasDeliveredAccountUpdateNotification() async -> Bool {
+            false
+        }
+
+        func removeAllNotifications() async {}
+
+        func removeAllNotifications(for types: [NotificationType]) async {}
+
+        func removeStatusNotifications(for items: [RenewableItem]) async {}
     }
 }
 #endif

@@ -29,6 +29,7 @@ class EDSyncAppDelegate: NSObject, UIApplicationDelegate {
         #if DEBUG
         // before the store is loaded and anything reads the UserDefaults
         UITestHooks.resetIfRequested()
+        UITestHooks.seedSettingsIfRequested()
         #endif
 
         UNUserNotificationCenter.current().delegate = self
