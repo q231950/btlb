@@ -224,13 +224,15 @@ class AccessibilityUITestCase: XCTestCase {
     /// - Parameters:
     ///   - seed: the data to add on launch, `nil` for none
     ///   - environment: additional launch environment, for example the keys of a stub
-    func launch(seed: UITestSeed?, environment: [String: String] = [:]) {
+    ///   - resetting: whether the app deletes all data first. Pass `false` only to relaunch with the data of a launch earlier in
+    ///     the same test, for example to show the launch refresh of a seeded account.
+    func launch(seed: UITestSeed?, environment: [String: String] = [:], resetting: Bool = true) {
         if app.state != .notRunning {
             app.terminate()
         }
 
         app.launchArguments = launchArguments
-        app.launchEnvironment = launchEnvironment(seed: seed).merging(environment) { _, additional in additional }
+        app.launchEnvironment = launchEnvironment(seed: seed, resetting: resetting).merging(environment) { _, additional in additional }
         app.launch()
     }
 
@@ -244,10 +246,10 @@ class AccessibilityUITestCase: XCTestCase {
         return ["-UIPreferredContentSizeCategoryName", contentSize.rawValue]
     }
 
-    private func launchEnvironment(seed: UITestSeed?) -> [String: String] {
+    private func launchEnvironment(seed: UITestSeed?, resetting: Bool) -> [String: String] {
         var environment = [String: String]()
 
-        environment[UITestLaunchKey.reset] = "YES"
+        environment[UITestLaunchKey.reset] = resetting ? "YES" : nil
         environment[UITestLaunchKey.seed] = seed?.rawValue
         // Increase Contrast and Bold Text, which the app sets as trait overrides on its window scenes (F5)
         environment[UITestLaunchKey.traits] = AccessibilityUITestCase.configuredTraits

@@ -34,6 +34,10 @@ public enum UITestLaunch {
         /// A ``RecommenderMode``. The AI recommender is replaced by a stub that is available in the simulator, and the
         /// recommender is turned on in the settings.
         public static let recommender = "BTLB_UI_TEST_RECOMMENDER"
+
+        /// `YES` dates the latest account update back by more than 12 hours, so the app refreshes its active accounts on
+        /// launch and shows the refreshing screen. Launch without ``reset``, after a launch that seeded an account.
+        public static let staleRefresh = "BTLB_UI_TEST_STALE_REFRESH"
     }
 
     /// The values in ``Key/traits``

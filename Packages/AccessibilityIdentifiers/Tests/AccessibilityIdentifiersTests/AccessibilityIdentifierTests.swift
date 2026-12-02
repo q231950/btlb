@@ -25,7 +25,7 @@ final class AccessibilityIdentifierTests: XCTestCase {
 
     func test_launchKeys_haveTheUITestPrefixAndDiffer() {
         let keys = [UITestLaunch.Key.reset, UITestLaunch.Key.seed, UITestLaunch.Key.search, UITestLaunch.Key.notifications,
-                    UITestLaunch.Key.traits, UITestLaunch.Key.signIn, UITestLaunch.Key.recommender]
+                    UITestLaunch.Key.traits, UITestLaunch.Key.signIn, UITestLaunch.Key.recommender, UITestLaunch.Key.staleRefresh]
 
         XCTAssertTrue(keys.allSatisfy { $0.hasPrefix("BTLB_UI_TEST_") })
         XCTAssertEqual(Set(keys).count, keys.count)
