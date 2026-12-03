@@ -176,7 +176,7 @@ A milestone goes to production when all its steps are done and:
 |---|---|---|---|
 | 0 | 1 | paper builds for Android (no app release) | in review (paper#25) |
 | 1 | 1 | Sign in and see your loans | done, awaiting build and testing (#74, #75, #76) |
-| 2 | 1 | Loan details and renewal | done, awaiting build and testing (#NN) |
+| 2 | 1 | Loan details and renewal | done, awaiting build and testing (#77) |
 | 3 | 1 | Charges | not started |
 | 4 | 1 | Several accounts | not started |
 | 5 | 1 | Reminders, background refresh and the More tab | not started |
