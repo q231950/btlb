@@ -3,6 +3,7 @@ package dev.neoneon.btlb.feature.accounts
 import android.content.Context
 import android.os.Build
 import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
@@ -10,10 +11,12 @@ import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.ComposeContentTestRule
 import androidx.compose.ui.test.junit4.accessibility.enableAccessibilityChecks
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeDown
@@ -22,12 +25,15 @@ import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import dev.neoneon.btlb.core.data.AccountRepository
 import dev.neoneon.btlb.core.data.database.BtlbDatabase
+import dev.neoneon.btlb.core.data.demo.DemoAccount
 import dev.neoneon.btlb.core.model.Credentials
+import dev.neoneon.btlb.core.model.Euros
 import dev.neoneon.btlb.core.model.LibraryError
 import dev.neoneon.btlb.core.paper.PaperGateway
 import dev.neoneon.btlb.core.testing.FakeCredentialStore
 import dev.neoneon.btlb.core.testing.FakePaperGateway
 import dev.neoneon.btlb.core.testing.TestData
+import dev.neoneon.btlb.core.ui.formatDueDate
 import dev.neoneon.btlb.core.ui.theme.BtlbTheme
 import dev.neoneon.btlb.feature.accounts.account.LOAN_LIST_TEST_TAG
 import kotlinx.coroutines.flow.first
@@ -43,11 +49,12 @@ import java.time.Clock
 import java.time.LocalDate
 import java.time.ZoneId
 import java.time.ZonedDateTime
+import java.util.Locale
 import dev.neoneon.btlb.core.ui.R as UiR
 
 /**
- * The sign-in form and the account screen with the fake gateway, an in-memory database and
- * Compose's accessibility checks (ADR 0013), from signing in to signing out.
+ * The sign-in form and the account screen with its loans and charges, with the fake gateway, an
+ * in-memory database and Compose's accessibility checks (ADR 0013), from signing in to signing out.
  */
 @RunWith(AndroidJUnit4::class)
 class AccountsScreensTest {
@@ -198,7 +205,106 @@ class AccountsScreensTest {
         assertTrue(credentialStore.passwords.isEmpty())
     }
 
+    // Charges
+
+    @Test
+    fun anAccountWithoutChargesShowsNoCharges() {
+        signIn(credentials)
+        waitUntilShown(hasContentDescription("Der Process", substring = true))
+
+        composeTestRule.onAllNodesWithText(string(R.string.charges)).assertCountEquals(0)
+        composeTestRule.onAllNodesWithText(string(R.string.charges_sum)).assertCountEquals(0)
+        composeTestRule
+            .onAllNodesWithText(string(R.string.charges_all_settled))
+            .assertCountEquals(0)
+    }
+
+    @Test
+    fun chargesAreShownBelowTheLoansWithWhatIsOwed() {
+        val charges = listOf(
+            TestData.charge(
+                reason = "Säumnisgebühr",
+                item = "Effi Briest",
+                date = LocalDate.of(2026, 10, 27),
+                amount = Euros(150),
+            ),
+            TestData.charge(
+                reason = "Vormerkgebühr",
+                item = "Der Process",
+                date = LocalDate.of(2026, 10, 30),
+                amount = Euros(200),
+            ),
+        )
+        gateway.addAccount(
+            library.identifier,
+            credentials,
+            TestData.account(balance = TestData.balance(charges)),
+        )
+
+        signIn(credentials)
+
+        waitUntilShown(hasContentDescription("Der Process", substring = true))
+        scrollTo(hasText(string(R.string.charges_sum)))
+        composeTestRule.onNodeWithText(string(R.string.charges)).assertIsDisplayed()
+        // Each charge is one item with its reason, item, day and amount
+        composeTestRule
+            .onNode(
+                hasText("Säumnisgebühr") and hasText("Effi Briest") and
+                    hasText(formatDueDate(LocalDate.of(2026, 10, 27), locale)) and
+                    hasText(Euros(150).format(locale)),
+            )
+            .assertIsDisplayed()
+        composeTestRule
+            .onNode(hasText("Vormerkgebühr") and hasText(Euros(200).format(locale)))
+            .assertIsDisplayed()
+        composeTestRule
+            .onNode(hasText(string(R.string.charges_sum)) and hasText(Euros(350).format(locale)))
+            .assertIsDisplayed()
+    }
+
+    @Test
+    fun settledChargesSayThatNothingIsOwed() {
+        val charges = listOf(TestData.charge(reason = "Vormerkgebühr", amount = Euros.ZERO))
+        gateway.addAccount(
+            library.identifier,
+            credentials,
+            TestData.account(balance = TestData.balance(charges)),
+        )
+
+        signIn(credentials)
+
+        waitUntilShown(hasContentDescription("Der Process", substring = true))
+        scrollTo(hasText(string(R.string.charges_all_settled)))
+        composeTestRule
+            .onNodeWithText(string(R.string.charge_settled, "Vormerkgebühr"))
+            .assertIsDisplayed()
+        composeTestRule.onAllNodesWithText(string(R.string.charges_sum)).assertCountEquals(0)
+    }
+
+    @Test
+    fun theDemoAccountShowsItsCharge() {
+        signIn(Credentials(username = DemoAccount.USERNAME, password = DemoAccount.PASSWORD))
+
+        waitUntilShown(hasContentDescription("Der Process", substring = true))
+        scrollTo(hasText(string(R.string.charges_sum)))
+        composeTestRule
+            .onNode(
+                hasText("Säumnisgebühr") and hasText("Kinder- und Hausmärchen") and
+                    hasText(formatDueDate(today, locale)) and hasText(Euros(150).format(locale)),
+            )
+            .assertIsDisplayed()
+        assertTrue(gateway.signInCalls.isEmpty())
+    }
+
     // Helpers
+
+    /** The app's language, which amounts and days are formatted in */
+    private val locale: Locale get() = context.resources.configuration.locales[0]
+
+    /** Scrolls the account's list until something is shown. */
+    private fun scrollTo(matcher: SemanticsMatcher) {
+        composeTestRule.onNodeWithTag(LOAN_LIST_TEST_TAG).performScrollToNode(matcher)
+    }
 
     /** Fills in the sign-in form for Berlin and presses "Sign In". */
     private fun signIn(credentials: Credentials) {

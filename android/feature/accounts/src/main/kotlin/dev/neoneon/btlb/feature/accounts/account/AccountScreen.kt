@@ -37,6 +37,9 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import dev.neoneon.btlb.core.model.Account
+import dev.neoneon.btlb.core.model.Balance
+import dev.neoneon.btlb.core.model.Charge
+import dev.neoneon.btlb.core.model.Euros
 import dev.neoneon.btlb.core.model.Loan
 import dev.neoneon.btlb.core.model.SignedInAccount
 import dev.neoneon.btlb.core.ui.theme.BtlbTheme
@@ -50,9 +53,10 @@ import dev.neoneon.btlb.core.ui.R as UiR
 const val LOAN_LIST_TEST_TAG = "loanList"
 
 /**
- * An account with its loans, the soonest due first. Pulling the list down, or "Refresh" in the
- * menu for people who can't pull, updates the account; "Sign out" in the menu removes it after a
- * confirmation. Errors are shown in a snackbar, which TalkBack reads. Tapping a loan opens it.
+ * An account with its loans, the soonest due first, and below them its charges, if it has any.
+ * Pulling the list down, or "Refresh" in the menu for people who can't pull, updates the account;
+ * "Sign out" in the menu removes it after a confirmation. Errors are shown in a snackbar, which
+ * TalkBack reads. Tapping a loan opens it.
  *
  * @param onLoanClick opens the loan with the given ID
  */
@@ -116,6 +120,7 @@ fun AccountScreen(
         ) {
             LoanList(
                 loans = state.account.account.loans,
+                charges = state.account.account.balance?.charges.orEmpty(),
                 today = state.today,
                 onLoanClick = onLoanClick,
                 modifier = Modifier.fillMaxSize(),
@@ -175,6 +180,7 @@ private fun OverflowMenu(onRefresh: () -> Unit, onSignOut: () -> Unit) {
 @Composable
 private fun LoanList(
     loans: List<Loan>,
+    charges: List<Charge>,
     today: LocalDate,
     onLoanClick: (loanId: Long) -> Unit,
     modifier: Modifier = Modifier,
@@ -205,6 +211,7 @@ private fun LoanList(
                 HorizontalDivider()
             }
         }
+        chargesSection(charges)
     }
 }
 
@@ -223,7 +230,22 @@ private fun AccountScreenPreview() {
                     id = 1,
                     libraryIdentifier = "BERLIN",
                     username = "demo",
-                    account = Account(accountId = "demo", name = "Demo", loans = loans),
+                    account = Account(
+                        accountId = "demo",
+                        name = "Demo",
+                        loans = loans,
+                        balance = Balance(
+                            total = Euros(150),
+                            charges = listOf(
+                                Charge(
+                                    reason = "Säumnisgebühr",
+                                    item = "Kinder- und Hausmärchen",
+                                    date = today,
+                                    amount = Euros(150),
+                                ),
+                            ),
+                        ),
+                    ),
                 ),
                 libraryName = "Berlin",
                 today = today,

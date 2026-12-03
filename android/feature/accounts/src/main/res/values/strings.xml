@@ -46,6 +46,19 @@
     <!-- Android only -->
     <string name="sign_out_confirmation_message">BTLB removes this account and its password from this device. You can sign in again at any time.</string>
 
+    <!-- Charges -->
+
+    <!-- Packages/Localization, Titles: "Charges", the heading above the charges of an account -->
+    <string name="charges">Charges</string>
+    <!-- Packages/Localization, Charges: "paid text", after the reason (%1$s) of a charge that is settled -->
+    <string name="charge_settled">%1$s (settled)</string>
+    <!-- Android only: a charge for which the library gave neither a reason nor an item -->
+    <string name="charge_without_reason">Charge</string>
+    <!-- Packages/Localization, Charges: "sum text", what is owed for all charges together -->
+    <string name="charges_sum">Sum</string>
+    <!-- Packages/Localization, Charges: "zero charges text", when every charge is settled -->
+    <string name="charges_all_settled">Congratulations, there is no need to balance your account. You seem to be a well organised human being 👌</string>
+
     <!-- Errors -->
 
     <!-- A snackbar with an error's title (%1$s) and message (%2$s) -->

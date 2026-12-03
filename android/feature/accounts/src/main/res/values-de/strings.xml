@@ -24,6 +24,12 @@
     <string name="sign_out_confirmation_title">Abmelden?</string>
     <string name="sign_out_confirmation_message">BTLB entfernt dieses Konto und sein Passwort von diesem Gerät. Du kannst dich jederzeit wieder anmelden.</string>
 
+    <string name="charges">Gebühren</string>
+    <string name="charge_settled">%1$s (beglichen)</string>
+    <string name="charge_without_reason">Gebühr</string>
+    <string name="charges_sum">Summe</string>
+    <string name="charges_all_settled">Glückwunsch, es sind keinerlei Gebühren angefallen. Du scheinst ein wohl organisierter Mensch zu sein 👌</string>
+
     <string name="error_title_and_message">%1$s: %2$s</string>
     <string name="error_sign_in_failed_title">Login Fehlgeschlagen</string>
     <string name="error_incorrect_credentials">Bitte überprüfe Nutzernummer, Passwort und die ausgewählte Bibliothek.</string>
