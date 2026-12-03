@@ -71,4 +71,56 @@ class PaperErrorMappingTest {
             IllegalStateException("boom").toLibraryError(),
         )
     }
+
+    // Renewals
+
+    @Test
+    fun aRenewalTheLibraryRefusedIsRefusedWithoutAReason() {
+        assertEquals(LibraryError.RenewalRefused(reason = null), PaperException.FailedToRenew().toRenewalError())
+        assertEquals(
+            LibraryError.RenewalRefused(reason = null),
+            PaperException.MissingRenewalToken().toRenewalError(),
+        )
+    }
+
+    @Test
+    fun aRenewalRefusedWithAMessageKeepsTheLibrarysReason() {
+        assertEquals(
+            LibraryError.RenewalRefused(reason = "Verlängerung nicht möglich: vorgemerkt"),
+            PaperException.ErrorWithMessage("Verlängerung nicht möglich: vorgemerkt").toRenewalError(),
+        )
+        assertEquals(
+            LibraryError.RenewalRefused(reason = null),
+            PaperException.ErrorWithMessage(" ").toRenewalError(),
+        )
+    }
+
+    @Test
+    fun anItemThatIsNoLongerOnLoanIsNotOnLoan() {
+        assertEquals(
+            LibraryError.NotOnLoan,
+            PaperException.FailedToRenewLoanBecauseItIsNotLoaned().toRenewalError(),
+        )
+    }
+
+    @Test
+    fun otherRenewalErrorsAreMappedAsForAnyCall() {
+        assertEquals(LibraryError.IncorrectCredentials, PaperException.IncorrectCredentials().toRenewalError())
+        assertEquals(LibraryError.MissingCredentials, PaperException.CredentialsBadInput().toRenewalError())
+        assertEquals(LibraryError.NotSupported, PaperException.NotImplementedException().toRenewalError())
+        assertEquals(LibraryError.LibraryUnavailable, PaperException.LoginCurrentlyNotPossible().toRenewalError())
+        assertEquals(
+            LibraryError.Network(details = "timed out"),
+            PaperException.ReqwestException("timed out").toRenewalError(),
+        )
+        assertEquals(
+            LibraryError.Unknown(details = "FailedToParseRenewedLoan"),
+            PaperException.FailedToParseRenewedLoan().toRenewalError(),
+        )
+        assertEquals(
+            LibraryError.Unknown(details = "RenewalTokenParserFailedToParseToken"),
+            PaperException.RenewalTokenParserFailedToParseToken().toRenewalError(),
+        )
+        assertEquals(LibraryError.Unknown(details = "boom"), IllegalStateException("boom").toRenewalError())
+    }
 }

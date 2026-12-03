@@ -11,6 +11,7 @@ plugins {
 android {
     namespace = "dev.neoneon.btlb.core.paper"
     compileSdk = libs.versions.android.compileSdk.get().toInt()
+    compileSdkMinor = libs.versions.android.compileSdkMinor.get().toInt()
     ndkVersion = libs.versions.ndk.get()
 
     defaultConfig {
@@ -130,6 +131,7 @@ abstract class PaperMakeTask : DefaultTask() {
             fileSystemOperations.sync {
                 from(androidOut.resolve("kotlin"))
                 into(directory)
+                filter { line -> qualifyJnaLibrary(line) }
             }
         }
         jniLibsDirectory.orNull?.let { directory ->
@@ -138,6 +140,19 @@ abstract class PaperMakeTask : DefaultTask() {
                 into(directory)
             }
         }
+    }
+
+    /**
+     * uniffi 0.29 imports `com.sun.jna.Library`, which shadows paper's own `Library` record in the
+     * generated file (an explicit import wins over a class in the same package), so the converters
+     * for the record don't compile. This drops the import and names JNA's interface in full where
+     * the bindings extend it, so `Library` is paper's record everywhere else.
+     */
+    private fun qualifyJnaLibrary(line: String): String = when {
+        line == "import com.sun.jna.Library" -> ""
+        else -> line
+            .replace(Regex("""^(internal interface \w+ : )Library \{$"""), "$1com.sun.jna.Library {")
+            .replace("<reified Lib : Library>", "<reified Lib : com.sun.jna.Library>")
     }
 }
 

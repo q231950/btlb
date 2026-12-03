@@ -1,5 +1,5 @@
 // BTLB's Material 3 theme and the Compose parts the features share: due status texts, the
-// progress button, icons (ADR 0002, ADR 0003).
+// progress button, icons and the account avatars with their names (ADR 0002, ADR 0003).
 plugins {
     alias(libs.plugins.android.library)
     alias(libs.plugins.kotlin.compose)
@@ -8,6 +8,7 @@ plugins {
 android {
     namespace = "dev.neoneon.btlb.core.ui"
     compileSdk = libs.versions.android.compileSdk.get().toInt()
+    compileSdkMinor = libs.versions.android.compileSdkMinor.get().toInt()
 
     defaultConfig {
         minSdk = libs.versions.android.minSdk.get().toInt()
@@ -36,6 +37,8 @@ dependencies {
     api(libs.compose.foundation)
     api(libs.compose.material3)
     api(libs.compose.ui.tooling.preview)
+    // Avatars are decoded off the main thread
+    implementation(libs.kotlinx.coroutines.core)
     debugImplementation(libs.compose.ui.tooling)
 
     testImplementation(libs.junit)

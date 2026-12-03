@@ -20,6 +20,17 @@ sealed interface LibraryError {
     /** BTLB can't sign in to this library, or the library is no longer in paper's list. */
     data object NotSupported : LibraryError
 
+    /**
+     * The library didn't renew a loan, for example because it is reserved by someone else or was
+     * renewed as often as the library allows.
+     *
+     * @property reason why, in the library's words and language, if it said
+     */
+    data class RenewalRefused(val reason: String?) : LibraryError
+
+    /** A loan that was to be renewed isn't on loan to the account any more. */
+    data object NotOnLoan : LibraryError
+
     /** The library couldn't be reached, for example without a network connection. */
     data class Network(val details: String) : LibraryError
 

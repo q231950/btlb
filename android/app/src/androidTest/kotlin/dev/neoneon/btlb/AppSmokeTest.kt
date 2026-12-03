@@ -2,13 +2,16 @@ package dev.neoneon.btlb
 
 import android.os.Build
 import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.junit4.accessibility.enableAccessibilityChecks
 import androidx.compose.ui.test.junit4.v2.createEmptyComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
@@ -17,6 +20,7 @@ import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import dev.neoneon.btlb.core.data.demo.DemoAccount
 import dev.neoneon.btlb.core.paper.NativePaperGateway
+import dev.neoneon.btlb.core.ui.formatDueDate
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.runTest
@@ -27,7 +31,11 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import java.text.Collator
+import java.time.LocalDate
+import java.util.Locale
+import dev.neoneon.btlb.core.ui.R as UiR
 import dev.neoneon.btlb.feature.accounts.R as AccountsR
+import dev.neoneon.btlb.feature.loans.R as LoansR
 
 /**
  * The app as people get it, on an emulator (ADR 0013): the real libpaper, database and credential
@@ -47,13 +55,13 @@ class AppSmokeTest {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
             composeTestRule.enableAccessibilityChecks()
         }
-        signOutEverywhere()
+        deleteAllAccounts()
     }
 
     @After
     fun tearDown() {
         scenario?.close()
-        signOutEverywhere()
+        deleteAllAccounts()
     }
 
     @Test
@@ -65,9 +73,14 @@ class AppSmokeTest {
     }
 
     @Test
-    fun theAppStartsAndTheDemoAccountSignsInAndShowsItsLoans() {
+    fun theDemoAccountIsAddedShowsItsLoansAndRenewsOne() {
         val library = runBlocking { firstLibraryForLogin() }
         scenario = ActivityScenario.launch(MainActivity::class.java)
+
+        // Without accounts the list offers to add one
+        val addAccount = application.getString(AccountsR.string.add_account)
+        waitUntilShown(hasText(addAccount) and hasClickAction())
+        composeTestRule.onNode(hasText(addAccount) and hasClickAction()).performClick()
 
         val selectLibrary = application.getString(AccountsR.string.sign_in_select_library)
         waitUntilShown(hasText(selectLibrary))
@@ -85,8 +98,26 @@ class AppSmokeTest {
             )
             .performClick()
 
-        waitUntilShown(hasText("Demo"))
+        // Back in the list, the demo account under its header with its loans
+        waitUntilShown(hasText(application.getString(AccountsR.string.accounts_title)))
         waitUntilShown(hasContentDescription("Der Process", substring = true))
+        waitUntilShown(hasContentDescription("Effi Briest", substring = true))
+
+        // The loan detail, and a demo renewal, which keeps the due date (in 2 days), as on iOS
+        composeTestRule.onNodeWithContentDescription("Der Process", substring = true).performClick()
+        val renew = application.getString(LoansR.string.renewal_renew)
+        val renewButton = hasText(renew) and hasClickAction() and !hasAnyAncestor(isDialog())
+        waitUntilShown(renewButton)
+        composeTestRule.onNode(renewButton).performClick()
+        composeTestRule.onNode(hasText(renew) and hasAnyAncestor(isDialog())).performClick()
+        val dueDate = formatDueDate(
+            LocalDate.now().plusDays(2),
+            application.resources.configuration.locales[0] ?: Locale.getDefault(),
+        )
+        waitUntilShown(hasText(application.getString(LoansR.string.renewal_renewed_now_due, dueDate)))
+
+        // Back to the list
+        composeTestRule.onNodeWithContentDescription(application.getString(UiR.string.back)).performClick()
         waitUntilShown(hasContentDescription("Effi Briest", substring = true))
     }
 
@@ -101,9 +132,9 @@ class AppSmokeTest {
     }
 
     /** Starts from a device without accounts, and leaves it so. */
-    private fun signOutEverywhere() = runBlocking {
+    private fun deleteAllAccounts() = runBlocking {
         val repository = application.container.accountRepository
-        repository.observeAccounts().first().forEach { repository.signOut(it.id) }
+        repository.observeAccounts().first().forEach { repository.deleteAccount(it.id) }
     }
 
     private fun waitUntilShown(matcher: SemanticsMatcher) =

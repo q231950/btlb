@@ -11,6 +11,7 @@ import dev.neoneon.btlb.core.testing.FakeCredentialStore
 import dev.neoneon.btlb.core.testing.FakePaperGateway
 import dev.neoneon.btlb.core.testing.MainDispatcherRule
 import dev.neoneon.btlb.core.testing.TestData
+import dev.neoneon.btlb.core.testing.testAccountRepository
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.After
@@ -44,7 +45,7 @@ class SignInViewModelTest {
         database = Room.inMemoryDatabaseBuilder(context, BtlbDatabase::class.java).build()
         gateway = FakePaperGateway()
         credentialStore = FakeCredentialStore()
-        repository = AccountRepository(database.accountDao(), gateway, credentialStore)
+        repository = testAccountRepository(database.accountDao(), gateway, credentialStore)
     }
 
     @After
@@ -151,6 +152,10 @@ class SignInViewModelTest {
         assertEquals(TestData.credentials.username, stored.username)
         assertEquals(TestData.account().name, stored.account.name)
         assertEquals(listOf(TestData.credentials.password), credentialStore.passwords.values.toList())
+        // The form is left with the new account, which has an avatar and its name
+        assertEquals(stored.id, state.addedAccountId)
+        assertEquals(TestData.suggestedName(stored.avatar), stored.displayName)
+        assertTrue(stored.isActive)
     }
 
     @Test
@@ -175,6 +180,7 @@ class SignInViewModelTest {
 
         assertEquals(LibraryError.IncorrectCredentials, state.error)
         assertEquals("wrong", state.password)
+        assertNull(state.addedAccountId)
         assertTrue(repository.observeAccounts().first().isEmpty())
     }
 

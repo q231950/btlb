@@ -1,21 +1,26 @@
 package dev.neoneon.btlb.core.data.demo
 
 import dev.neoneon.btlb.core.model.Account
+import dev.neoneon.btlb.core.model.Balance
+import dev.neoneon.btlb.core.model.Charge
 import dev.neoneon.btlb.core.model.Credentials
+import dev.neoneon.btlb.core.model.Euros
 import dev.neoneon.btlb.core.model.Loan
+import dev.neoneon.btlb.core.model.LoanInfo
 import java.time.LocalDate
 
 /**
- * The demo account shows made-up loans instead of the ones of a real library account. A Kotlin
- * rewrite of `DemoAccount.swift` in the iOS `LibraryCore` package, kept in the app and not in paper
- * (ADR 0016).
+ * The demo account shows made-up loans and charges instead of the ones of a real library account.
+ * A Kotlin rewrite of `DemoAccount.swift` in the iOS `LibraryCore` package, kept in the app and not
+ * in paper (ADR 0016).
  *
  * People sign in to it at any library with the username `demo` and the password `demo`, for example
  * to try the app or to review it on Google Play. The demo account never reaches a library: it is
  * checked before paper is called, as `PaperMapper.swift` does on iOS.
  * - signing in always succeeds
- * - signing in loads the loans of [account]
- * - refreshing the demo account changes nothing, so its due dates stay the ones from signing in
+ * - signing in loads the loans and charges of [account]
+ * - refreshing the demo account and renewing its loans change nothing, so its due dates stay the
+ *   ones from signing in (renewals are answered by `AccountRepository.renew`)
  */
 object DemoAccount {
 
@@ -42,10 +47,8 @@ object DemoAccount {
         matches(username = credentials.username, password = credentials.password)
 
     /**
-     * The made-up library account with loans in every state a loan can be in.
-     *
-     * On iOS it also has a charge of 1,50 € ("Säumnisgebühr") for the overdue "Kinder- und
-     * Hausmärchen"; charges come to Android in Step 3, and the demo charge with them.
+     * The made-up library account with loans in every state a loan can be in and a charge for the
+     * overdue loan.
      *
      * @param today the day the demo account is loaded; the due dates are relative to it
      */
@@ -53,11 +56,26 @@ object DemoAccount {
         accountId = USERNAME,
         name = "Demo",
         loans = loans.map { it.toLoan(today) },
+        balance = Balance(total = Euros(150), charges = charges(today)),
     )
 
     /**
-     * A demo loan as on iOS. The shelf mark ("Signatur") and the day it was borrowed are kept for
-     * the loan details of Step 2, which add them to [Loan].
+     * The charge of `DemoAccount.swift`: 1,50 € ("Säumnisgebühr") for the overdue "Kinder- und
+     * Hausmärchen", charged today. Its total is the one iOS gives as text, `1,50 €`.
+     */
+    private fun charges(today: LocalDate): List<Charge> = listOf(
+        Charge(
+            reason = "Säumnisgebühr",
+            item = "Kinder- und Hausmärchen",
+            date = today,
+            amount = Euros(150),
+        ),
+    )
+
+    /**
+     * A demo loan as on iOS, with the same details: the shelf mark ("Signatur") and the data
+     * entries of `DemoAccount.swift`, and no cover. The day it was borrowed is kept as on iOS,
+     * though neither app shows it yet.
      */
     private class DemoLoan(
         val number: Int,
@@ -79,6 +97,13 @@ object DemoAccount {
             renewalsCount = renewalsCount,
             renewalToken = if (canRenew) "demo-renewal-token-$number" else null,
             lockedByPreorder = lockedByPreorder,
+            shelfMark = signature,
+            extraInfo = listOf(
+                LoanInfo(label = "Verfasser", value = author),
+                LoanInfo(label = "Medienart", value = "Buch"),
+                LoanInfo(label = "Standort", value = "Erwachsenenbibliothek"),
+                LoanInfo(label = "Signatur", value = signature),
+            ),
         )
     }
 

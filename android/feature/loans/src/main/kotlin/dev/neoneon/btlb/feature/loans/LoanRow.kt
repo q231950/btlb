@@ -1,5 +1,6 @@
 package dev.neoneon.btlb.feature.loans
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
@@ -9,6 +10,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import dev.neoneon.btlb.core.model.DueStatus
@@ -25,12 +27,14 @@ import java.time.LocalDate
  * 17 November 2026. Due in 3 days", so the status is never only in its colour.
  *
  * @param today the day the due status is counted from
+ * @param onClick opens the loan's details; without it the row can't be pressed
  */
 @Composable
 fun LoanRow(
     loan: Loan,
     today: LocalDate,
     modifier: Modifier = Modifier,
+    onClick: (() -> Unit)? = null,
 ) {
     val dueStatus = loan.dueDate?.let { DueStatus.of(it, today) }
     val dueDateText = loan.dueDate?.let { formattedDueDate(it) }
@@ -44,8 +48,25 @@ fun LoanRow(
         dueStatusText,
     ).joinToString(separator = ". ")
 
+    // The click goes before clearAndSetSemantics, which would otherwise clear its action too; the
+    // action is also set again, so TalkBack offers it on the row it reads as one item.
+    val clickable = if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier
     ListItem(
-        modifier = modifier.clearAndSetSemantics { contentDescription = description },
+        modifier = modifier
+            .then(clickable)
+            .clearAndSetSemantics {
+                contentDescription = description
+                if (onClick != null) {
+                    // this.onClick: the semantics action, not the parameter of the same name
+                    this.onClick(
+                        label = null,
+                        action = {
+                            onClick()
+                            true
+                        },
+                    )
+                }
+            },
         headlineContent = { Text(loan.title) },
         supportingContent = {
             Column {

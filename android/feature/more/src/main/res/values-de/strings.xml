@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="more_title">Mehr</string>
+
+    <string name="settings_title">Einstellungen</string>
+    <string name="settings_notifications_title">Mitteilungen</string>
+    <string name="settings_notifications_text">Erhalte Mitteilungen bei nahendem Ablauf von Leihfristen und anderen ausgewählten Ereignissen.</string>
+    <string name="settings_notifications_not_allowed">BTLB darf keine Mitteilungen anzeigen</string>
+    <string name="settings_notifications_not_allowed_text">Du kannst dies in den Systemeinstellungen ändern.</string>
+    <string name="settings_allow_notifications">Mitteilungen erlauben</string>
+    <string name="settings_open_system_settings">Systemeinstellungen öffnen</string>
+    <string name="settings_reminder_days_title">Mitteilungszeitpunkt</string>
+    <string name="settings_reminder_days_text">Wie viele Tage vor Ablauf einer Leihfrist soll an die Rückgabe/Verlängerung erinnert werden?</string>
+    <plurals name="settings_reminder_days_value">
+        <item quantity="one">%d Tag</item>
+        <item quantity="other">%d Tage</item>
+    </plurals>
+    <string name="settings_account_updates_title">Benachrichtigung bei Kontoaktualisierung</string>
+    <string name="settings_account_updates_text">Erhalte eine Benachrichtigung bei automatischen Aktualisierungen der Konten während sich die App im Hintergrund befindet.</string>
+    <!-- iOS has "letze", a typo -->
+    <string name="settings_last_automatic_update">Die letzte erfolgreiche Kontoaktualisierung im Hintergrund erfolgte am %s.</string>
+    <string name="settings_last_automatic_update_never">Deine Konten wurden noch nie im Hintergrund aktualisiert.</string>
+    <string name="settings_last_manual_update">Die letzte manuelle Aktualisierung passierte am %s.</string>
+    <string name="settings_last_manual_update_never">Du hast deine Konten noch nie manuell aktualisiert. Ziehe die Liste der Konten nach unten, um sie zu aktualisieren.</string>
+    <string name="settings_version">Version %s</string>
+
+    <string name="about_title">Informationen</string>
+    <string name="about_made_with_love">Mit 💖 gemacht – für dich gemacht.</string>
+    <!-- iOS's text says "im Apple App Store"; on Android it says when BTLB began -->
+    <string name="about_text">BTLB | bɪtlɪb | ist eine kleine App, die dein Bibliothekskonto mit deinem Gerät synchronisiert.\nDu kannst deine Gebühren/Entleihungen einsehen und Entleihungen verlängern.\nBTLB gibt es seit Juli 2010. Das Projekt wurde etwa ein Jahr vor seiner Veröffentlichung ins Leben gerufen und ist eine iOS Fortentwicklung von BTLB für Mac.\nDu darfst BTLB nutzen wie du möchtest, jedoch kann ich keinerlei Garantie für seine Funktionstüchtigkeit geben. Ich freue mich über jeden einzelnen Nutzer und du kannst mich bei einem Defekt gerne kontaktieren.</string>
+    <string name="about_rate">BTLB bewerten</string>
+    <string name="about_contents_title">Inhalte</string>
+    <string name="about_contents_text">BTLB ist bloß eine dünne Hülle, um den mobilen Zugang zu Stiftung Hamburger Öffentliche Bücherhallen und den Gemeinsamen Bibliotheksverbund (GBV) der Länder Bremen, Hamburg, Mecklenburg-Vorpommern, Niedersachsen, Sachsen-Anhalt, Schleswig-Holstein, Thüringen und der Stiftung Preußischer Kulturbesitz auf annehmlicher zu gestalten. Falls dir BTLB gefällt, dann gebührt die wahre Ruhm und Ehre den Bibliotheken, welche die Inhalte, die du mit BTLB einsehen kannst, mit viel Aufwand und Liebe pflegen. Ohne die Bibliotheken wäre BTLB eine leere Hülle, es ist das Herz der Bibliotheken, welches BTLB mit Leben füllt.</string>
+    <string name="about_privacy_title">Hinweis zum Datenschutz</string>
+    <string name="about_privacy_text">Diese App loggt keine Daten und keine deiner persönlichen Informationen werden an Dritte weitergegeben. Dein Nutzungsverhalten der App wird nicht getrackt.</string>
+    <string name="about_privacy_on_device">Alle deine Daten bleiben auf diesem Gerät: Konten, Entleihungen und Einstellungen werden weder synchronisiert noch gesichert. Dein Passwort geht nur an deine Bibliothek. Nach einer Neuinstallation oder auf einem neuen Telefon fügst du deine Konten wieder hinzu.</string>
+    <string name="about_privacy_policy">Datenschutzerklärung lesen</string>
+    <string name="about_libraries_title">Unterstützte Bibliotheken</string>
+    <string name="about_libraries_text">Derzeit werden die Bibliotheken der Stiftung Hamburger Öffentliche Bücherhallen und weitere im Gemeinsamen Bibliotheksverbundes (GBV) unterstützt. Bitte komme in Kontakt falls du deine Bibliothek ebenfalls mit BTLB nutzen möchtest und diese nicht gelistet ist.</string>
+    <string name="about_security_title">Sicherheitshinweis</string>
+    <string name="about_security_text">Bitte beachte, dass Daten zu den Bibliotheksservern mit dem HTTPS Verfahren verschlüsselt kommuniziert werden, falls die betreffenden Server dies unterstützen. Solltest du feststellen, dass eine Übertragung nicht per HTTPS erfolgt, obwohl dies serverseitig unterstützt wird, dann benachrichtige mich bitte.</string>
+
+    <string name="open_source_title">Open Source</string>
+    <string name="open_source_text">BTLB | bɪtlɪb | wird quelloffen entwickelt! Du kannst dir jederzeit den Code anschauen und auch verbessern! Du bist herzlich eingeladen ein Issue zu öffnen oder selbst Änderungen in Form von Codeanpassungen vorzuschlagen.\n\nEntsprechend ist diese Sektion der App der Leidenschaft und der Kreativität aller gewidmet, die zu dieser App beigetragen haben! Danke, dass ihr BTLB besser macht, als es ohne euch jemals hätte sein können 💖</string>
+    <string name="open_source_license">Lizenz</string>
+    <string name="open_source_gpl">GNU General Public License v3.0 (GPL-3.0)</string>
+    <string name="open_source_links">Links</string>
+    <string name="open_source_repository">GitHub Repository</string>
+    <string name="open_source_third_party_licenses">Lizenzen von Drittanbietern</string>
+</resources>

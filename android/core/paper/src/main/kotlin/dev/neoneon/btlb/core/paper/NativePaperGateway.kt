@@ -5,9 +5,12 @@ import dev.neoneon.btlb.core.model.Credentials
 import dev.neoneon.btlb.core.model.Library
 import dev.neoneon.btlb.core.model.LibraryError
 import dev.neoneon.btlb.core.model.LibraryException
+import dev.neoneon.btlb.core.model.Loan
+import dev.neoneon.btlb.core.model.RenewedLoan
 import dev.neoneon.paper.Configuration
 import dev.neoneon.paper.LibraryList
 import dev.neoneon.paper.LibraryScraper
+import dev.neoneon.paper.RenewalService
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -39,14 +42,7 @@ class NativePaperGateway(
 
     override suspend fun fetchAccount(libraryIdentifier: String, credentials: Credentials): Account =
         withContext(ioDispatcher) {
-            val library = LibraryList().use { it.libraryForIdentifier(libraryIdentifier) }
-                ?: throw LibraryException(LibraryError.NotSupported)
-
-            val configuration = Configuration(
-                username = credentials.username,
-                password = credentials.password,
-                apiConfiguration = library.api,
-            )
+            val configuration = configuration(libraryIdentifier, credentials)
 
             try {
                 LibraryScraper(configuration).use { scraper -> scraper.fetchAccount().toModel() }
@@ -56,4 +52,43 @@ class NativePaperGateway(
                 throw LibraryException(e.toLibraryError(), cause = e)
             }
         }
+
+    override suspend fun renew(
+        libraryIdentifier: String,
+        credentials: Credentials,
+        loan: Loan,
+    ): RenewedLoan = withContext(ioDispatcher) {
+        val configuration = configuration(libraryIdentifier, credentials)
+
+        try {
+            RenewalService().use { service ->
+                service.renew(
+                    itemNumber = loan.barcode,
+                    renewalToken = loan.renewalToken,
+                    configuration = configuration,
+                ).toRenewedLoan()
+            }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            throw LibraryException(e.toRenewalError(), cause = e)
+        }
+    }
+
+    /**
+     * paper's configuration for the account at the library, as `RenewUseCase.swift` and
+     * `PaperMapper.swift` build it.
+     *
+     * @throws LibraryException with [LibraryError.NotSupported] if the library isn't in paper's list
+     */
+    private fun configuration(libraryIdentifier: String, credentials: Credentials): Configuration {
+        val library = LibraryList().use { it.libraryForIdentifier(libraryIdentifier) }
+            ?: throw LibraryException(LibraryError.NotSupported)
+
+        return Configuration(
+            username = credentials.username,
+            password = credentials.password,
+            apiConfiguration = library.api,
+        )
+    }
 }

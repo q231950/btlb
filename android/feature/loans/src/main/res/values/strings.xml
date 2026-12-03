@@ -1,9 +1,82 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- English texts of the loans feature. Android only, as iOS shows the date with a calendar
-     symbol instead of a label (ADR 0012). -->
+<!-- English texts of the loans feature. Where the iOS app has the same text, it is taken from its
+     catalogues and the iOS key is noted; the others are Android only (ADR 0012). -->
 <resources>
-    <!-- What TalkBack says before a loan's due date, %s is the date, for example "17 November 2026" -->
+    <!-- Loan row -->
+
+    <!-- Android only, as iOS shows the date with a calendar symbol instead of a label: what TalkBack
+         says before a loan's due date, %s is the date, for example "17 November 2026" -->
     <string name="loan_due_date">Due date: %s</string>
-    <!-- A loan the library sent no due date for -->
+    <!-- Android only: a loan the library sent no due date for -->
     <string name="loan_no_due_date">No due date</string>
+
+    <!-- Loan detail -->
+
+    <!-- Packages/Localization: "Loaned until" -->
+    <string name="loan_detail_loaned_until">Loaned until</string>
+    <!-- Packages/Localization: "Prolonged" -->
+    <string name="loan_detail_renewals">Renewals</string>
+    <!-- Packages/Localization: "Reservations" -->
+    <string name="loan_detail_reservations">Reservations</string>
+    <!-- Packages/Loans: "is locked by preorder" -->
+    <string name="loan_detail_locked_by_preorder">This item is locked by preorder!</string>
+    <!-- Packages/Loans: "is not locked by preorder" -->
+    <string name="loan_detail_not_locked_by_preorder">No one has preordered this item.</string>
+    <!-- Packages/Localization: "Volume No." -->
+    <string name="loan_detail_volume">Volume No.</string>
+    <!-- Packages/Localization: "Barcode" -->
+    <string name="loan_detail_barcode">Barcode</string>
+    <!-- Packages/Localization: "Shelf Mark" -->
+    <string name="loan_detail_shelf_mark">Shelf Mark</string>
+    <!-- Android only: the loan of a detail that was opened is no longer stored, for example
+         because a refresh found it returned -->
+    <string name="loan_detail_not_found">This loan is no longer in your account.</string>
+
+    <!-- Next reminder, Packages/Localization, Loans table -->
+
+    <!-- "notification item expires today description text" -->
+    <string name="loan_detail_reminder_due_today">The item expires today – time to act.</string>
+    <!-- "notification item expires tomorrow description text" -->
+    <string name="loan_detail_reminder_due_tomorrow">The item will expire tomorrow. You\'ll be notified.</string>
+    <!-- "notification trigger date description text", %s is the day of the reminder, for example
+         "14 November 2026" -->
+    <string name="loan_detail_reminder_on">You\'ll receive a reminder about this item\'s expiration on %s.</string>
+    <!-- "notification trigger expired item", %s is the day of the next reminder -->
+    <string name="loan_detail_reminder_overdue">This item has expired. You\'ll be reminded on %s.</string>
+
+    <!-- Renewal -->
+
+    <!-- Packages/Loans: "loan detail renewal confirmation renew button title" -->
+    <string name="renewal_renew">Renew</string>
+    <!-- Packages/Loans: "loan detail renewal confirmation title" -->
+    <string name="renewal_confirmation_title">Would you like to renew this item?</string>
+    <!-- Packages/Localization, Loans table: "accessibility not renewable", capitalised as it is
+         shown instead of the Renew button -->
+    <string name="renewal_not_renewable">Not renewable</string>
+    <!-- Packages/Loans: "loan renewal announcement renewed now due %@", %s is the new due date,
+         for example "20 December 2026" -->
+    <string name="renewal_renewed_now_due">Renewed. Now due %s.</string>
+    <!-- Packages/Localization, Loans table: "accessibility renewed", as a sentence; a renewed loan
+         without a due date -->
+    <string name="renewal_renewed">Renewed.</string>
+    <!-- Packages/Loans: "loan renewal announcement failed" -->
+    <string name="renewal_failed">Renewal failed.</string>
+    <!-- Packages/BTLBIntents: "renewal intent not renewed error view hint" -->
+    <string name="renewal_failed_refused">Has the item expired already or has the maximum number of renewals been reached? Someone might as well have placed a preorder on the item.</string>
+    <!-- Android only: the library's own reason why it didn't renew, %s in the library's words -->
+    <string name="renewal_failed_library_reason">The library says: %s</string>
+    <!-- Android only -->
+    <string name="renewal_failed_not_on_loan">This item is no longer on loan to this account. Refresh the account to see its current loans.</string>
+    <!-- Android only: the library refused the stored password when renewing -->
+    <string name="renewal_failed_incorrect_credentials">The library didn\'t accept the password. Please sign out and sign in again.</string>
+    <!-- Android only: the stored password can't be decrypted any more (ADR 0008) -->
+    <string name="renewal_failed_password_unreadable">BTLB can\'t read the password of this account any more. Please sign out and sign in again.</string>
+    <!-- Android only -->
+    <string name="renewal_failed_not_supported">BTLB can\'t renew loans of this library.</string>
+    <!-- StringTables/Applicationwide: "NO_USERDATA_SERVICE_SUBTITLE" -->
+    <string name="renewal_failed_library_unavailable">Please try again later</string>
+    <!-- StringTables/Catalogue: "search_timed_out_message" -->
+    <string name="renewal_failed_no_network">Please make sure you are connected and try again.</string>
+    <!-- Packages/Accounts: "account creation error message" -->
+    <string name="renewal_failed_unknown">Something went wrong.</string>
 </resources>

@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.room3.Database
 import androidx.room3.Room
 import androidx.room3.RoomDatabase
+import androidx.room3.migration.Migration
 
 /**
  * BTLB's database (ADR 0007). It stays on the device and isn't backed up (ADR 0010).
@@ -12,8 +13,8 @@ import androidx.room3.RoomDatabase
  * reached testers; its schema is exported to `core/data/schemas/`.
  */
 @Database(
-    entities = [AccountEntity::class, LoanEntity::class],
-    version = 1,
+    entities = [AccountEntity::class, LoanEntity::class, ChargeEntity::class],
+    version = 4,
     exportSchema = true,
 )
 abstract class BtlbDatabase : RoomDatabase() {
@@ -24,9 +25,13 @@ abstract class BtlbDatabase : RoomDatabase() {
 
         private const val FILE_NAME = "btlb.db"
 
+        /** Every migration, from version 1 on (see `Migrations.kt`) */
+        val MIGRATIONS: List<Migration> = listOf(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4)
+
         /** The database in the app's files. Create it once per process. */
         fun create(context: Context): BtlbDatabase =
             Room.databaseBuilder(context.applicationContext, BtlbDatabase::class.java, FILE_NAME)
+                .addMigrations(*MIGRATIONS.toTypedArray())
                 .build()
     }
 }

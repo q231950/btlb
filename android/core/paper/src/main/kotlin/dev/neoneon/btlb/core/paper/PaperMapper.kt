@@ -1,12 +1,23 @@
 package dev.neoneon.btlb.core.paper
 
 import dev.neoneon.btlb.core.model.Account
+import dev.neoneon.btlb.core.model.Balance
+import dev.neoneon.btlb.core.model.Charge
 import dev.neoneon.btlb.core.model.DueDate
+import dev.neoneon.btlb.core.model.Euros
 import dev.neoneon.btlb.core.model.Library
 import dev.neoneon.btlb.core.model.LibraryError
 import dev.neoneon.btlb.core.model.Loan
+import dev.neoneon.btlb.core.model.LoanInfo
+import dev.neoneon.btlb.core.model.RenewedLoan
 import dev.neoneon.paper.PaperException
+import java.time.DateTimeException
+import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneId
 import dev.neoneon.paper.Account as PaperAccount
+import dev.neoneon.paper.Balance as PaperBalance
+import dev.neoneon.paper.Charge as PaperCharge
 import dev.neoneon.paper.Library as PaperLibrary
 import dev.neoneon.paper.Loan as PaperLoan
 
@@ -24,8 +35,54 @@ internal fun PaperAccount.toModel(): Account = Account(
     accountId = accountId,
     name = name,
     loans = loans.loans.map { it.toModel() },
+    balance = balance?.toModel(),
 )
 
+/**
+ * The fees of an account. The total is read like `String+CurrencyConversion.swift` reads it on
+ * iOS, see [Euros.parse].
+ */
+internal fun PaperBalance.toModel(): Balance = Balance(
+    total = Euros.parse(total),
+    charges = charges.map { it.toModel() },
+)
+
+/**
+ * A fee as `UpdateAccountUsecase.swift` stores it on iOS: the reason, the day and what is still
+ * owed (paper's `amount_owed`), and also the item the fee is for. paper has no reason for some
+ * fees: PAIA's reason falls back to the item there, Hamburg's stays empty.
+ */
+internal fun PaperCharge.toModel(): Charge = Charge(
+    reason = reason.trim(),
+    item = item.trim(),
+    date = chargeDate(timestamp),
+    amount = Euros.of(amountOwed),
+)
+
+/** The zone of the libraries, which are all in Germany */
+private val libraryZone: ZoneId = ZoneId.of("Europe/Berlin")
+
+/**
+ * The day of a fee from paper's timestamp in seconds, in the libraries' zone, `null` for `0`, which
+ * paper sends when the library gave no date. Hamburg's fees are at midnight UTC of their day, PAIA's
+ * at the moment they were charged, which can be just after midnight in Germany and still the day
+ * before in UTC. A timestamp too far off to be a day is no date either.
+ */
+internal fun chargeDate(timestamp: Long): LocalDate? {
+    if (timestamp == 0L) return null
+
+    return try {
+        Instant.ofEpochSecond(timestamp).atZone(libraryZone).toLocalDate()
+    } catch (e: DateTimeException) {
+        null
+    }
+}
+
+/**
+ * The loan with its details, as `UpdateAccountUsecase.swift` stores them on iOS: the shelf mark
+ * from the details' signature, the cover from their small image, their data entries as extra
+ * information. paper's loans have no volume, so [Loan.volume] stays empty, as on iOS.
+ */
 internal fun PaperLoan.toModel(): Loan = Loan(
     title = title,
     author = author,
@@ -35,6 +92,20 @@ internal fun PaperLoan.toModel(): Loan = Loan(
     renewalsCount = renewalsCount.toInt(),
     renewalToken = renewalToken,
     lockedByPreorder = lockedByPreorder,
+    shelfMark = details.signature?.takeIf { it.isNotBlank() },
+    volume = null,
+    coverUrl = details.smallImageUrl?.takeIf { it.isNotBlank() },
+    extraInfo = details.dataEntries.map { LoanInfo(label = it.label, value = it.value) },
+)
+
+/**
+ * What a renewal changed, as `RenewUseCase.swift` takes it from paper's renewed loan: due date,
+ * renewal count and whether the loan can be renewed again. paper's renewed loans have no details.
+ */
+internal fun PaperLoan.toRenewedLoan(): RenewedLoan = RenewedLoan(
+    dueDate = DueDate.parse(dateDue),
+    renewalsCount = renewalsCount.toInt(),
+    canRenew = canRenew,
 )
 
 /**
@@ -44,6 +115,24 @@ internal fun PaperLoan.toModel(): Loan = Loan(
 internal fun Throwable.toLibraryError(): LibraryError = when (this) {
     is PaperException -> paperErrorToLibraryError()
     else -> LibraryError.Unknown(details = message ?: javaClass.name)
+}
+
+/**
+ * The [LibraryError] for an error of paper's `RenewalService.renew`. The library's refusals become
+ * [LibraryError.RenewalRefused], with the library's reason where it gives one (PAIA's `error` of
+ * the renewed document arrives as `ErrorWithMessage`); everything else is mapped as for any call.
+ */
+internal fun Throwable.toRenewalError(): LibraryError = when (this) {
+    is PaperException.FailedToRenew,
+    is PaperException.MissingRenewalToken,
+    -> LibraryError.RenewalRefused(reason = null)
+
+    is PaperException.ErrorWithMessage ->
+        LibraryError.RenewalRefused(reason = v1.takeIf { it.isNotBlank() })
+
+    is PaperException.FailedToRenewLoanBecauseItIsNotLoaned -> LibraryError.NotOnLoan
+
+    else -> toLibraryError()
 }
 
 private fun PaperException.paperErrorToLibraryError(): LibraryError = when (this) {

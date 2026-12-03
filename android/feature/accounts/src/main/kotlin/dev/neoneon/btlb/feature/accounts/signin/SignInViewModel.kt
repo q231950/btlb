@@ -27,6 +27,7 @@ import kotlin.coroutines.cancellation.CancellationException
  * @property librariesFailed whether paper's library list couldn't be read; the form offers to try
  * again
  * @property error why the last sign-in failed, until the form is changed
+ * @property addedAccountId the ID of the account once it was added, to leave the form
  */
 data class SignInUiState(
     val libraries: List<Library> = emptyList(),
@@ -38,6 +39,7 @@ data class SignInUiState(
     val isPasswordVisible: Boolean = false,
     val isSigningIn: Boolean = false,
     val error: LibraryError? = null,
+    val addedAccountId: Long? = null,
 ) {
     /** Whether the form is complete and nothing is running, so the sign-in button can be pressed */
     val canSignIn: Boolean
@@ -49,12 +51,13 @@ data class SignInUiState(
         "SignInUiState(libraries=${libraries.size}, isLoadingLibraries=$isLoadingLibraries, " +
             "librariesFailed=$librariesFailed, selectedLibrary=${selectedLibrary?.identifier}, " +
             "username=$username, password=***, isPasswordVisible=$isPasswordVisible, " +
-            "isSigningIn=$isSigningIn, error=$error)"
+            "isSigningIn=$isSigningIn, error=$error, addedAccountId=$addedAccountId)"
 }
 
 /**
- * The sign-in form: a library, a username and a password (ADR 0004). Signing in stores the account
- * through [AccountRepository]; the app then shows it, as it follows the stored accounts.
+ * The sign-in form: a library, a username and a password (ADR 0004). Signing in adds the account
+ * through [AccountRepository], with a random avatar and its name; the list then shows it, as it
+ * follows the stored accounts.
  *
  * The counterpart of `SignInViewModel.swift` in the iOS `Accounts` package.
  */
@@ -108,7 +111,7 @@ class SignInViewModel(
 
     /**
      * Signs in with what the form holds. On success the username and password are cleared from the
-     * form, so they don't stay in memory or come back after signing out; on failure
+     * form, so they don't stay in memory, and [SignInUiState.addedAccountId] is set; on failure
      * [SignInUiState.error] says why.
      */
     fun signIn() {
@@ -121,9 +124,10 @@ class SignInViewModel(
             val credentials =
                 Credentials(username = state.username.trim(), password = state.password)
             try {
-                accountRepository.signIn(library.identifier, credentials)
+                val id = accountRepository.addAccount(library.identifier, credentials)
                 _uiState.update {
                     it.copy(
+                        addedAccountId = id,
                         username = "",
                         password = "",
                         isPasswordVisible = false,
