@@ -12,6 +12,8 @@ import dev.neoneon.btlb.core.data.AccountRepository
 import dev.neoneon.btlb.core.data.credentials.CredentialStore
 import dev.neoneon.btlb.core.data.credentials.TinkCredentialStore
 import dev.neoneon.btlb.core.data.database.BtlbDatabase
+import dev.neoneon.btlb.core.data.review.AppReviewStore
+import dev.neoneon.btlb.core.data.review.DataStoreAppReviewStore
 import dev.neoneon.btlb.core.data.settings.DataStorePostedReminders
 import dev.neoneon.btlb.core.data.settings.DataStoreReminderSettings
 import dev.neoneon.btlb.core.data.settings.PostedReminders
@@ -23,9 +25,11 @@ import dev.neoneon.btlb.core.paper.PaperGateway
 import dev.neoneon.btlb.core.ui.nameRes
 import dev.neoneon.btlb.feature.accounts.AccountsDependencies
 import dev.neoneon.btlb.feature.loans.LoansDependencies
+import dev.neoneon.btlb.feature.more.MoreDependencies
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.withContext
 import java.time.Clock
 
 /**
@@ -36,6 +40,7 @@ import java.time.Clock
 class AppContainer(context: Context) :
     AccountsDependencies,
     LoansDependencies,
+    MoreDependencies,
     BackgroundDependencies {
 
     private val applicationContext = context.applicationContext
@@ -52,7 +57,7 @@ class AppContainer(context: Context) :
     }
 
     /** DataStore allows one instance per file (ADR 0007). */
-    private val updateDates: AccountUpdateDates by lazy {
+    override val updateDates: AccountUpdateDates by lazy {
         DataStoreAccountUpdateDates.create(applicationContext)
     }
 
@@ -66,11 +71,23 @@ class AppContainer(context: Context) :
         DataStorePostedReminders.create(applicationContext)
     }
 
+    /** DataStore allows one instance per file (ADR 0007). */
+    override val appReview: AppReviewStore by lazy { DataStoreAppReviewStore.create(applicationContext) }
+
     override val paperGateway: PaperGateway by lazy { NativePaperGateway() }
 
     override val clock: Clock = Clock.systemDefaultZone()
 
     override fun notificationsAllowed(): Boolean = applicationContext.canPostNotifications()
+
+    override val appVersion: String = BuildConfig.VERSION_NAME
+
+    /** Written by the AboutLibraries Gradle plugin when the app is built */
+    override suspend fun thirdPartyLibrariesJson(): String? = withContext(Dispatchers.IO) {
+        applicationContext.resources.openRawResource(R.raw.aboutlibraries)
+            .bufferedReader()
+            .use { it.readText() }
+    }
 
     override val accountRepository: AccountRepository by lazy {
         AccountRepository(

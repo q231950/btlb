@@ -28,6 +28,12 @@ coil = "3.6.3"
 navigation3 = "1.2.2"
 # The runtime of the serialization plugin, newer than the one Navigation 3 brings
 kotlinx-serialization = "1.13.0"
+# Play In-App Review (Step 5); asks for a rating where Google Play is installed, does nothing elsewhere
+play-review = "2.0.2"
+# Lists the third-party libraries and their licences when the app is built (Open Source). Only its
+# Gradle plugin: its Compose UI needs androidx.core 1.19 and compileSdk 37; the app shows the list
+# itself, without Google Play services
+aboutlibraries = "15.3.0"
 junit = "4.13.2"
 robolectric = "4.18.1"
 androidx-test-core = "1.7.0"
@@ -36,7 +42,9 @@ androidx-test-runner = "1.7.0"
 # NDK r28 or later links with 16 KB page alignment (ADR 0005); this is AGP 9.5's default NDK
 ndk = "28.2.13676358"
 android-minSdk = "28"
-android-compileSdk = "36"
+# Compose 1.13, Material 3 1.5, androidx.core 1.19, lifecycle 2.11 and Coil 3.6 need compileSdk 37.1 or later
+android-compileSdk = "37"
+android-compileSdkMinor = "1"
 android-targetSdk = "36"
 
 [libraries]
@@ -70,6 +78,7 @@ lifecycle-viewmodel-compose = { module = "androidx.lifecycle:lifecycle-viewmodel
 lifecycle-viewmodel-navigation3 = { module = "androidx.lifecycle:lifecycle-viewmodel-navigation3", version.ref = "lifecycle" }
 navigation3-runtime = { module = "androidx.navigation3:navigation3-runtime", version.ref = "navigation3" }
 navigation3-ui = { module = "androidx.navigation3:navigation3-ui", version.ref = "navigation3" }
+play-review-ktx = { module = "com.google.android.play:review-ktx", version.ref = "play-review" }
 robolectric = { module = "org.robolectric:robolectric", version.ref = "robolectric" }
 room-compiler = { module = "androidx.room3:room3-compiler", version.ref = "room" }
 room-runtime = { module = "androidx.room3:room3-runtime", version.ref = "room" }
@@ -90,3 +99,5 @@ kotlin-compose = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "ko
 kotlin-serialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlin" }
 ksp = { id = "com.google.devtools.ksp", version.ref = "ksp" }
 room = { id = "androidx.room3", version.ref = "room" }
+# Writes aboutlibraries.json into the app's raw resources for each variant (new Variant API)
+aboutlibraries = { id = "com.mikepenz.aboutlibraries.plugin.android", version.ref = "aboutlibraries" }
