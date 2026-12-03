@@ -9,6 +9,7 @@ import dev.neoneon.btlb.core.model.Account
 import dev.neoneon.btlb.core.model.Credentials
 import dev.neoneon.btlb.core.model.LibraryError
 import dev.neoneon.btlb.core.model.LibraryException
+import dev.neoneon.btlb.core.model.Loan
 import dev.neoneon.btlb.core.model.SignedInAccount
 import dev.neoneon.btlb.core.paper.PaperGateway
 import kotlinx.coroutines.NonCancellable
@@ -20,7 +21,8 @@ import java.time.LocalDate
 
 /**
  * The library accounts on this device and their loans (ADR 0004). Room is the single source of
- * truth: screens observe accounts here, and signing in and refreshing write into Room.
+ * truth: screens observe accounts and loans here, and signing in, refreshing and renewing write
+ * into Room.
  *
  * Libraries are reached only through [paperGateway]; the demo account is answered here before the
  * gateway is called, as on iOS (ADR 0016). Passwords go to [credentialStore], never into Room
@@ -103,6 +105,51 @@ class AccountRepository(
             libraryAccountId = account.accountId,
             loans = account.loans.map { it.toEntity(accountId = id) },
         )
+    }
+
+    /** The loan with the given ID, `null` while there is none, for example after a refresh */
+    fun observeLoan(id: Long): Flow<Loan?> = accountDao.observeLoan(id).map { it?.toModel() }
+
+    /**
+     * Renews the loan with the given ID at its account's library with the stored credentials, and
+     * stores the new due date, renewal count and renewability in that loan only; everything else
+     * about the loan, and every other loan, stays as it was. A due date the library sent but that
+     * can't be read keeps the old one.
+     *
+     * Renewing a loan of the demo account changes nothing, the loan keeps its due date, as on iOS
+     * (`DatabaseConnection.renew`).
+     *
+     * @return the loan as it is stored after the renewal
+     * @throws LibraryException if the library didn't renew the loan or can't be reached, with
+     * [LibraryError.NotOnLoan] if the loan isn't stored (any more), or with
+     * [LibraryError.MissingCredentials] if the password can't be read any more (ADR 0008)
+     */
+    suspend fun renew(id: Long): Loan {
+        val entity = accountDao.loanById(id) ?: throw LibraryException(LibraryError.NotOnLoan)
+        val stored = accountDao.accountById(entity.accountId)
+            ?: throw LibraryException(LibraryError.NotOnLoan)
+        val password = credentialStore.password(stored.id)
+            ?: throw LibraryException(LibraryError.MissingCredentials)
+        val credentials = Credentials(username = stored.username, password = password)
+        val loan = entity.toModel()
+
+        if (DemoAccount.matches(credentials)) return loan
+
+        val renewed = paperGateway.renew(stored.libraryIdentifier, credentials, loan)
+        val renewedLoan = loan.copy(
+            dueDate = renewed.dueDate ?: loan.dueDate,
+            renewalsCount = renewed.renewalsCount,
+            canRenew = renewed.canRenew,
+        )
+        // Changes nothing if the account was refreshed or signed out meanwhile; the library
+        // renewed the loan all the same.
+        accountDao.updateRenewedLoan(
+            id = id,
+            dueDate = renewedLoan.dueDate?.toEpochDay(),
+            renewalsCount = renewedLoan.renewalsCount,
+            canRenew = renewedLoan.canRenew,
+        )
+        return renewedLoan
     }
 
     /**

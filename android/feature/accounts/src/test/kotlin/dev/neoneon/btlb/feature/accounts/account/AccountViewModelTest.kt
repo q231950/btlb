@@ -11,6 +11,7 @@ import dev.neoneon.btlb.core.testing.FakeCredentialStore
 import dev.neoneon.btlb.core.testing.FakePaperGateway
 import dev.neoneon.btlb.core.testing.MainDispatcherRule
 import dev.neoneon.btlb.core.testing.TestData
+import dev.neoneon.btlb.core.testing.withoutIds
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
@@ -124,7 +125,9 @@ class AccountViewModelTest {
 
         viewModel.refresh()
 
-        val state = viewModel.signedIn { !it.isRefreshing && it.account.account.loans == newLoans }
+        val state = viewModel.signedIn {
+            !it.isRefreshing && it.account.account.loans.withoutIds() == newLoans
+        }
         assertNull(state.refreshError)
         assertEquals(listOf(library to credentials), gateway.fetchAccountCalls)
     }

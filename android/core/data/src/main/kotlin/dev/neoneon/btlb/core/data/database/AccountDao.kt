@@ -35,6 +35,30 @@ abstract class AccountDao {
         username: String,
     ): AccountEntity?
 
+    /** The loan with the given ID, `null` while there is none */
+    @Query("SELECT * FROM loan WHERE id = :id")
+    abstract fun observeLoan(id: Long): Flow<LoanEntity?>
+
+    @Query("SELECT * FROM loan WHERE id = :id")
+    abstract suspend fun loanById(id: Long): LoanEntity?
+
+    /**
+     * Stores what a renewal changed in the loan with the given ID, and nothing else.
+     *
+     * @return the number of loans changed, `0` if the loan is gone, for example because the account
+     * was refreshed or signed out while it was being renewed
+     */
+    @Query(
+        "UPDATE loan SET due_date = :dueDate, renewals_count = :renewalsCount, " +
+            "can_renew = :canRenew WHERE id = :id",
+    )
+    abstract suspend fun updateRenewedLoan(
+        id: Long,
+        dueDate: Long?,
+        renewalsCount: Int,
+        canRenew: Boolean,
+    ): Int
+
     /** The number of loans of all accounts */
     @Query("SELECT COUNT(*) FROM loan")
     abstract suspend fun loanCount(): Int

@@ -51,7 +51,9 @@ dependencies {
     testImplementation(libs.androidx.test.core)
     testImplementation(libs.androidx.test.ext.junit)
 
-    // The credential store with the real Android Keystore, which Robolectric doesn't have
+    // The credential store with the real Android Keystore, which Robolectric doesn't have, and
+    // the migrations with MigrationTestHelper and the schemas in schemas/
+    androidTestImplementation(libs.room.testing)
     androidTestImplementation(libs.androidx.test.runner)
     androidTestImplementation(libs.androidx.test.core)
     androidTestImplementation(libs.androidx.test.ext.junit)

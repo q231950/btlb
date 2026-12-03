@@ -9,10 +9,13 @@ import dev.neoneon.btlb.core.data.demo.DemoAccount
 import dev.neoneon.btlb.core.model.Credentials
 import dev.neoneon.btlb.core.model.LibraryError
 import dev.neoneon.btlb.core.model.LibraryException
+import dev.neoneon.btlb.core.model.LoanInfo
+import dev.neoneon.btlb.core.model.RenewedLoan
 import dev.neoneon.btlb.core.model.SignedInAccount
 import dev.neoneon.btlb.core.testing.FakeCredentialStore
 import dev.neoneon.btlb.core.testing.FakePaperGateway
 import dev.neoneon.btlb.core.testing.TestData
+import dev.neoneon.btlb.core.testing.withoutIds
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.After
@@ -80,7 +83,7 @@ class AccountRepositoryTest {
         assertEquals(credentials.username, stored?.username)
         assertEquals(account.accountId, stored?.account?.accountId)
         assertEquals(account.name, stored?.account?.name)
-        assertEquals(account.loans.toSet(), stored?.account?.loans?.toSet())
+        assertEquals(account.loans.toSet(), stored?.account?.loans?.withoutIds()?.toSet())
         assertEquals(mapOf(id to credentials.password), credentialStore.passwords)
         assertEquals(listOf(library to credentials), gateway.signInCalls)
     }
@@ -162,7 +165,7 @@ class AccountRepositoryTest {
         val idAfterSigningInAgain = repository.signIn(library, newCredentials)
 
         assertEquals(id, idAfterSigningInAgain)
-        assertEquals(listOf(newLoans), accounts().map { it.account.loans })
+        assertEquals(listOf(newLoans), accounts().map { it.account.loans.withoutIds() })
         assertEquals(mapOf(id to "new secret"), credentialStore.passwords)
     }
 
@@ -178,7 +181,10 @@ class AccountRepositoryTest {
         val hamburgId = repository.signIn(hamburg, credentials)
 
         assertNotEquals(berlinId, hamburgId)
-        assertEquals(listOf(berlinLoans, hamburgLoans), accounts().map { it.account.loans })
+        assertEquals(
+            listOf(berlinLoans, hamburgLoans),
+            accounts().map { it.account.loans.withoutIds() },
+        )
     }
 
     // Demo account
@@ -194,7 +200,7 @@ class AccountRepositoryTest {
         assertEquals("Demo", stored?.account?.name)
         assertEquals(
             DemoAccount.account(today).loans.sortedBy { it.dueDate?.toEpochDay() },
-            stored?.account?.loans,
+            stored?.account?.loans?.withoutIds(),
         )
         assertEquals(mapOf(id to DemoAccount.PASSWORD), credentialStore.passwords)
         assertTrue(gateway.signInCalls.isEmpty())
@@ -226,7 +232,7 @@ class AccountRepositoryTest {
 
         val stored = repository.observeAccount(id).first()
         assertEquals("Erika M.", stored?.account?.name)
-        assertEquals(newLoans, stored?.account?.loans)
+        assertEquals(newLoans, stored?.account?.loans?.withoutIds())
         assertEquals(listOf(library to credentials), gateway.fetchAccountCalls)
         assertEquals(newLoans.size, database.accountDao().loanCount())
     }
@@ -260,6 +266,136 @@ class AccountRepositoryTest {
 
         assertTrue(gateway.fetchAccountCalls.isEmpty())
         assertTrue(accounts().isEmpty())
+    }
+
+    // Loan details
+
+    @Test
+    fun loansAreStoredWithTheirDetails() = runTest {
+        val loan = TestData.loan(
+            barcode = "M1",
+            shelfMark = "DE 5 FON",
+            volume = "2",
+            coverUrl = "https://example.org/cover.jpg",
+            extraInfo = listOf(
+                LoanInfo(label = "Standort", value = "Erwachsenenbibliothek"),
+                LoanInfo(label = "Hinweis", value = "Mit \"Beilage\", 2 CDs"),
+            ),
+        )
+        gateway.addAccount(library, credentials, TestData.account(loans = listOf(loan)))
+
+        val id = repository.signIn(library, credentials)
+
+        val stored = repository.observeAccount(id).first()?.account?.loans?.single()
+        assertEquals(loan, stored?.copy(id = 0))
+        assertEquals(stored, stored?.id?.let { repository.observeLoan(it).first() })
+    }
+
+    @Test
+    fun aLoanThatIsGoneIsNull() = runTest {
+        assertNull(repository.observeLoan(id = 42).first())
+    }
+
+    // Renewing
+
+    @Test
+    fun renewingUpdatesOnlyThatLoan() = runTest {
+        // The same loans in two accounts, so only the loan's ID tells them apart
+        val loans = listOf(
+            TestData.loan(
+                title = "Effi Briest",
+                barcode = "M1",
+                dueDate = today,
+                renewalToken = "t1",
+                shelfMark = "DE 5 FON",
+                extraInfo = listOf(LoanInfo(label = "Standort", value = "Erwachsenenbibliothek")),
+            ),
+            TestData.loan(title = "Der Process", barcode = "M2", dueDate = today, renewalToken = "t2"),
+        )
+        val hamburg = TestData.hamburg.identifier
+        gateway.addAccount(library, credentials, TestData.account(loans = loans))
+        gateway.addAccount(hamburg, credentials, TestData.account(loans = loans))
+        val berlinId = repository.signIn(library, credentials)
+        repository.signIn(hamburg, credentials)
+        val before = accounts()
+        val effi = before.single { it.id == berlinId }.account.loans.single { it.barcode == "M1" }
+        val newDueDate = today.plusDays(28)
+        val renewal = RenewedLoan(dueDate = newDueDate, renewalsCount = 1, canRenew = false)
+        gateway.addRenewal(library, "M1", renewal)
+
+        val renewed = repository.renew(effi.id)
+
+        val expected = effi.copy(dueDate = newDueDate, renewalsCount = 1, canRenew = false)
+        assertEquals(expected, renewed)
+        assertEquals(expected, repository.observeLoan(effi.id).first())
+        val expectedAccounts = before.map { account ->
+            account.account.loans.map { if (it.id == effi.id) expected else it }
+        }
+        assertEquals(expectedAccounts, accounts().map { it.account.loans })
+        assertEquals(
+            listOf(FakePaperGateway.RenewCall(library, credentials, effi)),
+            gateway.renewCalls,
+        )
+    }
+
+    @Test
+    fun aRenewedDueDateThatCantBeReadKeepsTheOldOne() = runTest {
+        val loans = listOf(TestData.loan(barcode = "M1"))
+        gateway.addAccount(library, credentials, TestData.account(loans = loans))
+        val id = repository.signIn(library, credentials)
+        val loan = repository.observeAccount(id).first()!!.account.loans.single()
+        gateway.addRenewal(library, "M1", RenewedLoan(dueDate = null, renewalsCount = 1, canRenew = true))
+
+        val renewed = repository.renew(loan.id)
+
+        assertEquals(loan.copy(renewalsCount = 1), renewed)
+        assertEquals(loan.copy(renewalsCount = 1), repository.observeLoan(loan.id).first())
+    }
+
+    @Test
+    fun aRenewalTheLibraryRefusesKeepsTheLoan() = runTest {
+        gateway.addAccount(library, credentials, TestData.account())
+        val id = repository.signIn(library, credentials)
+        val before = repository.observeAccount(id).first()
+        val loan = before!!.account.loans.first()
+        gateway.renewError = LibraryError.RenewalRefused(reason = "vorgemerkt")
+
+        assertLibraryError(LibraryError.RenewalRefused(reason = "vorgemerkt")) { repository.renew(loan.id) }
+
+        assertEquals(before, repository.observeAccount(id).first())
+    }
+
+    @Test
+    fun renewingWithoutAPasswordAsksForIt() = runTest {
+        gateway.addAccount(library, credentials, TestData.account())
+        val id = repository.signIn(library, credentials)
+        val loan = repository.observeAccount(id).first()!!.account.loans.first()
+        credentialStore.deletePassword(id)
+
+        assertLibraryError(LibraryError.MissingCredentials) { repository.renew(loan.id) }
+
+        assertTrue(gateway.renewCalls.isEmpty())
+    }
+
+    @Test
+    fun renewingALoanThatIsGoneIsNotOnLoan() = runTest {
+        assertLibraryError(LibraryError.NotOnLoan) { repository.renew(id = 42) }
+
+        assertTrue(gateway.renewCalls.isEmpty())
+    }
+
+    @Test
+    fun renewingADemoLoanChangesNothing() = runTest {
+        val demo = Credentials(username = DemoAccount.USERNAME, password = DemoAccount.PASSWORD)
+        val id = repository.signIn(library, demo)
+        val before = repository.observeAccount(id).first()
+        val loan = before!!.account.loans.first { it.canRenew }
+
+        val renewed = repository.renew(loan.id)
+
+        assertEquals(loan, renewed)
+        assertEquals(before, repository.observeAccount(id).first())
+        assertTrue(gateway.renewCalls.isEmpty())
     }
 
     // Signing out

@@ -3,6 +3,7 @@ package dev.neoneon.btlb.core.data.demo
 import dev.neoneon.btlb.core.model.Account
 import dev.neoneon.btlb.core.model.Credentials
 import dev.neoneon.btlb.core.model.Loan
+import dev.neoneon.btlb.core.model.LoanInfo
 import java.time.LocalDate
 
 /**
@@ -15,7 +16,8 @@ import java.time.LocalDate
  * checked before paper is called, as `PaperMapper.swift` does on iOS.
  * - signing in always succeeds
  * - signing in loads the loans of [account]
- * - refreshing the demo account changes nothing, so its due dates stay the ones from signing in
+ * - refreshing the demo account and renewing its loans change nothing, so its due dates stay the
+ *   ones from signing in (renewals are answered by `AccountRepository.renew`)
  */
 object DemoAccount {
 
@@ -56,8 +58,9 @@ object DemoAccount {
     )
 
     /**
-     * A demo loan as on iOS. The shelf mark ("Signatur") and the day it was borrowed are kept for
-     * the loan details of Step 2, which add them to [Loan].
+     * A demo loan as on iOS, with the same details: the shelf mark ("Signatur") and the data
+     * entries of `DemoAccount.swift`, and no cover. The day it was borrowed is kept as on iOS,
+     * though neither app shows it yet.
      */
     private class DemoLoan(
         val number: Int,
@@ -79,6 +82,13 @@ object DemoAccount {
             renewalsCount = renewalsCount,
             renewalToken = if (canRenew) "demo-renewal-token-$number" else null,
             lockedByPreorder = lockedByPreorder,
+            shelfMark = signature,
+            extraInfo = listOf(
+                LoanInfo(label = "Verfasser", value = author),
+                LoanInfo(label = "Medienart", value = "Buch"),
+                LoanInfo(label = "Standort", value = "Erwachsenenbibliothek"),
+                LoanInfo(label = "Signatur", value = signature),
+            ),
         )
     }
 

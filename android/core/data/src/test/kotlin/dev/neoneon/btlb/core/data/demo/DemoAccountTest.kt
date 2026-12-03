@@ -1,8 +1,10 @@
 package dev.neoneon.btlb.core.data.demo
 
 import dev.neoneon.btlb.core.model.Credentials
+import dev.neoneon.btlb.core.model.LoanInfo
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.time.LocalDate
@@ -76,6 +78,23 @@ class DemoAccountTest {
         assertTrue(loans.any { it.canRenew && it.renewalToken != null })
         assertTrue(loans.any { !it.canRenew })
         assertTrue(loans.any { it.lockedByPreorder })
+    }
+
+    @Test
+    fun loansHaveTheDetailsOfTheIosDemoLoans() {
+        val loan = DemoAccount.account(today).loans.first()
+
+        assertEquals("DE 5 KAF", loan.shelfMark)
+        assertNull(loan.coverUrl)
+        assertEquals(
+            listOf(
+                LoanInfo(label = "Verfasser", value = "Franz Kafka"),
+                LoanInfo(label = "Medienart", value = "Buch"),
+                LoanInfo(label = "Standort", value = "Erwachsenenbibliothek"),
+                LoanInfo(label = "Signatur", value = "DE 5 KAF"),
+            ),
+            loan.extraInfo,
+        )
     }
 
     @Test
