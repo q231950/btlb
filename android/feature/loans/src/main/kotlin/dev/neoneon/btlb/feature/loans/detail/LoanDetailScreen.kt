@@ -345,8 +345,9 @@ private fun LoanDetails(loan: Loan, today: LocalDate, nextReminder: NextReminder
         supporting = dueStatus?.let { dueStatusText(it) },
         isSupportingUrgent = dueStatus is DueStatus.Overdue || dueStatus == DueStatus.DueToday,
     )
-    if (nextReminder != null && loan.dueDate != null) {
-        ReminderRow(text = nextReminderText(nextReminder, dueDate = loan.dueDate, today = today))
+    val dueDate = loan.dueDate
+    if (nextReminder != null && dueDate != null) {
+        ReminderRow(text = nextReminderText(nextReminder, dueDate = dueDate, today = today))
     }
     DetailRow(
         label = stringResource(R.string.loan_detail_renewals),

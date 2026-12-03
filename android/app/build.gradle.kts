@@ -13,6 +13,7 @@ plugins {
 android {
     namespace = "dev.neoneon.btlb"
     compileSdk = libs.versions.android.compileSdk.get().toInt()
+    compileSdkMinor = libs.versions.android.compileSdkMinor.get().toInt()
 
     defaultConfig {
         // Can never change once the app is on Google Play (ADR 0003)

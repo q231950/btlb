@@ -42,7 +42,9 @@ androidx-test-runner = "1.7.0"
 # NDK r28 or later links with 16 KB page alignment (ADR 0005); this is AGP 9.5's default NDK
 ndk = "28.2.13676358"
 android-minSdk = "28"
-android-compileSdk = "36"
+# Compose 1.13, Material 3 1.5, androidx.core 1.19, lifecycle 2.11 and Coil 3.6 need compileSdk 37.1 or later
+android-compileSdk = "37"
+android-compileSdkMinor = "1"
 android-targetSdk = "36"
 
 [libraries]
