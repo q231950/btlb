@@ -128,7 +128,7 @@ class AppSmokeTest {
     /** Starts from a device without accounts, and leaves it so. */
     private fun signOutEverywhere() = runBlocking {
         val repository = application.container.accountRepository
-        repository.observeAccounts().first().forEach { repository.signOut(it.id) }
+        repository.observeAccounts().first().forEach { repository.deleteAccount(it.id) }
     }
 
     private fun waitUntilShown(matcher: SemanticsMatcher) =

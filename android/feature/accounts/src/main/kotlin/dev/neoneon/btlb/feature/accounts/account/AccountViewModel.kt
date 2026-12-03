@@ -160,7 +160,7 @@ class AccountViewModel(
 
         viewModelScope.launch {
             try {
-                accountRepository.signOut(account.id)
+                accountRepository.deleteAccount(account.id)
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {

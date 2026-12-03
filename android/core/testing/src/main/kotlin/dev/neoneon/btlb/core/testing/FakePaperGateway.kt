@@ -28,6 +28,21 @@ class FakePaperGateway(
     /** When set, [signIn] and [fetchAccount] throw it as a [LibraryException] */
     var error: LibraryError? = null
 
+    /**
+     * Errors of single libraries: [signIn] and [fetchAccount] at a library in here throw its error
+     * as a [LibraryException], for example to have one of several accounts fail
+     */
+    val libraryErrors: MutableMap<String, LibraryError> = mutableMapOf()
+
+    /**
+     * Gates of single libraries: [fetchAccount] at a library in here waits for its gate before it
+     * answers, so tests can see updates while they run
+     */
+    val fetchGates: MutableMap<String, CompletableDeferred<Unit>> = mutableMapOf()
+
+    /** Called with the library's identifier when [fetchAccount] starts, before any gate */
+    var onFetchAccount: ((libraryIdentifier: String) -> Unit)? = null
+
     /** When set, [libraries] throws it, for example to act as a library list that can't be read */
     var librariesError: Exception? = null
 
@@ -80,6 +95,8 @@ class FakePaperGateway(
         credentials: Credentials,
     ): Account {
         synchronized(this) { _fetchAccountCalls += libraryIdentifier to credentials }
+        onFetchAccount?.invoke(libraryIdentifier)
+        synchronized(this) { fetchGates[libraryIdentifier] }?.await()
         return answer(libraryIdentifier, credentials)
     }
 
@@ -109,6 +126,7 @@ class FakePaperGateway(
 
     private fun answer(libraryIdentifier: String, credentials: Credentials): Account {
         error?.let { throw LibraryException(it) }
+        synchronized(this) { libraryErrors[libraryIdentifier] }?.let { throw LibraryException(it) }
         if (knownLibraries.none { it.identifier == libraryIdentifier && it.enabledForLogin }) {
             throw LibraryException(LibraryError.NotSupported)
         }

@@ -121,7 +121,7 @@ class SignInViewModel(
             val credentials =
                 Credentials(username = state.username.trim(), password = state.password)
             try {
-                accountRepository.signIn(library.identifier, credentials)
+                accountRepository.addAccount(library.identifier, credentials)
                 _uiState.update {
                     it.copy(
                         username = "",

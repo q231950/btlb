@@ -58,7 +58,7 @@ class AccountViewModelTest {
         database = Room.inMemoryDatabaseBuilder(context, BtlbDatabase::class.java).build()
         gateway = FakePaperGateway()
         credentialStore = FakeCredentialStore()
-        repository = AccountRepository(database.accountDao(), gateway, credentialStore, clock)
+        repository = testAccountRepository(database.accountDao(), gateway, credentialStore, clock)
     }
 
     @After
@@ -80,7 +80,7 @@ class AccountViewModelTest {
 
     private suspend fun signIn(): Long {
         gateway.addAccount(library, credentials, TestData.account())
-        return repository.signIn(library, credentials)
+        return repository.addAccount(library, credentials)
     }
 
     @Test

@@ -11,6 +11,7 @@ import dev.neoneon.btlb.core.testing.FakeCredentialStore
 import dev.neoneon.btlb.core.testing.FakePaperGateway
 import dev.neoneon.btlb.core.testing.MainDispatcherRule
 import dev.neoneon.btlb.core.testing.TestData
+import dev.neoneon.btlb.core.testing.testAccountRepository
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.After
@@ -44,7 +45,7 @@ class SignInViewModelTest {
         database = Room.inMemoryDatabaseBuilder(context, BtlbDatabase::class.java).build()
         gateway = FakePaperGateway()
         credentialStore = FakeCredentialStore()
-        repository = AccountRepository(database.accountDao(), gateway, credentialStore)
+        repository = testAccountRepository(database.accountDao(), gateway, credentialStore)
     }
 
     @After

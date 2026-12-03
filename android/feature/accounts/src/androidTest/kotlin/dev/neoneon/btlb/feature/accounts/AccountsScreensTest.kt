@@ -85,7 +85,7 @@ class AccountsScreensTest {
         database = Room.inMemoryDatabaseBuilder(context, BtlbDatabase::class.java).build()
         gateway = FakePaperGateway()
         credentialStore = FakeCredentialStore()
-        repository = AccountRepository(database.accountDao(), gateway, credentialStore, clock)
+        repository = testAccountRepository(database.accountDao(), gateway, credentialStore, clock)
         gateway.addAccount(library.identifier, credentials, TestData.account())
 
         val dependencies = object : AccountsDependencies {

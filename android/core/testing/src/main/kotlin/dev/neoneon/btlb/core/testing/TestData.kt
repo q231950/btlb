@@ -1,6 +1,7 @@
 package dev.neoneon.btlb.core.testing
 
 import dev.neoneon.btlb.core.model.Account
+import dev.neoneon.btlb.core.model.Avatar
 import dev.neoneon.btlb.core.model.Balance
 import dev.neoneon.btlb.core.model.Charge
 import dev.neoneon.btlb.core.model.Credentials
@@ -43,6 +44,9 @@ object TestData {
     val libraries: List<Library> = listOf(berlin, hamburg, searchOnly)
 
     val credentials = Credentials(username = "A123456789", password = "secret")
+
+    /** The name a new account gets with its avatar in tests, for example "Reading cat" */
+    fun suggestedName(avatar: Avatar): String = "Reading ${avatar.id.removePrefix("avatar-")}"
 
     fun loan(
         title: String = "Effi Briest",

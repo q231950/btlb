@@ -28,6 +28,26 @@ abstract class AccountDao {
     @Query("SELECT * FROM account WHERE id = :id")
     abstract suspend fun accountById(id: Long): AccountEntity?
 
+    /** The active accounts, in the order they were added */
+    @Query("SELECT * FROM account WHERE is_active = 1 ORDER BY id")
+    abstract suspend fun activeAccounts(): List<AccountEntity>
+
+    /**
+     * Changes what the account is called and its avatar, and nothing else.
+     *
+     * @return the number of accounts changed, `0` if the account is gone
+     */
+    @Query("UPDATE account SET display_name = :displayName, avatar = :avatar WHERE id = :id")
+    abstract suspend fun updateDecoration(id: Long, displayName: String, avatar: String): Int
+
+    /**
+     * Activates or deactivates the account, and changes nothing else.
+     *
+     * @return the number of accounts changed, `0` if the account is gone
+     */
+    @Query("UPDATE account SET is_active = :isActive WHERE id = :id")
+    abstract suspend fun updateActive(id: Long, isActive: Boolean): Int
+
     @Query(
         "SELECT * FROM account WHERE library_identifier = :libraryIdentifier AND username = :username",
     )
@@ -93,7 +113,7 @@ abstract class AccountDao {
     /**
      * Stores an account someone signed in to with its loans and charges. If the same username at
      * the same library is already stored, it is updated and its loans and charges replaced, and it
-     * keeps its ID.
+     * keeps its ID, its name and its avatar, and becomes active.
      *
      * @param loans the loans, whose [LoanEntity.accountId] is set here
      * @param charges the charges, whose [ChargeEntity.accountId] is set here
@@ -109,7 +129,14 @@ abstract class AccountDao {
         val id = if (existing == null) {
             insertAccount(account.copy(id = 0))
         } else {
-            updateAccount(account.copy(id = existing.id))
+            updateAccount(
+                account.copy(
+                    id = existing.id,
+                    displayName = existing.displayName,
+                    avatar = existing.avatar,
+                    isActive = true,
+                ),
+            )
             deleteLoans(existing.id)
             deleteCharges(existing.id)
             existing.id
@@ -143,6 +170,48 @@ abstract class AccountDao {
                 name = name,
                 libraryAccountId = libraryAccountId,
                 balanceCents = balanceCents,
+            ),
+        )
+        deleteLoans(id)
+        deleteCharges(id)
+        insertLoans(loans.map { it.copy(id = 0, accountId = id) })
+        insertCharges(charges.map { it.copy(id = 0, accountId = id) })
+        return true
+    }
+
+    /**
+     * Moves a stored account to another library or username, as edited, with what the library
+     * sent when it was signed in to there: the account is updated, made active, and its loans and
+     * charges replaced. It keeps its ID, so its password stays where it is.
+     *
+     * @param loans the new loans, whose [LoanEntity.accountId] is set here
+     * @param charges the new charges, whose [ChargeEntity.accountId] is set here
+     * @return `false` if the account isn't stored (any more); nothing is written then
+     */
+    @Transaction
+    open suspend fun updateSignIn(
+        id: Long,
+        libraryIdentifier: String,
+        username: String,
+        libraryAccountId: String,
+        name: String,
+        balanceCents: Long?,
+        displayName: String,
+        avatar: String,
+        loans: List<LoanEntity>,
+        charges: List<ChargeEntity>,
+    ): Boolean {
+        val existing = accountById(id) ?: return false
+        updateAccount(
+            existing.copy(
+                libraryIdentifier = libraryIdentifier,
+                username = username,
+                libraryAccountId = libraryAccountId,
+                name = name,
+                balanceCents = balanceCents,
+                displayName = displayName,
+                avatar = avatar,
+                isActive = true,
             ),
         )
         deleteLoans(id)

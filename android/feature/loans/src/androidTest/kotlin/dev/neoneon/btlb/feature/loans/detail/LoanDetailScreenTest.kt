@@ -24,6 +24,7 @@ import dev.neoneon.btlb.core.model.RenewedLoan
 import dev.neoneon.btlb.core.testing.FakeCredentialStore
 import dev.neoneon.btlb.core.testing.FakePaperGateway
 import dev.neoneon.btlb.core.testing.TestData
+import dev.neoneon.btlb.core.testing.testAccountRepository
 import dev.neoneon.btlb.core.ui.formatDueDate
 import dev.neoneon.btlb.core.ui.theme.BtlbTheme
 import dev.neoneon.btlb.feature.loans.LoansDependencies
@@ -75,7 +76,12 @@ class LoanDetailScreenTest {
         }
         database = Room.inMemoryDatabaseBuilder(context, BtlbDatabase::class.java).build()
         gateway = FakePaperGateway()
-        repository = AccountRepository(database.accountDao(), gateway, FakeCredentialStore(), clock)
+        repository = testAccountRepository(
+            database.accountDao(),
+            gateway,
+            FakeCredentialStore(),
+            clock,
+        )
     }
 
     @After
@@ -98,7 +104,7 @@ class LoanDetailScreenTest {
     ): Loan {
         val stored = runBlocking {
             gateway.addAccount(library, credentials, TestData.account(loans = listOf(loan)))
-            val id = repository.signIn(library, credentials)
+            val id = repository.addAccount(library, credentials)
             repository.observeAccount(id).first()!!.account.loans.single()
         }
         val dependencies = object : LoansDependencies {

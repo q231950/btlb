@@ -15,6 +15,7 @@ import dev.neoneon.btlb.core.testing.FakeCredentialStore
 import dev.neoneon.btlb.core.testing.FakePaperGateway
 import dev.neoneon.btlb.core.testing.MainDispatcherRule
 import dev.neoneon.btlb.core.testing.TestData
+import dev.neoneon.btlb.core.testing.testAccountRepository
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
@@ -61,7 +62,7 @@ class LoanDetailViewModelTest {
         database = Room.inMemoryDatabaseBuilder(context, BtlbDatabase::class.java).build()
         gateway = FakePaperGateway()
         credentialStore = FakeCredentialStore()
-        repository = AccountRepository(database.accountDao(), gateway, credentialStore, clock)
+        repository = testAccountRepository(database.accountDao(), gateway, credentialStore, clock)
     }
 
     @After
@@ -75,7 +76,7 @@ class LoanDetailViewModelTest {
         credentials: Credentials = this.credentials,
     ): Loan {
         gateway.addAccount(library, credentials, TestData.account(loans = listOf(loan)))
-        val id = repository.signIn(library, credentials)
+        val id = repository.addAccount(library, credentials)
         return repository.observeAccount(id).first()!!.account.loans.single()
     }
 
@@ -220,7 +221,7 @@ class LoanDetailViewModelTest {
     @Test
     fun aDemoLoanRenewsWithoutChange() = runTest {
         val demo = Credentials(username = DemoAccount.USERNAME, password = DemoAccount.PASSWORD)
-        val id = repository.signIn(library, demo)
+        val id = repository.addAccount(library, demo)
         val loan = repository.observeAccount(id).first()!!.account.loans.first { it.canRenew }
         val viewModel = viewModel(loan.id)
         viewModel.loaded()
