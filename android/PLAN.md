@@ -178,7 +178,7 @@ A milestone goes to production when all its steps are done and:
 | 1 | 1 | Sign in and see your loans | done, awaiting build and testing (#74, #75, #76) |
 | 2 | 1 | Loan details and renewal | done, awaiting build and testing (#77) |
 | 3 | 1 | Charges | done, awaiting build and testing (#78) |
-| 4 | 1 | Several accounts | done, awaiting build and testing (#NN) |
+| 4 | 1 | Several accounts | done, awaiting build and testing (#79) |
 | 5 | 1 | Reminders, background refresh and the More tab | not started |
 | 6 | 2 | Catalogue search | not started |
 | 7 | 2 | Bookmarks | not started |
