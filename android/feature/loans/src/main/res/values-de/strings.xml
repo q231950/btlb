@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="loan_due_date">Leihfristende: %s</string>
+    <string name="loan_no_due_date">Kein Leihfristende</string>
+
+    <string name="loan_detail_loaned_until">Entliehen bis</string>
+    <string name="loan_detail_renewals">Verlängerungen</string>
+    <string name="loan_detail_reservations">Vormerkungen</string>
+    <string name="loan_detail_locked_by_preorder">Diese Entleihung ist vorgemerkt!</string>
+    <string name="loan_detail_not_locked_by_preorder">Niemand hat diese Entleihung vorgemerkt.</string>
+    <string name="loan_detail_volume">Band Nr.</string>
+    <string name="loan_detail_barcode">Strichcode</string>
+    <string name="loan_detail_shelf_mark">Signatur</string>
+    <string name="loan_detail_not_found">Diese Entleihung ist nicht mehr in deinem Konto.</string>
+
+    <string name="loan_detail_reminder_due_today">Die Leihfrist endet heute – Zeit zu handeln.</string>
+    <string name="loan_detail_reminder_due_tomorrow">Morgen ist das Leihfristende erreicht. Du wirst dann eine Erinnerung erhalten.</string>
+    <string name="loan_detail_reminder_on">Du erhältst am %s eine Erinnerung über das Leihfristende.</string>
+    <string name="loan_detail_reminder_overdue">Die Leihfrist dieses Mediums ist abgelaufen. Du wirst am %s erneut darauf hingewiesen.</string>
+
+    <string name="renewal_renew">Verlängern</string>
+    <string name="renewal_confirmation_title">Möchtest du das Medium verlängern?</string>
+    <string name="renewal_not_renewable">Nicht verlängerbar</string>
+    <string name="renewal_renewed_now_due">Verlängert. Jetzt fällig am %s.</string>
+    <string name="renewal_renewed">Verlängert.</string>
+    <string name="renewal_failed">Verlängerung fehlgeschlagen.</string>
+    <string name="renewal_failed_refused">Ist die Leihfrist eventuell bereits überschritten oder die maximale Anzahl an Verlängerungen ist erreicht? Jemand könnte auch eine Vormerkung getätigt haben.</string>
+    <string name="renewal_failed_library_reason">Die Bibliothek sagt: %s</string>
+    <string name="renewal_failed_not_on_loan">Dieses Medium ist auf diesem Konto nicht mehr entliehen. Aktualisiere das Konto, um seine aktuellen Entleihungen zu sehen.</string>
+    <string name="renewal_failed_incorrect_credentials">Die Bibliothek hat das Passwort nicht akzeptiert. Bitte melde dich ab und wieder an.</string>
+    <string name="renewal_failed_password_unreadable">BTLB kann das Passwort dieses Kontos nicht mehr lesen. Bitte melde dich ab und wieder an.</string>
+    <string name="renewal_failed_not_supported">BTLB kann bei dieser Bibliothek keine Entleihungen verlängern.</string>
+    <string name="renewal_failed_library_unavailable">Bitte versuche es später erneut</string>
+    <string name="renewal_failed_no_network">Bitte überprüfe deine Verbindung und versuche es noch einmal.</string>
+    <string name="renewal_failed_unknown">Da ist etwas schief gelaufen.</string>
+</resources>

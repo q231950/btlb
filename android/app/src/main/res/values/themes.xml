@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The window's theme until Compose draws; BtlbTheme does the rest (ADR 0002). -->
+<resources>
+    <style name="Theme.Btlb" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/window_background</item>
+    </style>
+</resources>

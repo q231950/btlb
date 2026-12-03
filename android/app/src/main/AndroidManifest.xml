@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <!-- paper talks to the libraries -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Reminders, renewal results and account updates (ADR 0009); asked for on Android 13 and
+         later when people switch notifications on in Settings. Nothing is posted without it. -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+
+    <!-- No backup and no data extraction rules: nothing of BTLB's leaves the device (ADR 0010).
+         Whether a device-to-device transfer still copies data is checked by hand in Step 1. -->
+    <application
+        android:name=".BtlbApplication"
+        android:allowBackup="false"
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:localeConfig="@xml/locales_config"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.Btlb"
+        tools:targetApi="33">
+
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:windowSoftInputMode="adjustResize">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <!-- The buttons of reminders: Renew, Try to renew, Refresh accounts. Only BTLB's own
+             notifications reach it. -->
+        <receiver
+            android:name=".background.NotificationActionReceiver"
+            android:exported="false" />
+
+        <!-- WorkManager is initialised on first use with BtlbApplication's configuration and its
+             worker factory (ADR 0004), so its default initialiser is removed. -->
+        <provider
+            android:name="androidx.startup.InitializationProvider"
+            android:authorities="${applicationId}.androidx-startup"
+            android:exported="false"
+            tools:node="merge">
+            <meta-data
+                android:name="androidx.work.WorkManagerInitializer"
+                android:value="androidx.startup"
+                tools:node="remove" />
+        </provider>
+    </application>
+
+</manifest>

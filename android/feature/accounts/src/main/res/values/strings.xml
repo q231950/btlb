@@ -1,0 +1,159 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- English texts of the accounts feature. Where the iOS app has the same text, it is taken from its
+     catalogues and the iOS key is noted; the others are Android only (ADR 0012). -->
+<resources>
+    <!-- Sign-in form -->
+
+    <!-- Packages/Accounts: "account creation sign in title" -->
+    <string name="sign_in_title">Add Account</string>
+    <!-- Android only: the label above the chosen library -->
+    <string name="sign_in_library">Library</string>
+    <!-- Packages/Accounts: "account creation sign in library selection placeholder" -->
+    <string name="sign_in_select_library">Select Library</string>
+    <!-- Packages/Accounts: "Libraries", the title of the list of libraries -->
+    <string name="sign_in_libraries">Libraries</string>
+    <!-- Packages/Accounts: "account creation sign in username placeholder" -->
+    <string name="sign_in_username">Library Card Number</string>
+    <!-- Packages/Accounts: "account creation sign in password placeholder" -->
+    <string name="sign_in_password">Password</string>
+    <!-- Android only: the button that shows the password as text -->
+    <string name="sign_in_show_password">Show password</string>
+    <!-- Android only: the button that hides the password again -->
+    <string name="sign_in_hide_password">Hide password</string>
+    <!-- Packages/Accounts: "account creation sign in button title" -->
+    <string name="sign_in_button">Sign In</string>
+    <!-- Packages/Accounts: "account creation sign in button disabled accessibility hint", shown
+         below the button while the form is incomplete -->
+    <string name="sign_in_incomplete_hint">Select a library and enter your card number and password</string>
+    <!-- StringTables/Applicationwide: "TRY_AGAIN" -->
+    <string name="try_again">Try again</string>
+
+    <!-- Accounts with their loans -->
+
+    <!-- Packages/Localization: "overall number of loans single account long", with plurals -->
+    <plurals name="loans_count">
+        <item quantity="one">%d loan</item>
+        <item quantity="other">%d loans</item>
+    </plurals>
+    <!-- Packages/Localization: "widget no loans" -->
+    <string name="no_loans">No loans</string>
+    <!-- Android only: the menu item that updates all active accounts, for people who can't pull the list down -->
+    <string name="refresh">Refresh</string>
+
+    <!-- Accounts list -->
+
+    <!-- StringTables/Applicationwide: "ACCOUNTS", the title of the list of accounts -->
+    <string name="accounts_title">Accounts</string>
+    <!-- Packages/Accounts: "account list new account button accessibility", the button that adds an account -->
+    <string name="add_account">Add Account</string>
+    <!-- Packages/Localization: "no accounts hint text", the list without accounts -->
+    <string name="no_accounts_hint">Pretty empty here ☝️ this will change once you have setup your library account.</string>
+    <!-- Android only: what TalkBack says tapping an account's header does ("Double-tap to open account settings"); iOS says "Opens account settings" -->
+    <string name="account_header_click_label">open account settings</string>
+    <!-- Packages/Localization: "not activated copy", below the header of an inactive account -->
+    <string name="account_not_activated">not activated</string>
+    <!-- Packages/Localization: "activate account button title" -->
+    <string name="account_activate">activate</string>
+    <!-- Packages/Localization: "activating copy" -->
+    <string name="account_activating">activating…</string>
+    <!-- Packages/Localization: "activation failed copy" -->
+    <string name="account_activation_failed">Activation failed</string>
+    <!-- Packages/Localization: "activate account retry button title" -->
+    <string name="account_activate_retry">retry</string>
+    <!-- Packages/Accounts: "accounts refresh announcement updated", after all accounts were updated -->
+    <string name="refresh_announcement_updated">Accounts updated.</string>
+    <!-- Packages/Accounts: "accounts refresh announcement updated %lld loans due within %lld days", with refresh_announcement_loans (%1$s) and refresh_announcement_days (%2$s) -->
+    <string name="refresh_announcement_due_soon">Accounts updated. %1$s due within %2$s.</string>
+    <!-- Packages/LibraryUI: "An error occurred!", when one account couldn't be updated -->
+    <string name="refresh_failures_title_one">An error occurred!</string>
+    <!-- Packages/LibraryUI: "Muliple errors occurred!", when several accounts couldn't be updated -->
+    <string name="refresh_failures_title_many">Errors have occurred!</string>
+    <!-- Packages/LibraryUI: "Dismiss error" -->
+    <string name="refresh_failures_dismiss">Alright</string>
+    <!-- Packages/Accounts: "account deleted announcement %@", with the account's name -->
+    <string name="account_deleted">Account %1$s deleted.</string>
+    <!-- Packages/More: "refreshing accounts…", the screen while the app updates the accounts at launch -->
+    <string name="refreshing_accounts">refreshing accounts…</string>
+    <!-- Account settings -->
+
+    <!-- Packages/Accounts: "account detail view title" -->
+    <string name="edit_title">Account</string>
+    <!-- Packages/Accounts: "account detail account display name field title" -->
+    <string name="edit_display_name">Display Name</string>
+    <!-- Android only: below the password field, which BTLB doesn't fill in -->
+    <string name="edit_password_hint">Leave empty to keep the current password</string>
+    <!-- Packages/Accounts: "account detail account activated toggle title" -->
+    <string name="edit_active">Activated</string>
+    <!-- Packages/Accounts: "account edit activating accessibility label" -->
+    <string name="edit_activating">Signing in</string>
+    <!-- Android only: saves the changes; new credentials are signed in with first -->
+    <string name="edit_save">Save</string>
+    <!-- Packages/LibraryUI: "change avatar accessibility label" -->
+    <string name="edit_change_avatar">Change avatar</string>
+    <!-- Packages/Accounts: "Avatars", the title of the avatar picker -->
+    <string name="avatars_title">Avatars</string>
+    <!-- Packages/Accounts: "account detail delete button title" and "account detail delete confirmation title" -->
+    <string name="delete_account">Delete Account</string>
+    <!-- Packages/Accounts: "account detail specific delete confirmation message %@", with the account's name -->
+    <string name="delete_account_message">Are you sure to delete %1$s?</string>
+    <!-- Packages/Accounts: "account detail delete confirmed ok button title" -->
+    <string name="delete_account_confirm">Delete</string>
+    <!-- Android only: an account was edited to the username and library of another one -->
+    <string name="error_account_exists">This account is already on this device.</string>
+    <!-- Packages/Accounts: the loans of "accounts refresh announcement updated %lld loans due within %lld days" -->
+    <plurals name="refresh_announcement_loans">
+        <item quantity="one">%d loan</item>
+        <item quantity="other">%d loans</item>
+    </plurals>
+    <!-- Packages/Accounts: the days of the same announcement -->
+    <plurals name="refresh_announcement_days">
+        <item quantity="one">%d day</item>
+        <item quantity="other">%d days</item>
+    </plurals>
+
+    <!-- Charges -->
+
+    <!-- Packages/Localization, Titles: "Charges", the heading above the charges of an account -->
+    <string name="charges">Charges</string>
+    <!-- Packages/Localization, Charges: "paid text", after the reason (%1$s) of a charge that is settled -->
+    <string name="charge_settled">%1$s (settled)</string>
+    <!-- Android only: a charge for which the library gave neither a reason nor an item -->
+    <string name="charge_without_reason">Charge</string>
+    <!-- Packages/Localization, Charges: "sum text", what is owed for all charges together -->
+    <string name="charges_sum">Sum</string>
+    <!-- Packages/Localization, Charges: "zero charges text", when every charge is settled -->
+    <string name="charges_all_settled">Congratulations, there is no need to balance your account. You seem to be a well organised human being 👌</string>
+
+    <!-- Errors -->
+
+    <!-- A snackbar with an error's title (%1$s) and message (%2$s) -->
+    <string name="error_title_and_message">%1$s: %2$s</string>
+    <!-- Packages/Accounts: "account creation failure title" -->
+    <string name="error_sign_in_failed_title">Sign In Failed</string>
+    <!-- StringTables/Applicationwide: "AUTHENTICATION_FAILED_ADVICE" -->
+    <string name="error_incorrect_credentials">Please check your username, password and the selected library.</string>
+    <!-- StringTables/Applicationwide: "NOT_ACTIVATED_DUE_TO_MISSING_CREDENTIALS" -->
+    <string name="error_missing_credentials">Please enter your username and password</string>
+    <!-- Packages/Search: "The selected library is not supported by this app at this moment. ..." -->
+    <string name="error_not_supported">The selected library is not supported by this app at this moment. Please select a supported library.</string>
+    <!-- StringTables/Applicationwide: "NO_USERDATA_SERVICE" -->
+    <string name="error_library_unavailable_title">Service unavailable</string>
+    <!-- StringTables/Applicationwide: "NO_USERDATA_SERVICE_SUBTITLE" -->
+    <string name="error_library_unavailable">Please try again later</string>
+    <!-- StringTables/Applicationwide: "NO_INTERNET" -->
+    <string name="error_no_network_title">No Connection</string>
+    <!-- StringTables/Catalogue: "search_timed_out_message" -->
+    <string name="error_no_network">Please make sure you are connected and try again.</string>
+    <!-- Packages/Accounts: "account creation error title" -->
+    <string name="error_unknown_title">Oops</string>
+    <!-- Packages/Accounts: "account creation error message" -->
+    <string name="error_unknown">Something went wrong.</string>
+    <!-- Android only: paper's library list couldn't be read -->
+    <string name="error_libraries_unavailable">The list of libraries couldn\'t be loaded.</string>
+    <!-- Localizable: "Refresh Error" -->
+    <string name="error_refresh_failed_title">Error</string>
+    <!-- Android only: the library refused the stored password when updating -->
+    <string name="error_refresh_incorrect_credentials">The library didn\'t accept the password. Please enter it again in the account\'s settings.</string>
+    <!-- Android only: the stored password can't be decrypted any more (ADR 0008) -->
+    <string name="error_refresh_password_unreadable">BTLB can\'t read the password of this account any more. Please enter it again in the account\'s settings.</string>
+</resources>

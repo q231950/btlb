@@ -11,7 +11,7 @@ import java.time.temporal.ChronoUnit
  *
  * Shown next to the due date of a loan, so neither sighted nor TalkBack users have to work it out
  * from the date. A port of `DueStatus.swift` in the iOS `Loans` package; its texts are string
- * resources of the loans feature.
+ * resources of `core/ui` (`dueStatusText`).
  */
 sealed interface DueStatus {
 
