@@ -1,6 +1,10 @@
 package dev.neoneon.btlb.core.data.database
 
 import dev.neoneon.btlb.core.model.Account
+import dev.neoneon.btlb.core.model.Avatar
+import dev.neoneon.btlb.core.model.Balance
+import dev.neoneon.btlb.core.model.Charge
+import dev.neoneon.btlb.core.model.Euros
 import dev.neoneon.btlb.core.model.Loan
 import dev.neoneon.btlb.core.model.LoanInfo
 import dev.neoneon.btlb.core.model.SignedInAccount
@@ -15,6 +19,12 @@ import java.time.LocalDate
 internal val loanOrder: Comparator<Loan> =
     compareBy<Loan>({ it.dueDate == null }, { it.dueDate }, { it.title })
 
+/**
+ * The oldest charge first, as iOS sorts them, charges without a day last, then by reason
+ */
+internal val chargeOrder: Comparator<Charge> =
+    compareBy<Charge>({ it.date == null }, { it.date }, { it.reason })
+
 internal fun AccountWithLoans.toModel(): SignedInAccount = SignedInAccount(
     id = account.id,
     libraryIdentifier = account.libraryIdentifier,
@@ -23,7 +33,31 @@ internal fun AccountWithLoans.toModel(): SignedInAccount = SignedInAccount(
         accountId = account.libraryAccountId,
         name = account.name,
         loans = loans.map { it.toModel() }.sortedWith(loanOrder),
+        balance = balance(),
     ),
+    displayName = account.displayName,
+    avatar = Avatar.fromId(account.avatar),
+    isActive = account.isActive,
+)
+
+/**
+ * The balance of the account: its stored total and its charges, `null` if there is neither, as for
+ * an account whose library sent no balance.
+ */
+private fun AccountWithLoans.balance(): Balance? {
+    if (account.balanceCents == null && charges.isEmpty()) return null
+
+    return Balance(
+        total = account.balanceCents?.let { Euros(it) },
+        charges = charges.map { it.toModel() }.sortedWith(chargeOrder),
+    )
+}
+
+internal fun ChargeEntity.toModel(): Charge = Charge(
+    reason = reason,
+    item = item,
+    date = date?.let(LocalDate::ofEpochDay),
+    amount = Euros(amountCents),
 )
 
 internal fun LoanEntity.toModel(): Loan = Loan(
@@ -43,15 +77,24 @@ internal fun LoanEntity.toModel(): Loan = Loan(
 )
 
 /**
- * The account entity for an account signed in to at the given library.
+ * The account entity for an account signed in to at the given library, active, with the given name
+ * and avatar.
  */
-internal fun Account.toEntity(libraryIdentifier: String, username: String): AccountEntity =
-    AccountEntity(
-        libraryIdentifier = libraryIdentifier,
-        username = username,
-        libraryAccountId = accountId,
-        name = name,
-    )
+internal fun Account.toEntity(
+    libraryIdentifier: String,
+    username: String,
+    displayName: String,
+    avatar: Avatar,
+): AccountEntity = AccountEntity(
+    libraryIdentifier = libraryIdentifier,
+    username = username,
+    libraryAccountId = accountId,
+    name = name,
+    balanceCents = balance?.total?.cents,
+    displayName = displayName,
+    avatar = avatar.id,
+    isActive = true,
+)
 
 /**
  * The entity of a loan of the account with the given ID. The DAO sets the account ID when it
@@ -72,6 +115,18 @@ internal fun Loan.toEntity(accountId: Long = 0): LoanEntity = LoanEntity(
     volume = volume,
     coverUrl = coverUrl,
     extraInfo = extraInfo.toJson(),
+)
+
+/**
+ * The entity of a charge of the account with the given ID; like loans, the DAO sets the account ID
+ * when it stores the charge.
+ */
+internal fun Charge.toEntity(accountId: Long = 0): ChargeEntity = ChargeEntity(
+    accountId = accountId,
+    reason = reason,
+    item = item,
+    date = date?.toEpochDay(),
+    amountCents = amount.cents,
 )
 
 /** The extra information as [LoanEntity.extraInfo] stores it, `null` if there is none */

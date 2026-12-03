@@ -1,14 +1,18 @@
 package dev.neoneon.btlb.core.testing
 
 import dev.neoneon.btlb.core.model.Account
+import dev.neoneon.btlb.core.model.Avatar
+import dev.neoneon.btlb.core.model.Balance
+import dev.neoneon.btlb.core.model.Charge
 import dev.neoneon.btlb.core.model.Credentials
+import dev.neoneon.btlb.core.model.Euros
 import dev.neoneon.btlb.core.model.Library
 import dev.neoneon.btlb.core.model.Loan
 import dev.neoneon.btlb.core.model.LoanInfo
 import java.time.LocalDate
 
 /**
- * Libraries, accounts and loans for tests, made up but shaped like paper's.
+ * Libraries, accounts, loans and charges for tests, made up but shaped like paper's.
  */
 object TestData {
 
@@ -40,6 +44,9 @@ object TestData {
     val libraries: List<Library> = listOf(berlin, hamburg, searchOnly)
 
     val credentials = Credentials(username = "A123456789", password = "secret")
+
+    /** The name a new account gets with its avatar in tests, for example "Reading cat" */
+    fun suggestedName(avatar: Avatar): String = "Reading ${avatar.id.removePrefix("avatar-")}"
 
     fun loan(
         title: String = "Effi Briest",
@@ -76,7 +83,21 @@ object TestData {
             loan(title = "Effi Briest", barcode = "M1", dueDate = LocalDate.of(2026, 11, 17)),
             loan(title = "Der Process", barcode = "M2", dueDate = LocalDate.of(2026, 11, 3)),
         ),
-    ) = Account(accountId = accountId, name = name, loans = loans)
+        balance: Balance? = null,
+    ) = Account(accountId = accountId, name = name, loans = loans, balance = balance)
+
+    fun charge(
+        reason: String = "Säumnisgebühr",
+        item: String = "Effi Briest",
+        date: LocalDate? = LocalDate.of(2026, 10, 27),
+        amount: Euros = Euros(150),
+    ) = Charge(reason = reason, item = item, date = date, amount = amount)
+
+    /** A balance with the given charges, its total their sum, as PAIA sends it */
+    fun balance(charges: List<Charge> = listOf(charge())) = Balance(
+        total = charges.fold(Euros.ZERO) { sum, charge -> sum + charge.amount },
+        charges = charges,
+    )
 }
 
 /**

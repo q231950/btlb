@@ -100,6 +100,178 @@ class BtlbDatabaseMigrationTest {
         }
     }
 
+    @Test
+    fun migrating2To3KeepsAccountsAndLoansAndAddsTheCharges() = runTest {
+        createVersion2WithAnAccountAndALoan()
+
+        helper.runMigrationsAndValidate(version = 3, migrations = listOf(MIGRATION_2_3)).use { db ->
+            db.prepare("SELECT username, name, balance_cents FROM account").use { statement ->
+                assertTrue(statement.step())
+                assertEquals("A123456789", statement.getText(0))
+                assertEquals("Erika Mustermann", statement.getText(1))
+                assertTrue(statement.isNull(2))
+                assertFalse(statement.step())
+            }
+            db.prepare("SELECT title, shelf_mark FROM loan").use { statement ->
+                assertTrue(statement.step())
+                assertEquals("Effi Briest", statement.getText(0))
+                assertEquals("DE 5 FON", statement.getText(1))
+                assertFalse(statement.step())
+            }
+            db.prepare("SELECT COUNT(*) FROM charge").use { statement ->
+                assertTrue(statement.step())
+                assertEquals(0L, statement.getLong(0))
+            }
+        }
+    }
+
+    @Test
+    fun theAppOpensADatabaseOfVersion2AndStoresCharges() = runTest {
+        createVersion2WithAnAccountAndALoan()
+
+        val database = Room.databaseBuilder(context, BtlbDatabase::class.java, DATABASE_NAME)
+            .addMigrations(*BtlbDatabase.MIGRATIONS.toTypedArray())
+            .build()
+        try {
+            val dao = database.accountDao()
+            val before = dao.observeAccountsWithLoans().first().single()
+            assertNull(before.account.balanceCents)
+            assertEquals("DE 5 FON", before.loans.single().shelfMark)
+            assertTrue(before.charges.isEmpty())
+
+            val charge = ChargeEntity(
+                accountId = before.account.id,
+                reason = "Säumnisgebühr",
+                item = "Effi Briest",
+                date = DUE_DATE.toEpochDay(),
+                amountCents = 150,
+            )
+            dao.updateFromLibrary(
+                id = before.account.id,
+                name = before.account.name,
+                libraryAccountId = before.account.libraryAccountId,
+                balanceCents = 150,
+                loans = before.loans,
+                charges = listOf(charge),
+            )
+
+            val after = dao.observeAccountsWithLoans().first().single()
+            assertEquals(150L, after.account.balanceCents)
+            assertEquals(listOf(charge), after.charges.map { it.copy(id = 0) })
+
+            // The charges go with their account
+            dao.deleteAccount(before.account.id)
+            assertEquals(0, dao.chargeCount())
+        } finally {
+            database.close()
+        }
+    }
+
+    @Test
+    fun migrating3To4KeepsTheAccountAndGivesItANameAnAvatarAndActivatesIt() = runTest {
+        createVersion3WithAnAccountALoanAndACharge()
+
+        helper.runMigrationsAndValidate(version = 4, migrations = listOf(MIGRATION_3_4)).use { db ->
+            db.prepare(
+                "SELECT username, name, balance_cents, display_name, avatar, is_active FROM account",
+            ).use { statement ->
+                assertTrue(statement.step())
+                assertEquals("A123456789", statement.getText(0))
+                assertEquals("Erika Mustermann", statement.getText(1))
+                assertEquals(150L, statement.getLong(2))
+                // The name Step 3 showed above the loans, and iOS's avatar for accounts without one
+                assertEquals("Erika Mustermann", statement.getText(3))
+                assertEquals("avatar-cat", statement.getText(4))
+                assertEquals(1L, statement.getLong(5))
+                assertFalse(statement.step())
+            }
+            db.prepare("SELECT title, shelf_mark FROM loan").use { statement ->
+                assertTrue(statement.step())
+                assertEquals("Effi Briest", statement.getText(0))
+                assertEquals("DE 5 FON", statement.getText(1))
+                assertFalse(statement.step())
+            }
+            db.prepare("SELECT reason, amount_cents FROM charge").use { statement ->
+                assertTrue(statement.step())
+                assertEquals("Säumnisgebühr", statement.getText(0))
+                assertEquals(150L, statement.getLong(1))
+                assertFalse(statement.step())
+            }
+        }
+    }
+
+    @Test
+    fun theAppOpensADatabaseOfVersion3AndShowsItsAccountAsActive() = runTest {
+        createVersion3WithAnAccountALoanAndACharge()
+
+        val database = Room.databaseBuilder(context, BtlbDatabase::class.java, DATABASE_NAME)
+            .addMigrations(*BtlbDatabase.MIGRATIONS.toTypedArray())
+            .build()
+        try {
+            val dao = database.accountDao()
+            val account = dao.observeAccountsWithLoans().first().single()
+
+            assertEquals("Erika Mustermann", account.account.displayName)
+            assertEquals("avatar-cat", account.account.avatar)
+            assertTrue(account.account.isActive)
+            assertEquals(150L, account.account.balanceCents)
+            assertEquals("Effi Briest", account.loans.single().title)
+            assertEquals("Säumnisgebühr", account.charges.single().reason)
+            assertEquals(listOf(account.account), dao.activeAccounts())
+
+            // Accounts can be deactivated and renamed from version 4 on
+            dao.updateActive(account.account.id, isActive = false)
+            dao.updateDecoration(account.account.id, displayName = "Stabi", avatar = "avatar-fox")
+            val changed = dao.accountById(account.account.id)
+            assertEquals(false, changed?.isActive)
+            assertEquals("Stabi", changed?.displayName)
+            assertEquals("avatar-fox", changed?.avatar)
+            assertTrue(dao.activeAccounts().isEmpty())
+        } finally {
+            database.close()
+        }
+    }
+
+    /**
+     * A database of version 3, as Step 3 left it, with one account, one of its loans and one of its
+     * charges
+     */
+    private suspend fun createVersion3WithAnAccountALoanAndACharge() {
+        helper.createDatabase(version = 3).use { db ->
+            db.execSQL(
+                "INSERT INTO account (id, library_identifier, username, library_account_id, name, " +
+                    "balance_cents) VALUES (1, 'BERLIN', 'A123456789', 'A123456789', " +
+                    "'Erika Mustermann', 150)",
+            )
+            db.execSQL(
+                "INSERT INTO loan (id, account_id, title, author, barcode, due_date, can_renew, " +
+                    "renewals_count, renewal_token, locked_by_preorder, shelf_mark, volume, " +
+                    "cover_url, extra_info) VALUES (1, 1, 'Effi Briest', 'Theodor Fontane', 'M1', " +
+                    "${DUE_DATE.toEpochDay()}, 1, 1, 'urn:item:1', 0, 'DE 5 FON', NULL, NULL, NULL)",
+            )
+            db.execSQL(
+                "INSERT INTO charge (id, account_id, reason, item, date, amount_cents) VALUES " +
+                    "(1, 1, 'Säumnisgebühr', 'Effi Briest', ${DUE_DATE.toEpochDay()}, 150)",
+            )
+        }
+    }
+
+    /** A database of version 2, as Step 2 left it, with one account and one of its loans */
+    private suspend fun createVersion2WithAnAccountAndALoan() {
+        helper.createDatabase(version = 2).use { db ->
+            db.execSQL(
+                "INSERT INTO account (id, library_identifier, username, library_account_id, name) " +
+                    "VALUES (1, 'BERLIN', 'A123456789', 'A123456789', 'Erika Mustermann')",
+            )
+            db.execSQL(
+                "INSERT INTO loan (id, account_id, title, author, barcode, due_date, can_renew, " +
+                    "renewals_count, renewal_token, locked_by_preorder, shelf_mark, volume, " +
+                    "cover_url, extra_info) VALUES (1, 1, 'Effi Briest', 'Theodor Fontane', 'M1', " +
+                    "${DUE_DATE.toEpochDay()}, 1, 1, 'urn:item:1', 0, 'DE 5 FON', NULL, NULL, NULL)",
+            )
+        }
+    }
+
     /** A database of version 1, as Step 1 left it, with one account and one of its loans */
     private suspend fun createVersion1WithAnAccountAndALoan() {
         helper.createDatabase(version = 1).use { db ->

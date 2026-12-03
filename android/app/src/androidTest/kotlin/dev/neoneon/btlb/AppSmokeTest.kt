@@ -55,13 +55,13 @@ class AppSmokeTest {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
             composeTestRule.enableAccessibilityChecks()
         }
-        signOutEverywhere()
+        deleteAllAccounts()
     }
 
     @After
     fun tearDown() {
         scenario?.close()
-        signOutEverywhere()
+        deleteAllAccounts()
     }
 
     @Test
@@ -73,9 +73,14 @@ class AppSmokeTest {
     }
 
     @Test
-    fun theDemoAccountSignsInShowsItsLoansAndRenewsOne() {
+    fun theDemoAccountIsAddedShowsItsLoansAndRenewsOne() {
         val library = runBlocking { firstLibraryForLogin() }
         scenario = ActivityScenario.launch(MainActivity::class.java)
+
+        // Without accounts the list offers to add one
+        val addAccount = application.getString(AccountsR.string.add_account)
+        waitUntilShown(hasText(addAccount) and hasClickAction())
+        composeTestRule.onNode(hasText(addAccount) and hasClickAction()).performClick()
 
         val selectLibrary = application.getString(AccountsR.string.sign_in_select_library)
         waitUntilShown(hasText(selectLibrary))
@@ -93,7 +98,8 @@ class AppSmokeTest {
             )
             .performClick()
 
-        waitUntilShown(hasText("Demo"))
+        // Back in the list, the demo account under its header with its loans
+        waitUntilShown(hasText(application.getString(AccountsR.string.accounts_title)))
         waitUntilShown(hasContentDescription("Der Process", substring = true))
         waitUntilShown(hasContentDescription("Effi Briest", substring = true))
 
@@ -110,7 +116,7 @@ class AppSmokeTest {
         )
         waitUntilShown(hasText(application.getString(LoansR.string.renewal_renewed_now_due, dueDate)))
 
-        // Back to the account
+        // Back to the list
         composeTestRule.onNodeWithContentDescription(application.getString(UiR.string.back)).performClick()
         waitUntilShown(hasContentDescription("Effi Briest", substring = true))
     }
@@ -126,9 +132,9 @@ class AppSmokeTest {
     }
 
     /** Starts from a device without accounts, and leaves it so. */
-    private fun signOutEverywhere() = runBlocking {
+    private fun deleteAllAccounts() = runBlocking {
         val repository = application.container.accountRepository
-        repository.observeAccounts().first().forEach { repository.signOut(it.id) }
+        repository.observeAccounts().first().forEach { repository.deleteAccount(it.id) }
     }
 
     private fun waitUntilShown(matcher: SemanticsMatcher) =

@@ -13,4 +13,16 @@ data class SignedInAccount(
     val username: String,
     /** The account as the library knows it, with its loans, the soonest due first */
     val account: Account,
-)
+    /**
+     * The name people gave the account on this device, for example "Reading Cat"; empty for an
+     * account that has none, which then goes by [Account.name]
+     */
+    val displayName: String = "",
+    /** The account's picture */
+    val avatar: Avatar = Avatar.DEFAULT,
+    /** Whether the account is shown with its loans and updated; inactive accounts are only kept */
+    val isActive: Boolean = true,
+) {
+    /** What the account is called on screen: its [displayName], else the account holder's name */
+    val title: String get() = displayName.ifBlank { account.name }
+}

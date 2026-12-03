@@ -1,6 +1,9 @@
 package dev.neoneon.btlb.core.paper
 
 import dev.neoneon.btlb.core.model.Account
+import dev.neoneon.btlb.core.model.Balance
+import dev.neoneon.btlb.core.model.Charge
+import dev.neoneon.btlb.core.model.Euros
 import dev.neoneon.btlb.core.model.Library
 import dev.neoneon.btlb.core.model.Loan
 import dev.neoneon.btlb.core.model.LoanInfo
@@ -12,9 +15,12 @@ import dev.neoneon.paper.Loans
 import dev.neoneon.paper.SearchResultDetail
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.time.LocalDate
 import dev.neoneon.paper.Account as PaperAccount
+import dev.neoneon.paper.Balance as PaperBalance
+import dev.neoneon.paper.Charge as PaperCharge
 import dev.neoneon.paper.Library as PaperLibrary
 import dev.neoneon.paper.Loan as PaperLoan
 
@@ -154,7 +160,119 @@ class PaperMapperTest {
         assertNull(paperLoan(dateDue = "").toRenewedLoan().dueDate)
     }
 
-    private fun paperAccount(loans: List<PaperLoan>) = PaperAccount(
+    // Charges, with the values of paper's fixtures
+
+    @Test
+    fun mapsTheBalanceOfAPaiaAccount() {
+        // paper's fees/fees.json: charged at 2025-05-02T00:44:10+02:00, the day before in UTC
+        val charge = PaperCharge(
+            timestamp = 1746139450,
+            amountOwed = 1.0,
+            amountPayed = 0.0,
+            reason = "Mahngebuehr",
+            item = "Drittes Beispiel : Aufzeichnungen / Mustermann, Max *1894-1963* (Oktober 2024)",
+            source = "",
+        )
+        val account = paperAccount(
+            loans = emptyList(),
+            balance = PaperBalance(total = "1.00 EUR", charges = listOf(charge)),
+        )
+
+        val expected = Balance(
+            total = Euros(100),
+            charges = listOf(
+                Charge(
+                    reason = "Mahngebuehr",
+                    item = "Drittes Beispiel : Aufzeichnungen / Mustermann, Max *1894-1963* " +
+                        "(Oktober 2024)",
+                    date = LocalDate.of(2025, 5, 2),
+                    amount = Euros(100),
+                ),
+            ),
+        )
+        assertEquals(expected, account.toModel().balance)
+    }
+
+    @Test
+    fun mapsTheBalanceOfAHamburgAccount() {
+        // paper's hamburg_public/account/balance_owed.html: midnight UTC of 27 August 2024
+        val charge = PaperCharge(
+            timestamp = 1724716800,
+            amountOwed = 2.0,
+            amountPayed = 0.0,
+            reason = "Vormerkgebühr",
+            item = "Clark, Polly / Tiger",
+            source = "",
+        )
+
+        val balance = PaperBalance(total = "-2,00 €", charges = listOf(charge)).toModel()
+
+        assertEquals(Euros(-200), balance.total)
+        assertEquals(
+            Charge(
+                reason = "Vormerkgebühr",
+                item = "Clark, Polly / Tiger",
+                date = LocalDate.of(2024, 8, 27),
+                amount = Euros(200),
+            ),
+            balance.charges.single(),
+        )
+    }
+
+    @Test
+    fun aSettledChargeOwesNothing() {
+        val charge = paperCharge(amountOwed = 0.0, amountPayed = 1.0).toModel()
+
+        assertEquals(Euros.ZERO, charge.amount)
+        assertTrue(charge.isSettled)
+    }
+
+    @Test
+    fun amountsAreRoundedToCents() {
+        assertEquals(Euros(30), paperCharge(amountOwed = 0.1 + 0.2).toModel().amount)
+        assertEquals(Euros(150), paperCharge(amountOwed = 1.5).toModel().amount)
+    }
+
+    @Test
+    fun aChargeWithoutTimestampHasNoDate() {
+        assertNull(paperCharge(timestamp = 0).toModel().date)
+        assertNull(paperCharge(timestamp = Long.MAX_VALUE).toModel().date)
+    }
+
+    @Test
+    fun reasonsAndItemsAreTrimmed() {
+        val charge = paperCharge(reason = " Säumnisgebühr\n", item = " Effi Briest ").toModel()
+
+        assertEquals("Säumnisgebühr", charge.reason)
+        assertEquals("Effi Briest", charge.item)
+    }
+
+    @Test
+    fun aTotalThatCantBeReadIsNoTotal() {
+        assertNull(PaperBalance(total = "", charges = emptyList()).toModel().total)
+    }
+
+    @Test
+    fun anAccountWithoutBalanceHasNone() {
+        assertNull(paperAccount(loans = emptyList()).toModel().balance)
+    }
+
+    private fun paperCharge(
+        timestamp: Long = 1724716800,
+        amountOwed: Double = 2.0,
+        amountPayed: Double = 0.0,
+        reason: String = "Vormerkgebühr",
+        item: String = "Clark, Polly / Tiger",
+    ) = PaperCharge(
+        timestamp = timestamp,
+        amountOwed = amountOwed,
+        amountPayed = amountPayed,
+        reason = reason,
+        item = item,
+        source = "",
+    )
+
+    private fun paperAccount(loans: List<PaperLoan>, balance: PaperBalance? = null) = PaperAccount(
         accountId = "A123",
         name = "Erika Mustermann",
         address = "",
@@ -162,7 +280,7 @@ class PaperMapperTest {
         email = "",
         chargeInfo = emptyMap(),
         loans = Loans(loans = loans),
-        balance = null,
+        balance = balance,
         notifications = emptyList(),
     )
 

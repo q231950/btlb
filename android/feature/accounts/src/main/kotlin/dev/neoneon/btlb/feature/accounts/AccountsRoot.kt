@@ -1,52 +1,47 @@
 package dev.neoneon.btlb.feature.accounts
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import dev.neoneon.btlb.feature.accounts.account.AccountScreen
-import dev.neoneon.btlb.feature.accounts.account.AccountUiState
-import dev.neoneon.btlb.feature.accounts.account.AccountViewModel
-import dev.neoneon.btlb.feature.accounts.signin.SignInRoute
+import dev.neoneon.btlb.feature.accounts.account.AccountsScreen
+import dev.neoneon.btlb.feature.accounts.account.AccountsViewModel
 
 /**
- * The single screen of Step 1: the sign-in form while there is no account on the device, the
- * account with its loans once there is one. It follows the stored accounts, so signing in shows
- * the account and signing out shows the form again, without navigation.
+ * The list of accounts with its view model: every account with its loans and charges, or, while
+ * there is none, a hint and a button to add one. It follows the stored accounts, so adding,
+ * editing and deleting accounts elsewhere shows here.
  *
- * @param onLoanClick opens the loan with the given ID, which the app navigates to
+ * @param onAddAccount opens the sign-in form, which the app navigates to
+ * @param onEditAccount opens the settings of the account with the given ID
+ * @param onLoanClick opens the loan with the given ID
+ * @param deletedAccountName the name of an account that was just deleted, to say so once
  */
 @Composable
 fun AccountsRoot(
     dependencies: AccountsDependencies,
+    onAddAccount: () -> Unit,
+    onEditAccount: (accountId: Long) -> Unit,
     onLoanClick: (loanId: Long) -> Unit,
     modifier: Modifier = Modifier,
+    deletedAccountName: String? = null,
+    onDeletedAccountShown: () -> Unit = {},
 ) {
-    val viewModel: AccountViewModel = viewModel(factory = AccountViewModel.factory(dependencies))
+    val viewModel: AccountsViewModel = viewModel(factory = AccountsViewModel.factory(dependencies))
     val state by viewModel.uiState.collectAsStateWithLifecycle()
 
-    when (val current = state) {
-        // Reading the database takes a moment; an empty screen avoids flashing the sign-in form.
-        AccountUiState.Loading -> Box(
-            modifier = modifier
-                .fillMaxSize()
-                .background(MaterialTheme.colorScheme.surface),
-        )
-        AccountUiState.NoAccount -> SignInRoute(dependencies = dependencies, modifier = modifier)
-        is AccountUiState.SignedIn -> AccountScreen(
-            state = current,
-            onRefresh = viewModel::refresh,
-            onRefreshErrorShown = viewModel::onRefreshErrorShown,
-            onSignOutRequested = viewModel::onSignOutRequested,
-            onSignOutCancelled = viewModel::onSignOutCancelled,
-            onSignOutConfirmed = viewModel::onSignOutConfirmed,
-            onLoanClick = onLoanClick,
-            modifier = modifier,
-        )
-    }
+    AccountsScreen(
+        state = state,
+        onRefresh = viewModel::refresh,
+        onRefreshFailuresShown = viewModel::onRefreshFailuresShown,
+        onAnnouncementShown = viewModel::onAnnouncementShown,
+        onActivate = viewModel::activate,
+        onAddAccount = onAddAccount,
+        onEditAccount = onEditAccount,
+        onLoanClick = onLoanClick,
+        modifier = modifier,
+        deletedAccountName = deletedAccountName,
+        onDeletedAccountShown = onDeletedAccountShown,
+    )
 }

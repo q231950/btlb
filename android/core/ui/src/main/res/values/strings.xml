@@ -26,4 +26,19 @@
     <string name="back">Back</string>
     <!-- StringTables/Applicationwide: "CANCEL" -->
     <string name="cancel">Cancel</string>
+
+    <!-- The names of the avatars, the names new accounts get with them. Packages/Accounts:
+         "account creation sign in account name suggestion cat" and the others -->
+    <string name="avatar_name_cat">Reading Cat</string>
+    <string name="avatar_name_duck">Reading Duck</string>
+    <string name="avatar_name_fox">Reading Fox</string>
+    <string name="avatar_name_horse">Reading Horse</string>
+    <string name="avatar_name_lion">Reading Lion</string>
+    <string name="avatar_name_mouse">Reading Mouse</string>
+    <string name="avatar_name_panda">Reading Panda</string>
+    <string name="avatar_name_poodle">Reading Poodle</string>
+    <string name="avatar_name_rabbit">Reading Rabbit</string>
+    <string name="avatar_name_tiger">Reading Tiger</string>
+    <string name="avatar_name_turtle">Reading Turtle</string>
+    <string name="avatar_name_wolf">Reading Wolf</string>
 </resources>

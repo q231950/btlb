@@ -7,14 +7,21 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import dev.neoneon.btlb.core.data.AccountRepository
 import dev.neoneon.btlb.core.data.database.BtlbDatabase
 import dev.neoneon.btlb.core.data.demo.DemoAccount
+import dev.neoneon.btlb.core.model.AppReviewCounts
 import dev.neoneon.btlb.core.model.Credentials
 import dev.neoneon.btlb.core.model.LibraryError
 import dev.neoneon.btlb.core.model.Loan
+import dev.neoneon.btlb.core.model.NextReminder
+import dev.neoneon.btlb.core.model.ReminderKind
+import dev.neoneon.btlb.core.model.ReminderSettings
 import dev.neoneon.btlb.core.model.RenewedLoan
+import dev.neoneon.btlb.core.testing.FakeAppReviewStore
 import dev.neoneon.btlb.core.testing.FakeCredentialStore
 import dev.neoneon.btlb.core.testing.FakePaperGateway
+import dev.neoneon.btlb.core.testing.FakeReminderSettings
 import dev.neoneon.btlb.core.testing.MainDispatcherRule
 import dev.neoneon.btlb.core.testing.TestData
+import dev.neoneon.btlb.core.testing.testAccountRepository
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
@@ -22,6 +29,8 @@ import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runTest
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
@@ -29,6 +38,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import java.time.Clock
 import java.time.LocalDate
+import java.time.LocalTime
 import java.time.ZoneId
 import java.time.ZonedDateTime
 
@@ -54,6 +64,9 @@ class LoanDetailViewModelTest {
     private lateinit var gateway: FakePaperGateway
     private lateinit var credentialStore: FakeCredentialStore
     private lateinit var repository: AccountRepository
+    private val reminderSettings = FakeReminderSettings()
+    private val appReview = FakeAppReviewStore()
+    private var notificationsAllowed = true
 
     @Before
     fun setUp() {
@@ -61,7 +74,7 @@ class LoanDetailViewModelTest {
         database = Room.inMemoryDatabaseBuilder(context, BtlbDatabase::class.java).build()
         gateway = FakePaperGateway()
         credentialStore = FakeCredentialStore()
-        repository = AccountRepository(database.accountDao(), gateway, credentialStore, clock)
+        repository = testAccountRepository(database.accountDao(), gateway, credentialStore, clock)
     }
 
     @After
@@ -75,13 +88,13 @@ class LoanDetailViewModelTest {
         credentials: Credentials = this.credentials,
     ): Loan {
         gateway.addAccount(library, credentials, TestData.account(loans = listOf(loan)))
-        val id = repository.signIn(library, credentials)
+        val id = repository.addAccount(library, credentials)
         return repository.observeAccount(id).first()!!.account.loans.single()
     }
 
     /** The view model, with its state collected as a screen would */
     private fun TestScope.viewModel(loanId: Long): LoanDetailViewModel {
-        val viewModel = LoanDetailViewModel(loanId, repository, clock)
+        val viewModel = LoanDetailViewModel(loanId, repository, clock, reminderSettings, appReview) { notificationsAllowed }
         backgroundScope.launch { viewModel.uiState.collect {} }
         return viewModel
     }
@@ -102,6 +115,48 @@ class LoanDetailViewModelTest {
         assertEquals(loan, state.loan)
         assertEquals(today, state.today)
         assertEquals(RenewalState.Idle, state.renewal)
+    }
+
+    // The next reminder
+
+    @Test
+    fun saysWhenTheLoanIsRemindedOfNext() = runTest {
+        val loan = storedLoan(TestData.loan(barcode = "M1", dueDate = today.plusDays(10)))
+
+        val state = viewModel(loan.id).loaded()
+
+        assertEquals(
+            NextReminder(ZonedDateTime.of(today.plusDays(7), LocalTime.of(6, 0), zone), ReminderKind.DUE_SOON),
+            state.nextReminder,
+        )
+    }
+
+    @Test
+    fun theNextReminderFollowsTheReminderDays() = runTest {
+        val loan = storedLoan(TestData.loan(barcode = "M1", dueDate = today.plusDays(10)))
+        val viewModel = viewModel(loan.id)
+        viewModel.loaded()
+
+        reminderSettings.value = ReminderSettings(reminderDays = 7)
+
+        val state = viewModel.loaded { it.nextReminder?.at?.toLocalDate() == today.plusDays(3) }
+        assertEquals(ReminderKind.DUE_SOON, state.nextReminder?.kind)
+    }
+
+    @Test
+    fun withNotificationsOffThereIsNoReminder() = runTest {
+        reminderSettings.value = ReminderSettings(notificationsEnabled = false)
+        val loan = storedLoan()
+
+        assertNull(viewModel(loan.id).loaded().nextReminder)
+    }
+
+    @Test
+    fun whenAndroidDoesntAllowNotificationsThereIsNoReminder() = runTest {
+        notificationsAllowed = false
+        val loan = storedLoan()
+
+        assertNull(viewModel(loan.id).loaded().nextReminder)
     }
 
     @Test
@@ -184,6 +239,54 @@ class LoanDetailViewModelTest {
         )
     }
 
+    // Asking for a rating
+
+    /** Renews the stored loan through the confirmation and waits for the result */
+    private suspend fun LoanDetailViewModel.renew(): LoanDetailUiState.Loaded {
+        onRenewRequested()
+        onRenewConfirmed()
+        return loaded { it.renewal is RenewalState.Renewed || it.renewal is RenewalState.Failed }
+    }
+
+    @Test
+    fun successfulRenewalsAreCounted() = runTest {
+        val loan = storedLoan()
+        gateway.addRenewal(library, "M1", RenewedLoan(dueDate = today.plusDays(30), renewalsCount = 1, canRenew = true))
+
+        val state = viewModel(loan.id).renew()
+
+        assertEquals(1, appReview.value.renewals)
+        assertFalse(state.requestsReview)
+    }
+
+    @Test
+    fun afterEnoughRenewalsAndLaunchesARatingIsAskedForOnce() = runTest {
+        appReview.value = AppReviewCounts(renewals = 1, launches = 2)
+        val loan = storedLoan()
+        gateway.addRenewal(library, "M1", RenewedLoan(dueDate = today.plusDays(30), renewalsCount = 1, canRenew = true))
+        val viewModel = viewModel(loan.id)
+        viewModel.renew()
+
+        assertTrue(viewModel.loaded { it.requestsReview }.requestsReview)
+
+        viewModel.onReviewRequested()
+
+        assertFalse(viewModel.loaded { !it.requestsReview }.requestsReview)
+        assertEquals(AppReviewCounts(lastRequest = clock.instant()), appReview.value)
+    }
+
+    @Test
+    fun aFailedRenewalCountsNothing() = runTest {
+        appReview.value = AppReviewCounts(renewals = 1, launches = 2)
+        val loan = storedLoan()
+        gateway.renewError = LibraryError.RenewalRefused(reason = null)
+
+        val state = viewModel(loan.id).renew()
+
+        assertEquals(1, appReview.value.renewals)
+        assertFalse(state.requestsReview)
+    }
+
     @Test
     fun aLoanThatCantBeRenewedAgainSaysSoAfterItsRenewal() = runTest {
         val loan = storedLoan()
@@ -220,7 +323,7 @@ class LoanDetailViewModelTest {
     @Test
     fun aDemoLoanRenewsWithoutChange() = runTest {
         val demo = Credentials(username = DemoAccount.USERNAME, password = DemoAccount.PASSWORD)
-        val id = repository.signIn(library, demo)
+        val id = repository.addAccount(library, demo)
         val loan = repository.observeAccount(id).first()!!.account.loans.first { it.canRenew }
         val viewModel = viewModel(loan.id)
         viewModel.loaded()
