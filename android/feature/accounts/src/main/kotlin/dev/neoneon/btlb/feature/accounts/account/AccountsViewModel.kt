@@ -1,0 +1,267 @@
+package dev.neoneon.btlb.feature.accounts.account
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.viewModelScope
+import androidx.lifecycle.viewmodel.initializer
+import androidx.lifecycle.viewmodel.viewModelFactory
+import dev.neoneon.btlb.core.data.AccountRefreshResult
+import dev.neoneon.btlb.core.data.AccountRepository
+import dev.neoneon.btlb.core.data.updates.UpdateTrigger
+import dev.neoneon.btlb.core.model.Library
+import dev.neoneon.btlb.core.model.LibraryError
+import dev.neoneon.btlb.core.model.SignedInAccount
+import dev.neoneon.btlb.core.paper.PaperGateway
+import dev.neoneon.btlb.feature.accounts.AccountsDependencies
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+import java.time.Clock
+import java.time.LocalDate
+import kotlin.coroutines.cancellation.CancellationException
+
+/**
+ * How many days before their due date loans count as due soon in the announcement after updating,
+ * iOS's default reminder threshold; Step 5 makes it a setting.
+ */
+internal const val DUE_SOON_DAYS = 3
+
+/**
+ * An account in the list, with the name of its library, `null` while paper's library list isn't
+ * read or the library isn't in it any more
+ */
+data class AccountItem(
+    val account: SignedInAccount,
+    val libraryName: String?,
+)
+
+/**
+ * What TalkBack, and everyone, is told after the accounts were updated without errors, as
+ * `RefreshAnnouncement` on iOS: for example "Accounts updated. 2 loans due within 3 days."
+ */
+sealed interface RefreshAnnouncement {
+
+    /** No loan is due within [DUE_SOON_DAYS] days. */
+    data object Updated : RefreshAnnouncement
+
+    /** [count] loans are overdue or due within [days] days. */
+    data class UpdatedWithLoansDueSoon(val count: Int, val days: Int) : RefreshAnnouncement
+}
+
+/** An inactive account that is being activated, or whose activation failed */
+enum class Activation { ACTIVATING, FAILED }
+
+/**
+ * What the list of accounts shows.
+ */
+sealed interface AccountsUiState {
+
+    /** The stored accounts haven't been read yet. */
+    data object Loading : AccountsUiState
+
+    /** There is no account on this device: the list says so and offers to add one. */
+    data object NoAccounts : AccountsUiState
+
+    /**
+     * The accounts: the active ones with their loans and charges, then the inactive ones, which
+     * can be activated or edited, each in the order they were added.
+     *
+     * @property today the day the due status of the loans is counted from
+     * @property isRefreshing whether the active accounts are being updated
+     * @property refreshFailures the accounts the last update failed for, until they were shown
+     * @property announcement how the last update went when nothing failed, until it was shown
+     * @property activations the inactive accounts being activated, or whose activation failed, by ID
+     */
+    data class Accounts(
+        val active: List<AccountItem>,
+        val inactive: List<AccountItem>,
+        val today: LocalDate,
+        val isRefreshing: Boolean = false,
+        val refreshFailures: List<AccountRefreshResult> = emptyList(),
+        val announcement: RefreshAnnouncement? = null,
+        val activations: Map<Long, Activation> = emptyMap(),
+    ) : AccountsUiState
+}
+
+/**
+ * The accounts on this device with their loans (ADR 0004), the counterpart of
+ * `AccountsSectionViewModel` on iOS: follows the stored accounts, updates all active accounts when
+ * the list is pulled down and says how it went, and activates inactive accounts.
+ */
+class AccountsViewModel(
+    private val accountRepository: AccountRepository,
+    private val paperGateway: PaperGateway,
+    private val clock: Clock,
+) : ViewModel() {
+
+    /** What happens on the screen that isn't stored */
+    private data class ScreenState(
+        val isRefreshing: Boolean = false,
+        val refreshFailures: List<AccountRefreshResult> = emptyList(),
+        val announcement: RefreshAnnouncement? = null,
+        val activations: Map<Long, Activation> = emptyMap(),
+    )
+
+    private val screenState = MutableStateFlow(ScreenState())
+    private val libraries = MutableStateFlow<List<Library>>(emptyList())
+
+    val uiState: StateFlow<AccountsUiState> = combine(
+        accountRepository.observeAccounts(),
+        libraries,
+        screenState,
+    ) { accounts, libraries, screen ->
+        if (accounts.isEmpty()) {
+            AccountsUiState.NoAccounts
+        } else {
+            val items = accounts.map { account ->
+                AccountItem(
+                    account = account,
+                    libraryName = libraries
+                        .firstOrNull { it.identifier == account.libraryIdentifier }
+                        ?.name,
+                )
+            }
+            AccountsUiState.Accounts(
+                active = items.filter { it.account.isActive },
+                inactive = items.filterNot { it.account.isActive },
+                today = LocalDate.now(clock),
+                isRefreshing = screen.isRefreshing,
+                refreshFailures = screen.refreshFailures,
+                announcement = screen.announcement,
+                // Only for accounts that are still inactive
+                activations = screen.activations.filterKeys { id ->
+                    accounts.any { it.id == id && !it.isActive }
+                },
+            )
+        }
+    }.stateIn(
+        scope = viewModelScope,
+        started = SharingStarted.WhileSubscribed(stopTimeoutMillis = 5_000),
+        initialValue = AccountsUiState.Loading,
+    )
+
+    init {
+        viewModelScope.launch {
+            // Only for the libraries' names; without them the headers show none.
+            try {
+                libraries.value = paperGateway.libraries()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                libraries.value = emptyList()
+            }
+        }
+    }
+
+    /**
+     * Updates all active accounts at once, for example when the list is pulled down. Afterwards
+     * the screen lists the accounts that failed, or, when none did, says how many loans are due
+     * soon.
+     */
+    fun refresh() {
+        if (screenState.value.isRefreshing) return
+
+        screenState.update {
+            it.copy(isRefreshing = true, refreshFailures = emptyList(), announcement = null)
+        }
+        viewModelScope.launch {
+            val results = try {
+                accountRepository.refreshActiveAccounts(UpdateTrigger.MANUAL)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                // Not an account's failure, for example the database: listed without a name
+                val error = LibraryError.Unknown(details = e.toString())
+                listOf(AccountRefreshResult(accountId = 0, title = "", error = error))
+            }
+            val failures = results.filter { it.error != null }
+            val announcement = if (failures.isEmpty() && results.isNotEmpty()) {
+                announcement()
+            } else {
+                null
+            }
+            screenState.update {
+                it.copy(
+                    isRefreshing = false,
+                    refreshFailures = failures,
+                    announcement = announcement,
+                )
+            }
+        }
+    }
+
+    /** The screen showed [AccountsUiState.Accounts.refreshFailures]. */
+    fun onRefreshFailuresShown() {
+        screenState.update { it.copy(refreshFailures = emptyList()) }
+    }
+
+    /** The screen showed [AccountsUiState.Accounts.announcement]. */
+    fun onAnnouncementShown() {
+        screenState.update { it.copy(announcement = null) }
+    }
+
+    /**
+     * Activates an inactive account, which updates it first, as iOS signs in to activate it. If
+     * that fails, the account stays inactive and says so.
+     */
+    fun activate(accountId: Long) {
+        if (screenState.value.activations[accountId] == Activation.ACTIVATING) return
+
+        setActivation(accountId, Activation.ACTIVATING)
+        viewModelScope.launch {
+            try {
+                accountRepository.activate(accountId)
+                setActivation(accountId, null)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                setActivation(accountId, Activation.FAILED)
+            }
+        }
+    }
+
+    private fun setActivation(accountId: Long, activation: Activation?) {
+        screenState.update { state ->
+            val activations = if (activation == null) {
+                state.activations - accountId
+            } else {
+                state.activations + (accountId to activation)
+            }
+            state.copy(activations = activations)
+        }
+    }
+
+    /** What to announce after an update without errors, with the loans as they are stored now */
+    private suspend fun announcement(): RefreshAnnouncement {
+        val lastDueSoonDay = LocalDate.now(clock).plusDays(DUE_SOON_DAYS.toLong())
+        val dueSoon = accountRepository.observeAccounts().first()
+            .filter { it.isActive }
+            .flatMap { it.account.loans }
+            .count { loan -> loan.dueDate?.let { !it.isAfter(lastDueSoonDay) } == true }
+        return if (dueSoon > 0) {
+            RefreshAnnouncement.UpdatedWithLoansDueSoon(count = dueSoon, days = DUE_SOON_DAYS)
+        } else {
+            RefreshAnnouncement.Updated
+        }
+    }
+
+    companion object {
+
+        /** Creates the view model with the app's dependencies (ADR 0004). */
+        fun factory(dependencies: AccountsDependencies): ViewModelProvider.Factory =
+            viewModelFactory {
+                initializer {
+                    AccountsViewModel(
+                        accountRepository = dependencies.accountRepository,
+                        paperGateway = dependencies.paperGateway,
+                        clock = dependencies.clock,
+                    )
+                }
+            }
+    }
+}

@@ -25,6 +25,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -58,14 +59,27 @@ import dev.neoneon.btlb.feature.accounts.signInText
 import dev.neoneon.btlb.core.ui.R as UiR
 
 /**
- * The sign-in form with its view model, what people see while there is no account on the device:
- * on first launch, after signing out, and after a reinstall or on a new phone, as nothing is backed
- * up (ADR 0010).
+ * The sign-in form with its view model, which adds an account: opened with "Add account" from the
+ * list of accounts, also on first launch and after a reinstall or on a new phone, as nothing is
+ * backed up (ADR 0010).
+ *
+ * @param onBack leaves the form without adding an account
+ * @param onAccountAdded called once the account is stored, to leave the form
  */
 @Composable
-fun SignInRoute(dependencies: AccountsDependencies, modifier: Modifier = Modifier) {
+fun SignInRoute(
+    dependencies: AccountsDependencies,
+    onBack: () -> Unit,
+    onAccountAdded: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
     val viewModel: SignInViewModel = viewModel(factory = SignInViewModel.factory(dependencies))
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+
+    val addedAccountId = state.addedAccountId
+    LaunchedEffect(addedAccountId) {
+        if (addedAccountId != null) onAccountAdded()
+    }
 
     SignInScreen(
         state = state,
@@ -75,6 +89,7 @@ fun SignInRoute(dependencies: AccountsDependencies, modifier: Modifier = Modifie
         onPasswordVisibilityToggle = viewModel::onPasswordVisibilityToggle,
         onSignIn = viewModel::signIn,
         onRetryLibraries = viewModel::loadLibraries,
+        onBack = onBack,
         modifier = modifier,
     )
 }
@@ -92,6 +107,7 @@ fun SignInScreen(
     onPasswordVisibilityToggle: () -> Unit,
     onSignIn: () -> Unit,
     onRetryLibraries: () -> Unit,
+    onBack: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     var isPickingLibrary by rememberSaveable { mutableStateOf(false) }
@@ -100,7 +116,10 @@ fun SignInScreen(
     Scaffold(
         modifier = modifier,
         topBar = {
-            TopAppBar(title = { Text(stringResource(R.string.sign_in_title)) })
+            TopAppBar(
+                title = { Text(stringResource(R.string.sign_in_title)) },
+                navigationIcon = { BackButton(onBack) },
+            )
         },
     ) { padding ->
         Column(
@@ -193,7 +212,7 @@ fun SignInScreen(
 
 /** The chosen library, or a prompt to choose one; opens the list of libraries. */
 @Composable
-private fun LibraryField(library: Library?, enabled: Boolean, onClick: () -> Unit) {
+internal fun LibraryField(library: Library?, enabled: Boolean, onClick: () -> Unit) {
     OutlinedCard(
         onClick = onClick,
         enabled = enabled,
@@ -216,14 +235,20 @@ private fun LibraryField(library: Library?, enabled: Boolean, onClick: () -> Uni
     }
 }
 
+/**
+ * A password with a button that shows or hides it.
+ *
+ * @param supportingText what to say below the field, if anything
+ */
 @Composable
-private fun PasswordField(
+internal fun PasswordField(
     password: String,
     isVisible: Boolean,
     enabled: Boolean,
     onPasswordChange: (String) -> Unit,
     onVisibilityToggle: () -> Unit,
     onDone: () -> Unit,
+    supportingText: String? = null,
 ) {
     OutlinedTextField(
         value = password,
@@ -245,6 +270,7 @@ private fun PasswordField(
             imeAction = ImeAction.Done,
         ),
         keyboardActions = KeyboardActions(onDone = { onDone() }),
+        supportingText = supportingText?.let { text -> { Text(text) } },
         trailingIcon = {
             IconButton(onClick = onVisibilityToggle, enabled = enabled) {
                 Icon(
@@ -258,6 +284,17 @@ private fun PasswordField(
             }
         },
     )
+}
+
+/** The back button of a top app bar */
+@Composable
+internal fun BackButton(onBack: () -> Unit) {
+    IconButton(onClick = onBack) {
+        Icon(
+            painter = painterResource(UiR.drawable.ic_arrow_back),
+            contentDescription = stringResource(UiR.string.back),
+        )
+    }
 }
 
 /** An error with its title as a heading; TalkBack reads it when it appears. */
@@ -312,6 +349,7 @@ private fun SignInScreenPreview() {
             onPasswordVisibilityToggle = {},
             onSignIn = {},
             onRetryLibraries = {},
+            onBack = {},
         )
     }
 }
