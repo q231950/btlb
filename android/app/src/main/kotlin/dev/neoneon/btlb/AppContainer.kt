@@ -5,6 +5,8 @@ import dev.neoneon.btlb.core.data.AccountRepository
 import dev.neoneon.btlb.core.data.credentials.CredentialStore
 import dev.neoneon.btlb.core.data.credentials.TinkCredentialStore
 import dev.neoneon.btlb.core.data.database.BtlbDatabase
+import dev.neoneon.btlb.core.data.settings.DataStoreReminderSettings
+import dev.neoneon.btlb.core.data.settings.ReminderSettingsStore
 import dev.neoneon.btlb.core.data.updates.AccountUpdateDates
 import dev.neoneon.btlb.core.data.updates.DataStoreAccountUpdateDates
 import dev.neoneon.btlb.core.paper.NativePaperGateway
@@ -34,6 +36,11 @@ class AppContainer(context: Context) : AccountsDependencies, LoansDependencies {
     /** DataStore allows one instance per file (ADR 0007). */
     private val updateDates: AccountUpdateDates by lazy {
         DataStoreAccountUpdateDates.create(applicationContext)
+    }
+
+    /** DataStore allows one instance per file (ADR 0007). */
+    override val reminderSettings: ReminderSettingsStore by lazy {
+        DataStoreReminderSettings.create(applicationContext)
     }
 
     override val paperGateway: PaperGateway by lazy { NativePaperGateway() }
