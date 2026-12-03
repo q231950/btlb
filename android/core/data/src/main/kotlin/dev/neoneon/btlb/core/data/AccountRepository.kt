@@ -241,6 +241,13 @@ class AccountRepository(
     /** When the accounts were last updated successfully, by people or by the app */
     suspend fun lastSuccessfulUpdate(): Instant? = updateDates.lastSuccessfulUpdate()
 
+    /**
+     * The ID of the loan with the given barcode in an active account, `null` if there is none, for
+     * example to renew a loan from a reminder posted before the last update, which gave the loan
+     * a new ID
+     */
+    suspend fun activeLoanId(barcode: String): Long? = accountDao.activeLoanIdByBarcode(barcode)
+
     /** The loan with the given ID, `null` while there is none, for example after a refresh */
     fun observeLoan(id: Long): Flow<Loan?> = accountDao.observeLoan(id).map { it?.toModel() }
 

@@ -10,8 +10,10 @@ import dev.neoneon.btlb.core.data.database.BtlbDatabase
 import dev.neoneon.btlb.core.model.Account
 import dev.neoneon.btlb.core.model.Credentials
 import dev.neoneon.btlb.core.model.LibraryError
+import dev.neoneon.btlb.core.model.ReminderSettings
 import dev.neoneon.btlb.core.testing.FakeCredentialStore
 import dev.neoneon.btlb.core.testing.FakePaperGateway
+import dev.neoneon.btlb.core.testing.FakeReminderSettings
 import dev.neoneon.btlb.core.testing.MainDispatcherRule
 import dev.neoneon.btlb.core.testing.TestData
 import dev.neoneon.btlb.core.testing.testAccountRepository
@@ -57,6 +59,7 @@ class AccountsViewModelTest {
     private lateinit var gateway: FakePaperGateway
     private lateinit var credentialStore: FakeCredentialStore
     private lateinit var repository: AccountRepository
+    private val reminderSettings = FakeReminderSettings()
 
     @Before
     fun setUp() {
@@ -79,7 +82,7 @@ class AccountsViewModelTest {
 
     /** The view model, with its state collected as a screen would */
     private fun TestScope.viewModel(): AccountsViewModel {
-        val viewModel = AccountsViewModel(repository, gateway, clock)
+        val viewModel = AccountsViewModel(repository, gateway, clock, reminderSettings)
         backgroundScope.launch { viewModel.uiState.collect {} }
         return viewModel
     }
@@ -175,7 +178,7 @@ class AccountsViewModelTest {
 
         val state = viewModel.accounts { !it.isRefreshing && it.announcement != null }
         assertEquals(
-            RefreshAnnouncement.UpdatedWithLoansDueSoon(count = 3, days = DUE_SOON_DAYS),
+            RefreshAnnouncement.UpdatedWithLoansDueSoon(count = 3, days = 3),
             state.announcement,
         )
         assertTrue(state.refreshFailures.isEmpty())
@@ -184,6 +187,19 @@ class AccountsViewModelTest {
 
         viewModel.onAnnouncementShown()
         assertNull(viewModel.accounts().announcement)
+    }
+
+    @Test
+    fun loansCountAsDueSoonWithinTheReminderDaysOfTheSettings() = runTest {
+        reminderSettings.value = ReminderSettings(reminderDays = 7)
+        add(account = TestData.account(loans = listOf(TestData.loan(dueDate = today.plusDays(7)))))
+        val viewModel = viewModel()
+        viewModel.accounts()
+
+        viewModel.refresh()
+
+        val state = viewModel.accounts { it.announcement != null }
+        assertEquals(RefreshAnnouncement.UpdatedWithLoansDueSoon(count = 1, days = 7), state.announcement)
     }
 
     @Test

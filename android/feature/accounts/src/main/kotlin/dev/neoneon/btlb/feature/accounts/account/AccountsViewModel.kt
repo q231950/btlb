@@ -7,6 +7,7 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import dev.neoneon.btlb.core.data.AccountRefreshResult
 import dev.neoneon.btlb.core.data.AccountRepository
+import dev.neoneon.btlb.core.data.settings.ReminderSettingsStore
 import dev.neoneon.btlb.core.data.updates.UpdateTrigger
 import dev.neoneon.btlb.core.model.Library
 import dev.neoneon.btlb.core.model.LibraryError
@@ -26,12 +27,6 @@ import java.time.LocalDate
 import kotlin.coroutines.cancellation.CancellationException
 
 /**
- * How many days before their due date loans count as due soon in the announcement after updating,
- * iOS's default reminder threshold; Step 5 makes it a setting.
- */
-internal const val DUE_SOON_DAYS = 3
-
-/**
  * An account in the list, with the name of its library, `null` while paper's library list isn't
  * read or the library isn't in it any more
  */
@@ -46,7 +41,7 @@ data class AccountItem(
  */
 sealed interface RefreshAnnouncement {
 
-    /** No loan is due within [DUE_SOON_DAYS] days. */
+    /** No loan is due within the reminder days of the settings. */
     data object Updated : RefreshAnnouncement
 
     /** [count] loans are overdue or due within [days] days. */
@@ -92,11 +87,14 @@ sealed interface AccountsUiState {
  * The accounts on this device with their loans (ADR 0004), the counterpart of
  * `AccountsSectionViewModel` on iOS: follows the stored accounts, updates all active accounts when
  * the list is pulled down and says how it went, and activates inactive accounts.
+ *
+ * @param reminderSettings for the reminder days, within which loans count as due soon
  */
 class AccountsViewModel(
     private val accountRepository: AccountRepository,
     private val paperGateway: PaperGateway,
     private val clock: Clock,
+    private val reminderSettings: ReminderSettingsStore,
 ) : ViewModel() {
 
     /** What happens on the screen that isn't stored */
@@ -238,13 +236,14 @@ class AccountsViewModel(
 
     /** What to announce after an update without errors, with the loans as they are stored now */
     private suspend fun announcement(): RefreshAnnouncement {
-        val lastDueSoonDay = LocalDate.now(clock).plusDays(DUE_SOON_DAYS.toLong())
+        val days = reminderSettings.settings.first().reminderDays
+        val lastDueSoonDay = LocalDate.now(clock).plusDays(days.toLong())
         val dueSoon = accountRepository.observeAccounts().first()
             .filter { it.isActive }
             .flatMap { it.account.loans }
             .count { loan -> loan.dueDate?.let { !it.isAfter(lastDueSoonDay) } == true }
         return if (dueSoon > 0) {
-            RefreshAnnouncement.UpdatedWithLoansDueSoon(count = dueSoon, days = DUE_SOON_DAYS)
+            RefreshAnnouncement.UpdatedWithLoansDueSoon(count = dueSoon, days = days)
         } else {
             RefreshAnnouncement.Updated
         }
@@ -260,6 +259,7 @@ class AccountsViewModel(
                         accountRepository = dependencies.accountRepository,
                         paperGateway = dependencies.paperGateway,
                         clock = dependencies.clock,
+                        reminderSettings = dependencies.reminderSettings,
                     )
                 }
             }

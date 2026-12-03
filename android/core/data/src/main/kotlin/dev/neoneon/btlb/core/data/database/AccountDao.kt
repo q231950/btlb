@@ -64,6 +64,16 @@ abstract class AccountDao {
     abstract suspend fun loanById(id: Long): LoanEntity?
 
     /**
+     * The ID of the loan with the given barcode in an active account, `null` if there is none. A
+     * loan keeps its barcode across updates, which give it a new ID.
+     */
+    @Query(
+        "SELECT loan.id FROM loan INNER JOIN account ON loan.account_id = account.id " +
+            "WHERE account.is_active = 1 AND loan.barcode = :barcode ORDER BY loan.id LIMIT 1",
+    )
+    abstract suspend fun activeLoanIdByBarcode(barcode: String): Long?
+
+    /**
      * Stores what a renewal changed in the loan with the given ID, and nothing else.
      *
      * @return the number of loans changed, `0` if the loan is gone, for example because the account

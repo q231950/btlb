@@ -32,6 +32,18 @@
          because a refresh found it returned -->
     <string name="loan_detail_not_found">This loan is no longer in your account.</string>
 
+    <!-- Next reminder, Packages/Localization, Loans table -->
+
+    <!-- "notification item expires today description text" -->
+    <string name="loan_detail_reminder_due_today">The item expires today – time to act.</string>
+    <!-- "notification item expires tomorrow description text" -->
+    <string name="loan_detail_reminder_due_tomorrow">The item will expire tomorrow. You\'ll be notified.</string>
+    <!-- "notification trigger date description text", %s is the day of the reminder, for example
+         "14 November 2026" -->
+    <string name="loan_detail_reminder_on">You\'ll receive a reminder about this item\'s expiration on %s.</string>
+    <!-- "notification trigger expired item", %s is the day of the next reminder -->
+    <string name="loan_detail_reminder_overdue">This item has expired. You\'ll be reminded on %s.</string>
+
     <!-- Renewal -->
 
     <!-- Packages/Loans: "loan detail renewal confirmation renew button title" -->

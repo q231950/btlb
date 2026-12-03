@@ -39,6 +39,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import dev.neoneon.btlb.core.data.AccountRepository
 import dev.neoneon.btlb.core.data.database.BtlbDatabase
 import dev.neoneon.btlb.core.data.demo.DemoAccount
+import dev.neoneon.btlb.core.data.settings.ReminderSettingsStore
 import dev.neoneon.btlb.core.data.updates.UpdateTrigger
 import dev.neoneon.btlb.core.model.Avatar
 import dev.neoneon.btlb.core.model.Credentials
@@ -48,6 +49,7 @@ import dev.neoneon.btlb.core.paper.PaperGateway
 import dev.neoneon.btlb.core.testing.FakeAccountUpdateDates
 import dev.neoneon.btlb.core.testing.FakeCredentialStore
 import dev.neoneon.btlb.core.testing.FakePaperGateway
+import dev.neoneon.btlb.core.testing.FakeReminderSettings
 import dev.neoneon.btlb.core.testing.TestData
 import dev.neoneon.btlb.core.testing.testAccountRepository
 import dev.neoneon.btlb.core.ui.formatDueDate
@@ -135,6 +137,7 @@ class AccountsScreensTest {
             override val accountRepository: AccountRepository = repository
             override val paperGateway: PaperGateway = gateway
             override val clock: Clock = this@AccountsScreensTest.clock
+            override val reminderSettings: ReminderSettingsStore = FakeReminderSettings()
         }
     }
 

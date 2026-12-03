@@ -1,10 +1,23 @@
 package dev.neoneon.btlb
 
 import android.content.Context
+import androidx.work.WorkManager
+import dev.neoneon.btlb.background.AndroidNotifier
+import dev.neoneon.btlb.background.BackgroundDependencies
+import dev.neoneon.btlb.background.BackgroundWork
+import dev.neoneon.btlb.background.BtlbWorkerFactory
+import dev.neoneon.btlb.background.ReminderPoster
+import dev.neoneon.btlb.background.canPostNotifications
 import dev.neoneon.btlb.core.data.AccountRepository
 import dev.neoneon.btlb.core.data.credentials.CredentialStore
 import dev.neoneon.btlb.core.data.credentials.TinkCredentialStore
 import dev.neoneon.btlb.core.data.database.BtlbDatabase
+import dev.neoneon.btlb.core.data.review.AppReviewStore
+import dev.neoneon.btlb.core.data.review.DataStoreAppReviewStore
+import dev.neoneon.btlb.core.data.settings.DataStorePostedReminders
+import dev.neoneon.btlb.core.data.settings.DataStoreReminderSettings
+import dev.neoneon.btlb.core.data.settings.PostedReminders
+import dev.neoneon.btlb.core.data.settings.ReminderSettingsStore
 import dev.neoneon.btlb.core.data.updates.AccountUpdateDates
 import dev.neoneon.btlb.core.data.updates.DataStoreAccountUpdateDates
 import dev.neoneon.btlb.core.paper.NativePaperGateway
@@ -12,16 +25,28 @@ import dev.neoneon.btlb.core.paper.PaperGateway
 import dev.neoneon.btlb.core.ui.nameRes
 import dev.neoneon.btlb.feature.accounts.AccountsDependencies
 import dev.neoneon.btlb.feature.loans.LoansDependencies
+import dev.neoneon.btlb.feature.more.MoreDependencies
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.withContext
 import java.time.Clock
 
 /**
  * The app's dependencies, created once per process, when they are first needed (manual dependency
- * injection, ADR 0004). Screens get them through their view models' factories; workers and widgets
- * will get them from here too.
+ * injection, ADR 0004). Screens get them through their view models' factories, workers through
+ * [workerFactory]; widgets will get them from here too.
  */
-class AppContainer(context: Context) : AccountsDependencies, LoansDependencies {
+class AppContainer(context: Context) :
+    AccountsDependencies,
+    LoansDependencies,
+    MoreDependencies,
+    BackgroundDependencies {
 
     private val applicationContext = context.applicationContext
+
+    /** Work that lives as long as the process, such as following the settings (BtlbApplication) */
+    val applicationScope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
     /** Room allows one instance per database file. */
     private val database: BtlbDatabase by lazy { BtlbDatabase.create(applicationContext) }
@@ -32,13 +57,37 @@ class AppContainer(context: Context) : AccountsDependencies, LoansDependencies {
     }
 
     /** DataStore allows one instance per file (ADR 0007). */
-    private val updateDates: AccountUpdateDates by lazy {
+    override val updateDates: AccountUpdateDates by lazy {
         DataStoreAccountUpdateDates.create(applicationContext)
     }
+
+    /** DataStore allows one instance per file (ADR 0007). */
+    override val reminderSettings: ReminderSettingsStore by lazy {
+        DataStoreReminderSettings.create(applicationContext)
+    }
+
+    /** DataStore allows one instance per file (ADR 0007). */
+    private val postedReminders: PostedReminders by lazy {
+        DataStorePostedReminders.create(applicationContext)
+    }
+
+    /** DataStore allows one instance per file (ADR 0007). */
+    override val appReview: AppReviewStore by lazy { DataStoreAppReviewStore.create(applicationContext) }
 
     override val paperGateway: PaperGateway by lazy { NativePaperGateway() }
 
     override val clock: Clock = Clock.systemDefaultZone()
+
+    override fun notificationsAllowed(): Boolean = applicationContext.canPostNotifications()
+
+    override val appVersion: String = BuildConfig.VERSION_NAME
+
+    /** Written by the AboutLibraries Gradle plugin when the app is built */
+    override suspend fun thirdPartyLibrariesJson(): String? = withContext(Dispatchers.IO) {
+        applicationContext.resources.openRawResource(R.raw.aboutlibraries)
+            .bufferedReader()
+            .use { it.readText() }
+    }
 
     override val accountRepository: AccountRepository by lazy {
         AccountRepository(
@@ -51,4 +100,24 @@ class AppContainer(context: Context) : AccountsDependencies, LoansDependencies {
             clock = clock,
         )
     }
+
+    override val notifier: AndroidNotifier by lazy { AndroidNotifier(applicationContext) }
+
+    override val reminderPoster: ReminderPoster by lazy {
+        ReminderPoster(
+            accountRepository = accountRepository,
+            reminderSettings = reminderSettings,
+            postedReminders = postedReminders,
+            notifier = notifier,
+            clock = clock,
+        )
+    }
+
+    /** WorkManager initialises itself on first use with the app's configuration (BtlbApplication). */
+    override val backgroundWork: BackgroundWork by lazy {
+        BackgroundWork(WorkManager.getInstance(applicationContext), clock)
+    }
+
+    /** Creates the workers with these dependencies (ADR 0004) */
+    val workerFactory: BtlbWorkerFactory by lazy { BtlbWorkerFactory(this) }
 }
