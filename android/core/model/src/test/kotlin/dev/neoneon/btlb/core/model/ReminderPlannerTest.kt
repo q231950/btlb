@@ -209,10 +209,26 @@ class ReminderPlannerTest {
     }
 
     @Test
-    fun aReminderIsKnownByItsKindLoanAndDueDate() {
+    fun aReminderIsKnownByItsKindBarcodeAndDueDate() {
         val reminder = due(listOf(loan(id = 7, dueInDays = 2))).single()
 
-        assertEquals("due_soon-7-2026-11-05", reminder.key)
+        assertEquals("M7", reminder.item)
+        assertEquals("due_soon|M7|2026-11-05", reminder.key)
+        assertEquals("M7", Reminder.itemOfKey(reminder.key))
+    }
+
+    @Test
+    fun aLoanWithoutBarcodeIsKnownByItsId() {
+        val reminder = due(listOf(loan(id = 7, dueInDays = 2).copy(barcode = ""))).single()
+
+        assertEquals("#7", reminder.item)
+        assertEquals("#7", Reminder.itemOfKey(reminder.key))
+    }
+
+    @Test
+    fun barcodesWithSeparatorsAreKeptWhole() {
+        assertEquals("A|B-1", Reminder.itemOfKey("overdue|A|B-1|2026-11-01"))
+        assertNull(Reminder.itemOfKey("nonsense"))
     }
 
     // The next reminder of a loan

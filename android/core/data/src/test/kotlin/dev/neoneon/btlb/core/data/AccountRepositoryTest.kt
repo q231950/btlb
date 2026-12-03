@@ -460,6 +460,32 @@ class AccountRepositoryTest {
         assertEquals("Säumnisgebühr", balance?.charges?.single()?.reason)
     }
 
+    // Finding a loan by its barcode, for renewing from a reminder
+
+    @Test
+    fun aLoanIsFoundByItsBarcodeAfterAnUpdateGaveItANewId() = runTest {
+        gateway.addAccount(library, credentials, TestData.account())
+        val id = repository.addAccount(library, credentials)
+        val before = accounts().single().account.loans.single { it.barcode == "M1" }.id
+
+        repository.refresh(id)
+
+        val after = accounts().single().account.loans.single { it.barcode == "M1" }.id
+        assertNotEquals(before, after)
+        assertEquals(after, repository.activeLoanId(barcode = "M1"))
+    }
+
+    @Test
+    fun loansOfInactiveAccountsAndUnknownBarcodesAreNotFound() = runTest {
+        gateway.addAccount(library, credentials, TestData.account())
+        val id = repository.addAccount(library, credentials)
+
+        assertNull(repository.activeLoanId(barcode = "M9"))
+
+        repository.deactivate(id)
+        assertNull(repository.activeLoanId(barcode = "M1"))
+    }
+
     // Renewing
 
     @Test

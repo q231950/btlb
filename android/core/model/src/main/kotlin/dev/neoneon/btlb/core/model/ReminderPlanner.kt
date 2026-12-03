@@ -25,22 +25,37 @@ enum class ReminderAction { RENEW, TRY_TO_RENEW, REFRESH_ACCOUNTS }
 /**
  * A reminder to post about a loan.
  *
- * @property loanId the ID of the loan on this device
+ * @property loanId the ID of the loan on this device when the reminder was planned; it changes
+ * when the account is updated, so the reminder is known by [item]
+ * @property barcode the loan's barcode, which identifies it within its account across updates
  * @property actions the notification's buttons, in order
  */
 data class Reminder(
     val loanId: Long,
+    val barcode: String,
     val title: String,
     val dueDate: LocalDate,
     val kind: ReminderKind,
     val actions: List<ReminderAction>,
 ) {
     /**
+     * The loan the reminder is about, across updates of its account: its barcode, as iOS's
+     * notification identifiers have it, or its ID if the library sent no barcode
+     */
+    val item: String get() = barcode.ifBlank { "#$loanId" }
+
+    /**
      * Tells this reminder apart from every other reminder of the same day, so it is posted once a
      * day however often the planner runs: the kind, the loan and its due date, which a renewal
-     * changes.
+     * changes. The parts are separated by `|`, see [itemOfKey].
      */
-    val key: String get() = "${kind.name.lowercase()}-$loanId-$dueDate"
+    val key: String get() = "${kind.name.lowercase()}|$item|$dueDate"
+
+    companion object {
+        /** The [item] of a reminder's [key], `null` if it isn't one */
+        fun itemOfKey(key: String): String? =
+            key.substringAfter('|', "").substringBeforeLast('|', "").ifEmpty { null }
+    }
 }
 
 /**
@@ -94,6 +109,7 @@ object ReminderPlanner {
                 val kind = kindOn(today, dueDate, settings.reminderDays) ?: return@mapNotNull null
                 Reminder(
                     loanId = loan.id,
+                    barcode = loan.barcode,
                     title = loan.title,
                     dueDate = dueDate,
                     kind = kind,

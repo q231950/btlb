@@ -50,6 +50,12 @@ android {
     buildFeatures {
         compose = true
     }
+
+    testOptions {
+        // The background work, its notifications and the notification actions run on Robolectric
+        // (ADR 0013)
+        unitTests.isIncludeAndroidResources = true
+    }
 }
 
 dependencies {
@@ -67,6 +73,20 @@ dependencies {
 
     implementation(libs.activity.compose)
     implementation(libs.kotlinx.coroutines.core)
+
+    // Background refresh, reminders and notification actions (ADR 0009)
+    implementation(libs.work.runtime)
+    implementation(libs.androidx.core)
+
+    // The workers, the scheduling and the notification actions with fakes and WorkManager's test
+    // helpers, on Robolectric
+    testImplementation(project(":core:testing"))
+    testImplementation(libs.junit)
+    testImplementation(libs.kotlinx.coroutines.test)
+    testImplementation(libs.robolectric)
+    testImplementation(libs.androidx.test.core)
+    testImplementation(libs.androidx.test.ext.junit)
+    testImplementation(libs.work.testing)
 
     // The smoke test with the real libpaper, database and credential store (ADR 0013)
     androidTestImplementation(platform(libs.compose.bom))

@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="channel_reminders">Erinnerungen</string>
+    <string name="channel_reminders_description">Entleihungen, die bald oder heute fällig oder überfällig sind</string>
+    <string name="channel_renewals">Verlängerungen</string>
+    <string name="channel_renewals_description">Wie das Verlängern aus einer Erinnerung ausging</string>
+    <string name="channel_account_updates">Kontoaktualisierungen</string>
+    <string name="channel_account_updates_description">Wenn eine Aktualisierung im Hintergrund deine Entleihungen verändert hat</string>
+
+    <string name="notification_due_soon">ist am %s fällig.</string>
+    <string name="notification_due_today_renewable">ist heute fällig; eventuell noch verlängerbar.</string>
+    <!-- iOS has "verängerbar", a typo -->
+    <string name="notification_due_today_not_renewable">ist heute fällig und nicht verlängerbar!</string>
+    <string name="notification_overdue">ist seit %s überfällig.</string>
+
+    <string name="notification_action_renew">Verlängern</string>
+    <string name="notification_action_try_to_renew">Verlängern versuchen</string>
+    <string name="notification_action_refresh_accounts">Konten aktualisieren</string>
+
+    <string name="notification_accounts_updated_title">Konto aktualisiert</string>
+    <string name="notification_accounts_updated_text">Viel Freude mit den Entleihungen.</string>
+
+    <string name="notification_renewed_title">Erfolgreich verlängert</string>
+    <string name="notification_renewed_text">%1$s ist nun bis zum %2$s entliehen.</string>
+    <string name="notification_renewal_failed_title">Keine Verlängerung</string>
+    <string name="notification_renewal_failed_text">%1$s konnte nicht verlängert werden. Versuche es noch einmal in der App oder gib das Medium bei deiner Bibliothek zurück.</string>
+
+    <string name="notification_refreshing">Konten werden aktualisiert …</string>
+    <string name="notification_renewing">Wird verlängert …</string>
+</resources>
