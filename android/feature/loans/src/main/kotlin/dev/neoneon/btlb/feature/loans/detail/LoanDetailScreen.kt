@@ -46,6 +46,8 @@ import dev.neoneon.btlb.core.model.DueStatus
 import dev.neoneon.btlb.core.model.LibraryError
 import dev.neoneon.btlb.core.model.Loan
 import dev.neoneon.btlb.core.model.LoanInfo
+import dev.neoneon.btlb.core.model.NextReminder
+import dev.neoneon.btlb.core.model.ReminderKind
 import dev.neoneon.btlb.core.ui.ProgressButton
 import dev.neoneon.btlb.core.ui.dueStatusText
 import dev.neoneon.btlb.core.ui.formattedDueDate
@@ -53,6 +55,7 @@ import dev.neoneon.btlb.core.ui.theme.BtlbTheme
 import dev.neoneon.btlb.feature.loans.LoansDependencies
 import dev.neoneon.btlb.feature.loans.R
 import java.time.LocalDate
+import java.time.ZoneId
 import dev.neoneon.btlb.core.ui.R as UiR
 
 /**
@@ -237,7 +240,7 @@ private fun LoanDetailContent(
 
         HorizontalDivider(modifier = Modifier.padding(top = 16.dp))
 
-        LoanDetails(loan = loan, today = state.today)
+        LoanDetails(loan = loan, today = state.today, nextReminder = state.nextReminder)
     }
 }
 
@@ -322,7 +325,7 @@ private fun RenewalResultCard(title: String, message: String?, isFailure: Boolea
 }
 
 @Composable
-private fun LoanDetails(loan: Loan, today: LocalDate) {
+private fun LoanDetails(loan: Loan, today: LocalDate, nextReminder: NextReminder?) {
     val dueStatus = loan.dueDate?.let { DueStatus.of(it, today) }
 
     DetailRow(
@@ -331,6 +334,9 @@ private fun LoanDetails(loan: Loan, today: LocalDate) {
         supporting = dueStatus?.let { dueStatusText(it) },
         isSupportingUrgent = dueStatus is DueStatus.Overdue || dueStatus == DueStatus.DueToday,
     )
+    if (nextReminder != null && loan.dueDate != null) {
+        ReminderRow(text = nextReminderText(nextReminder, dueDate = loan.dueDate, today = today))
+    }
     DetailRow(
         label = stringResource(R.string.loan_detail_renewals),
         value = loan.renewalsCount.toString(),
@@ -358,6 +364,36 @@ private fun LoanDetails(loan: Loan, today: LocalDate) {
     loan.extraInfo.filter { it.value.isNotBlank() }.forEach { info ->
         DetailRow(label = info.label, value = info.value)
     }
+}
+
+/**
+ * When the loan is reminded of next, in iOS's words (`LoanViewModel.notificationDescription`): the
+ * day of the next reminder, or that the loan is due today or tomorrow.
+ */
+@Composable
+private fun nextReminderText(nextReminder: NextReminder, dueDate: LocalDate, today: LocalDate): String =
+    when {
+        dueDate == today -> stringResource(R.string.loan_detail_reminder_due_today)
+        dueDate == today.plusDays(1) -> stringResource(R.string.loan_detail_reminder_due_tomorrow)
+        dueDate.isBefore(today) -> stringResource(
+            R.string.loan_detail_reminder_overdue,
+            formattedDueDate(nextReminder.at.toLocalDate()),
+        )
+        else -> stringResource(
+            R.string.loan_detail_reminder_on,
+            formattedDueDate(nextReminder.at.toLocalDate()),
+        )
+    }
+
+/** The next reminder, with a clock as on iOS; the icon is decoration, the text says it all. */
+@Composable
+private fun ReminderRow(text: String) {
+    ListItem(
+        leadingContent = {
+            Icon(painter = painterResource(UiR.drawable.ic_schedule), contentDescription = null)
+        },
+        headlineContent = { Text(text) },
+    )
 }
 
 /** A label and its value, read by TalkBack as one item, for example "Barcode, M12345". */
@@ -418,6 +454,10 @@ private fun LoanDetailScreenPreview() {
                 ),
                 today = today,
                 renewal = RenewalState.Failed(LibraryError.RenewalRefused(reason = null)),
+                nextReminder = NextReminder(
+                    at = today.plusDays(6).atTime(6, 0).atZone(ZoneId.of("Europe/Berlin")),
+                    kind = ReminderKind.DUE_SOON,
+                ),
             ),
             onBack = {},
             onRenewRequested = {},

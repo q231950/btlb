@@ -1,6 +1,7 @@
 package dev.neoneon.btlb.feature.loans
 
 import dev.neoneon.btlb.core.data.AccountRepository
+import dev.neoneon.btlb.core.data.settings.ReminderSettingsStore
 import java.time.Clock
 
 /**
@@ -14,4 +15,14 @@ interface LoansDependencies {
 
     /** The clock that says which day it is, for the due status of loans */
     val clock: Clock
+
+    /** When loans are reminded of, for the next reminder in the loan detail */
+    val reminderSettings: ReminderSettingsStore
+
+    /**
+     * Whether Android lets BTLB post notifications now: the app's notifications aren't switched
+     * off in the system settings and, from Android 13 on, the permission is granted. Without it
+     * no reminder is posted, so the loan detail doesn't promise one.
+     */
+    fun notificationsAllowed(): Boolean
 }

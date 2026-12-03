@@ -17,12 +17,14 @@ import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import dev.neoneon.btlb.core.data.AccountRepository
 import dev.neoneon.btlb.core.data.database.BtlbDatabase
+import dev.neoneon.btlb.core.data.settings.ReminderSettingsStore
 import dev.neoneon.btlb.core.model.LibraryError
 import dev.neoneon.btlb.core.model.Loan
 import dev.neoneon.btlb.core.model.LoanInfo
 import dev.neoneon.btlb.core.model.RenewedLoan
 import dev.neoneon.btlb.core.testing.FakeCredentialStore
 import dev.neoneon.btlb.core.testing.FakePaperGateway
+import dev.neoneon.btlb.core.testing.FakeReminderSettings
 import dev.neoneon.btlb.core.testing.TestData
 import dev.neoneon.btlb.core.testing.testAccountRepository
 import dev.neoneon.btlb.core.ui.formatDueDate
@@ -57,6 +59,7 @@ class LoanDetailScreenTest {
 
     private val context: Context = ApplicationProvider.getApplicationContext()
     private val zone: ZoneId = ZoneId.of("Europe/Berlin")
+    private var notificationsAllowed = true
     private val today: LocalDate = LocalDate.of(2026, 11, 3)
     private val clock: Clock =
         Clock.fixed(ZonedDateTime.of(today.atTime(12, 0), zone).toInstant(), zone)
@@ -110,6 +113,8 @@ class LoanDetailScreenTest {
         val dependencies = object : LoansDependencies {
             override val accountRepository: AccountRepository = repository
             override val clock: Clock = this@LoanDetailScreenTest.clock
+            override val reminderSettings: ReminderSettingsStore = FakeReminderSettings()
+            override fun notificationsAllowed(): Boolean = this@LoanDetailScreenTest.notificationsAllowed
         }
         composeTestRule.setContent {
             BtlbTheme(dynamicColor = false) {
@@ -144,6 +149,24 @@ class LoanDetailScreenTest {
         composeTestRule.onNodeWithText("Erwachsenenbibliothek").assertExists()
         composeTestRule.onNodeWithText(string(R.string.loan_detail_not_locked_by_preorder)).assertExists()
         composeTestRule.onNode(renewButton).assertExists()
+    }
+
+    @Test
+    fun saysWhenTheLoanIsRemindedOf() {
+        showLoan(TestData.loan(title = "Effi Briest", barcode = "M1", dueDate = today.plusDays(10)))
+
+        waitUntilShown(hasText(string(R.string.loan_detail_reminder_on, formatted(today.plusDays(7)))))
+    }
+
+    @Test
+    fun withoutNotificationsNoReminderIsPromised() {
+        notificationsAllowed = false
+        showLoan(TestData.loan(title = "Effi Briest", barcode = "M1", dueDate = today.plusDays(10)))
+
+        waitUntilShown(hasText(string(R.string.loan_detail_loaned_until)))
+        composeTestRule
+            .onNodeWithText(string(R.string.loan_detail_reminder_on, formatted(today.plusDays(7))))
+            .assertDoesNotExist()
     }
 
     @Test

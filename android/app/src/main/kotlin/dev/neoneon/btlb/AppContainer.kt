@@ -9,6 +9,7 @@ import dev.neoneon.btlb.core.data.settings.DataStoreReminderSettings
 import dev.neoneon.btlb.core.data.settings.ReminderSettingsStore
 import dev.neoneon.btlb.core.data.updates.AccountUpdateDates
 import dev.neoneon.btlb.core.data.updates.DataStoreAccountUpdateDates
+import dev.neoneon.btlb.background.canPostNotifications
 import dev.neoneon.btlb.core.paper.NativePaperGateway
 import dev.neoneon.btlb.core.paper.PaperGateway
 import dev.neoneon.btlb.core.ui.nameRes
@@ -46,6 +47,8 @@ class AppContainer(context: Context) : AccountsDependencies, LoansDependencies {
     override val paperGateway: PaperGateway by lazy { NativePaperGateway() }
 
     override val clock: Clock = Clock.systemDefaultZone()
+
+    override fun notificationsAllowed(): Boolean = applicationContext.canPostNotifications()
 
     override val accountRepository: AccountRepository by lazy {
         AccountRepository(

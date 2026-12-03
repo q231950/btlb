@@ -13,6 +13,11 @@
     <string name="loan_detail_shelf_mark">Signatur</string>
     <string name="loan_detail_not_found">Diese Entleihung ist nicht mehr in deinem Konto.</string>
 
+    <string name="loan_detail_reminder_due_today">Die Leihfrist endet heute – Zeit zu handeln.</string>
+    <string name="loan_detail_reminder_due_tomorrow">Morgen ist das Leihfristende erreicht. Du wirst dann eine Erinnerung erhalten.</string>
+    <string name="loan_detail_reminder_on">Du erhältst am %s eine Erinnerung über das Leihfristende.</string>
+    <string name="loan_detail_reminder_overdue">Die Leihfrist dieses Mediums ist abgelaufen. Du wirst am %s erneut darauf hingewiesen.</string>
+
     <string name="renewal_renew">Verlängern</string>
     <string name="renewal_confirmation_title">Möchtest du das Medium verlängern?</string>
     <string name="renewal_not_renewable">Nicht verlängerbar</string>

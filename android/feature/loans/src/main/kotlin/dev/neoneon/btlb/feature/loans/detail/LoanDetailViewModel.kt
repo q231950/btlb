@@ -6,9 +6,12 @@ import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import dev.neoneon.btlb.core.data.AccountRepository
+import dev.neoneon.btlb.core.data.settings.ReminderSettingsStore
 import dev.neoneon.btlb.core.model.LibraryError
 import dev.neoneon.btlb.core.model.LibraryException
 import dev.neoneon.btlb.core.model.Loan
+import dev.neoneon.btlb.core.model.NextReminder
+import dev.neoneon.btlb.core.model.ReminderPlanner
 import dev.neoneon.btlb.feature.loans.LoansDependencies
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -77,24 +80,31 @@ sealed interface LoanDetailUiState {
      *
      * @property today the day the due status is counted from
      * @property renewal where a renewal stands
+     * @property nextReminder when the loan is reminded of next, `null` if it isn't: it has no due
+     * date, notifications are off, or Android doesn't allow them
      */
     data class Loaded(
         val loan: Loan,
         val today: LocalDate,
         val renewal: RenewalState = RenewalState.Idle,
+        val nextReminder: NextReminder? = null,
     ) : LoanDetailUiState
 }
 
 /**
  * A loan with its details, and its renewal (ADR 0004): follows the stored loan, so a renewal shows
- * the new due date as soon as it is stored, and walks through [RenewalState].
+ * the new due date as soon as it is stored, and walks through [RenewalState]. It says when the
+ * loan is reminded of next, as `ExpirationNotificationView` does on iOS.
  *
  * @param loanId the ID of the loan on this device
+ * @param notificationsAllowed whether Android lets BTLB post notifications now
  */
 class LoanDetailViewModel(
     private val loanId: Long,
     private val accountRepository: AccountRepository,
     private val clock: Clock,
+    private val reminderSettings: ReminderSettingsStore,
+    private val notificationsAllowed: () -> Boolean,
 ) : ViewModel() {
 
     private val renewal = MutableStateFlow<RenewalState>(RenewalState.Idle)
@@ -102,11 +112,22 @@ class LoanDetailViewModel(
     val uiState: StateFlow<LoanDetailUiState> = combine(
         accountRepository.observeLoan(loanId),
         renewal,
-    ) { loan, renewal ->
+        reminderSettings.settings,
+    ) { loan, renewal, settings ->
         if (loan == null) {
             LoanDetailUiState.NotFound
         } else {
-            LoanDetailUiState.Loaded(loan = loan, today = LocalDate.now(clock), renewal = renewal)
+            val nextReminder = if (notificationsAllowed()) {
+                ReminderPlanner.nextReminder(loan, settings, clock.instant(), clock.zone)
+            } else {
+                null
+            }
+            LoanDetailUiState.Loaded(
+                loan = loan,
+                today = LocalDate.now(clock),
+                renewal = renewal,
+                nextReminder = nextReminder,
+            )
         }
     }.stateIn(
         scope = viewModelScope,
@@ -174,6 +195,8 @@ class LoanDetailViewModel(
                         loanId = loanId,
                         accountRepository = dependencies.accountRepository,
                         clock = dependencies.clock,
+                        reminderSettings = dependencies.reminderSettings,
+                        notificationsAllowed = dependencies::notificationsAllowed,
                     )
                 }
             }
