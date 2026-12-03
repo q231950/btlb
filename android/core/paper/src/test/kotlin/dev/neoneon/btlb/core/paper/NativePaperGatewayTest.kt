@@ -3,6 +3,7 @@ package dev.neoneon.btlb.core.paper
 import dev.neoneon.btlb.core.model.Credentials
 import dev.neoneon.btlb.core.model.LibraryError
 import dev.neoneon.btlb.core.model.LibraryException
+import dev.neoneon.btlb.core.model.Loan
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
@@ -45,6 +46,33 @@ class NativePaperGatewayTest {
             gateway.signIn("NO-SUCH-LIBRARY", Credentials(username = "user", password = "password"))
         }
     }
+
+    @Test
+    fun renewingAPaiaLoanWithoutItsItemUriIsRefused() = runTest {
+        // paper needs the item URI in the renewal token of a PAIA loan and refuses without it,
+        // before it reaches the library
+        assertLibraryError(LibraryError.RenewalRefused(reason = null)) {
+            gateway.renew("BERLIN", Credentials(username = "user", password = "password"), loan())
+        }
+    }
+
+    @Test
+    fun renewingAtALibraryPaperDoesNotKnowIsNotSupported() = runTest {
+        assertLibraryError(LibraryError.NotSupported) {
+            gateway.renew("NO-SUCH-LIBRARY", Credentials(username = "user", password = "password"), loan())
+        }
+    }
+
+    private fun loan() = Loan(
+        title = "Effi Briest",
+        author = "Theodor Fontane",
+        barcode = "M12345",
+        dueDate = null,
+        canRenew = true,
+        renewalsCount = 0,
+        renewalToken = null,
+        lockedByPreorder = false,
+    )
 
     private suspend fun assertLibraryError(expected: LibraryError, block: suspend () -> Unit) {
         try {

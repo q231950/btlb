@@ -4,6 +4,7 @@ import dev.neoneon.btlb.core.model.Account
 import dev.neoneon.btlb.core.model.Credentials
 import dev.neoneon.btlb.core.model.Library
 import dev.neoneon.btlb.core.model.Loan
+import dev.neoneon.btlb.core.model.LoanInfo
 import java.time.LocalDate
 
 /**
@@ -49,6 +50,10 @@ object TestData {
         renewalsCount: Int = 0,
         renewalToken: String? = null,
         lockedByPreorder: Boolean = false,
+        shelfMark: String? = null,
+        volume: String? = null,
+        coverUrl: String? = null,
+        extraInfo: List<LoanInfo> = emptyList(),
     ) = Loan(
         title = title,
         author = author,
@@ -58,6 +63,10 @@ object TestData {
         renewalsCount = renewalsCount,
         renewalToken = renewalToken,
         lockedByPreorder = lockedByPreorder,
+        shelfMark = shelfMark,
+        volume = volume,
+        coverUrl = coverUrl,
+        extraInfo = extraInfo,
     )
 
     fun account(
@@ -69,3 +78,9 @@ object TestData {
         ),
     ) = Account(accountId = accountId, name = name, loans = loans)
 }
+
+/**
+ * The loans without their IDs on this device, to compare stored loans with the loans a library
+ * sent, which have none.
+ */
+fun List<Loan>.withoutIds(): List<Loan> = map { it.copy(id = 0) }

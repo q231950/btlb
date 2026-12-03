@@ -5,6 +5,8 @@ import dev.neoneon.btlb.core.model.DueDate
 import dev.neoneon.btlb.core.model.Library
 import dev.neoneon.btlb.core.model.LibraryError
 import dev.neoneon.btlb.core.model.Loan
+import dev.neoneon.btlb.core.model.LoanInfo
+import dev.neoneon.btlb.core.model.RenewedLoan
 import dev.neoneon.paper.PaperException
 import dev.neoneon.paper.Account as PaperAccount
 import dev.neoneon.paper.Library as PaperLibrary
@@ -26,6 +28,11 @@ internal fun PaperAccount.toModel(): Account = Account(
     loans = loans.loans.map { it.toModel() },
 )
 
+/**
+ * The loan with its details, as `UpdateAccountUsecase.swift` stores them on iOS: the shelf mark
+ * from the details' signature, the cover from their small image, their data entries as extra
+ * information. paper's loans have no volume, so [Loan.volume] stays empty, as on iOS.
+ */
 internal fun PaperLoan.toModel(): Loan = Loan(
     title = title,
     author = author,
@@ -35,6 +42,20 @@ internal fun PaperLoan.toModel(): Loan = Loan(
     renewalsCount = renewalsCount.toInt(),
     renewalToken = renewalToken,
     lockedByPreorder = lockedByPreorder,
+    shelfMark = details.signature?.takeIf { it.isNotBlank() },
+    volume = null,
+    coverUrl = details.smallImageUrl?.takeIf { it.isNotBlank() },
+    extraInfo = details.dataEntries.map { LoanInfo(label = it.label, value = it.value) },
+)
+
+/**
+ * What a renewal changed, as `RenewUseCase.swift` takes it from paper's renewed loan: due date,
+ * renewal count and whether the loan can be renewed again. paper's renewed loans have no details.
+ */
+internal fun PaperLoan.toRenewedLoan(): RenewedLoan = RenewedLoan(
+    dueDate = DueDate.parse(dateDue),
+    renewalsCount = renewalsCount.toInt(),
+    canRenew = canRenew,
 )
 
 /**
@@ -44,6 +65,24 @@ internal fun PaperLoan.toModel(): Loan = Loan(
 internal fun Throwable.toLibraryError(): LibraryError = when (this) {
     is PaperException -> paperErrorToLibraryError()
     else -> LibraryError.Unknown(details = message ?: javaClass.name)
+}
+
+/**
+ * The [LibraryError] for an error of paper's `RenewalService.renew`. The library's refusals become
+ * [LibraryError.RenewalRefused], with the library's reason where it gives one (PAIA's `error` of
+ * the renewed document arrives as `ErrorWithMessage`); everything else is mapped as for any call.
+ */
+internal fun Throwable.toRenewalError(): LibraryError = when (this) {
+    is PaperException.FailedToRenew,
+    is PaperException.MissingRenewalToken,
+    -> LibraryError.RenewalRefused(reason = null)
+
+    is PaperException.ErrorWithMessage ->
+        LibraryError.RenewalRefused(reason = v1.takeIf { it.isNotBlank() })
+
+    is PaperException.FailedToRenewLoanBecauseItIsNotLoaned -> LibraryError.NotOnLoan
+
+    else -> toLibraryError()
 }
 
 private fun PaperException.paperErrorToLibraryError(): LibraryError = when (this) {

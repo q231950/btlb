@@ -3,7 +3,10 @@ package dev.neoneon.btlb.core.paper
 import dev.neoneon.btlb.core.model.Account
 import dev.neoneon.btlb.core.model.Library
 import dev.neoneon.btlb.core.model.Loan
+import dev.neoneon.btlb.core.model.LoanInfo
+import dev.neoneon.btlb.core.model.RenewedLoan
 import dev.neoneon.paper.Api
+import dev.neoneon.paper.DataEntry
 import dev.neoneon.paper.ItemAvailability
 import dev.neoneon.paper.Loans
 import dev.neoneon.paper.SearchResultDetail
@@ -97,6 +100,58 @@ class PaperMapperTest {
     fun aLoanWithoutAReadableDueDateHasNoDueDate() {
         assertNull(paperLoan(dateDue = "").toModel().dueDate)
         assertNull(paperLoan(dateDue = "unknown").toModel().dueDate)
+    }
+
+    @Test
+    fun mapsTheDetailsOfALoan() {
+        val details = emptyDetails().copy(
+            smallImageUrl = "https://example.org/cover.jpg",
+            signature = "DE 5 FON",
+            dataEntries = listOf(
+                DataEntry(label = "Medienart", value = "Buch"),
+                DataEntry(label = "Standort", value = "Erwachsenenbibliothek"),
+            ),
+        )
+
+        val loan = paperLoan(dateDue = "03.11.2026").copy(details = details).toModel()
+
+        assertEquals("DE 5 FON", loan.shelfMark)
+        assertEquals("https://example.org/cover.jpg", loan.coverUrl)
+        assertNull(loan.volume)
+        assertEquals(
+            listOf(
+                LoanInfo(label = "Medienart", value = "Buch"),
+                LoanInfo(label = "Standort", value = "Erwachsenenbibliothek"),
+            ),
+            loan.extraInfo,
+        )
+        assertEquals(0L, loan.id)
+    }
+
+    @Test
+    fun blankDetailsAreLeftOut() {
+        val details = emptyDetails().copy(smallImageUrl = " ", signature = "")
+
+        val loan = paperLoan(dateDue = "03.11.2026").copy(details = details).toModel()
+
+        assertNull(loan.shelfMark)
+        assertNull(loan.coverUrl)
+        assertEquals(emptyList<LoanInfo>(), loan.extraInfo)
+    }
+
+    @Test
+    fun mapsARenewedLoan() {
+        val renewed = paperLoan(dateDue = "01.12.2026").copy(renewalsCount = 3u, canRenew = false)
+
+        assertEquals(
+            RenewedLoan(dueDate = LocalDate.of(2026, 12, 1), renewalsCount = 3, canRenew = false),
+            renewed.toRenewedLoan(),
+        )
+    }
+
+    @Test
+    fun aRenewedLoanWithoutAReadableDueDateHasNoDueDate() {
+        assertNull(paperLoan(dateDue = "").toRenewedLoan().dueDate)
     }
 
     private fun paperAccount(loans: List<PaperLoan>) = PaperAccount(
