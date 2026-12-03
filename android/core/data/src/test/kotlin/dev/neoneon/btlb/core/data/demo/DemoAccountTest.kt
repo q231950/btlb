@@ -1,6 +1,8 @@
 package dev.neoneon.btlb.core.data.demo
 
+import dev.neoneon.btlb.core.model.Charge
 import dev.neoneon.btlb.core.model.Credentials
+import dev.neoneon.btlb.core.model.Euros
 import dev.neoneon.btlb.core.model.LoanInfo
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -95,6 +97,33 @@ class DemoAccountTest {
             ),
             loan.extraInfo,
         )
+    }
+
+    @Test
+    fun hasTheChargeOfTheIosDemoAccount() {
+        val balance = DemoAccount.account(today).balance
+
+        // InternalBalance(total: "1,50 €", charges: [...]) on iOS, charged at the start of today
+        assertEquals(Euros.parse("1,50 €"), balance?.total)
+        assertEquals(
+            listOf(
+                Charge(
+                    reason = "Säumnisgebühr",
+                    item = "Kinder- und Hausmärchen",
+                    date = today,
+                    amount = Euros(150),
+                ),
+            ),
+            balance?.charges,
+        )
+    }
+
+    @Test
+    fun theChargeIsForTheOverdueLoan() {
+        val account = DemoAccount.account(today)
+        val overdue = account.loans.single { it.dueDate!!.isBefore(today) }
+
+        assertEquals(overdue.title, account.balance?.charges?.single()?.item)
     }
 
     @Test

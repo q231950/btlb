@@ -28,4 +28,11 @@ data class AccountEntity(
     val libraryAccountId: String,
     /** The name of the account holder as the library has it */
     val name: String,
+    /**
+     * The total of the account's fees in cents as the library sends it, see
+     * [dev.neoneon.btlb.core.model.Balance.total], since version 3. `null` if the library sent no
+     * balance or a total that can't be read, and for accounts not refreshed since version 3.
+     */
+    @ColumnInfo(name = "balance_cents")
+    val balanceCents: Long? = null,
 )

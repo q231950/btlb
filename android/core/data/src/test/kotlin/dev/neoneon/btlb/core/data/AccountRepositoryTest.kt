@@ -6,7 +6,9 @@ import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import dev.neoneon.btlb.core.data.database.BtlbDatabase
 import dev.neoneon.btlb.core.data.demo.DemoAccount
+import dev.neoneon.btlb.core.model.Balance
 import dev.neoneon.btlb.core.model.Credentials
+import dev.neoneon.btlb.core.model.Euros
 import dev.neoneon.btlb.core.model.LibraryError
 import dev.neoneon.btlb.core.model.LibraryException
 import dev.neoneon.btlb.core.model.LoanInfo
@@ -296,6 +298,153 @@ class AccountRepositoryTest {
         assertNull(repository.observeLoan(id = 42).first())
     }
 
+    // Charges
+
+    @Test
+    fun signingInStoresTheBalanceWithItsCharges() = runTest {
+        val balance = TestData.balance(
+            listOf(
+                TestData.charge(reason = "Säumnisgebühr", item = "Effi Briest", amount = Euros(150)),
+                TestData.charge(reason = "Vormerkgebühr", item = "", date = null, amount = Euros.ZERO),
+            ),
+        )
+        gateway.addAccount(library, credentials, TestData.account(balance = balance))
+
+        val id = repository.signIn(library, credentials)
+
+        assertEquals(balance, repository.observeAccount(id).first()?.account?.balance)
+        assertEquals(2, database.accountDao().chargeCount())
+    }
+
+    @Test
+    fun chargesComeOldestFirstAndThoseWithoutADayLast() = runTest {
+        val charges = listOf(
+            TestData.charge(reason = "Without day", date = null),
+            TestData.charge(reason = "Newer", date = today),
+            TestData.charge(reason = "Older", date = today.minusDays(30)),
+        )
+        val balance = TestData.balance(charges)
+        gateway.addAccount(library, credentials, TestData.account(balance = balance))
+
+        val id = repository.signIn(library, credentials)
+
+        val stored = repository.observeAccount(id).first()?.account?.balance
+        val reasons = stored?.charges?.map { it.reason }
+        assertEquals(listOf("Older", "Newer", "Without day"), reasons)
+    }
+
+    @Test
+    fun anAccountWithoutBalanceHasNone() = runTest {
+        gateway.addAccount(library, credentials, TestData.account(balance = null))
+
+        val id = repository.signIn(library, credentials)
+
+        assertNull(repository.observeAccount(id).first()?.account?.balance)
+    }
+
+    @Test
+    fun aTotalThatCantBeReadKeepsTheCharges() = runTest {
+        val balance = Balance(total = null, charges = listOf(TestData.charge()))
+        gateway.addAccount(library, credentials, TestData.account(balance = balance))
+
+        val id = repository.signIn(library, credentials)
+
+        assertEquals(balance, repository.observeAccount(id).first()?.account?.balance)
+    }
+
+    @Test
+    fun aBalanceWithoutChargesKeepsItsTotal() = runTest {
+        val balance = Balance(total = Euros.ZERO, charges = emptyList())
+        gateway.addAccount(library, credentials, TestData.account(balance = balance))
+
+        val id = repository.signIn(library, credentials)
+
+        assertEquals(balance, repository.observeAccount(id).first()?.account?.balance)
+    }
+
+    @Test
+    fun signingInAgainReplacesTheCharges() = runTest {
+        val oldBalance = TestData.balance(
+            listOf(TestData.charge(reason = "Säumnisgebühr"), TestData.charge(reason = "Mahngebühr")),
+        )
+        gateway.addAccount(library, credentials, TestData.account(balance = oldBalance))
+        val id = repository.signIn(library, credentials)
+
+        val newBalance = TestData.balance(listOf(TestData.charge(reason = "Vormerkgebühr")))
+        gateway.addAccount(library, credentials, TestData.account(balance = newBalance))
+        repository.signIn(library, credentials)
+
+        assertEquals(newBalance, repository.observeAccount(id).first()?.account?.balance)
+        assertEquals(1, database.accountDao().chargeCount())
+    }
+
+    @Test
+    fun refreshingReplacesTheCharges() = runTest {
+        val oldBalance = TestData.balance(
+            listOf(TestData.charge(reason = "Säumnisgebühr"), TestData.charge(reason = "Mahngebühr")),
+        )
+        gateway.addAccount(library, credentials, TestData.account(balance = oldBalance))
+        val id = repository.signIn(library, credentials)
+
+        val newBalance = TestData.balance(
+            listOf(TestData.charge(reason = "Vormerkgebühr", amount = Euros(300))),
+        )
+        gateway.addAccount(library, credentials, TestData.account(balance = newBalance))
+        repository.refresh(id)
+
+        assertEquals(newBalance, repository.observeAccount(id).first()?.account?.balance)
+        assertEquals(1, database.accountDao().chargeCount())
+    }
+
+    @Test
+    fun aRefreshWithoutBalanceRemovesTheCharges() = runTest {
+        gateway.addAccount(library, credentials, TestData.account(balance = TestData.balance()))
+        val id = repository.signIn(library, credentials)
+
+        gateway.addAccount(library, credentials, TestData.account(balance = null))
+        repository.refresh(id)
+
+        assertNull(repository.observeAccount(id).first()?.account?.balance)
+        assertEquals(0, database.accountDao().chargeCount())
+    }
+
+    @Test
+    fun aFailedRefreshKeepsTheCharges() = runTest {
+        gateway.addAccount(library, credentials, TestData.account(balance = TestData.balance()))
+        val id = repository.signIn(library, credentials)
+
+        gateway.error = LibraryError.LibraryUnavailable
+        assertLibraryError(LibraryError.LibraryUnavailable) { repository.refresh(id) }
+
+        assertEquals(TestData.balance(), repository.observeAccount(id).first()?.account?.balance)
+    }
+
+    @Test
+    fun chargesOfSeveralAccountsAreKeptApart() = runTest {
+        val hamburg = TestData.hamburg.identifier
+        val berlinBalance = TestData.balance(listOf(TestData.charge(reason = "Mahngebühr")))
+        gateway.addAccount(library, credentials, TestData.account(balance = berlinBalance))
+        gateway.addAccount(hamburg, credentials, TestData.account(balance = null))
+        val berlinId = repository.signIn(library, credentials)
+        val hamburgId = repository.signIn(hamburg, credentials)
+
+        repository.refresh(hamburgId)
+
+        assertEquals(berlinBalance, repository.observeAccount(berlinId).first()?.account?.balance)
+        assertNull(repository.observeAccount(hamburgId).first()?.account?.balance)
+    }
+
+    @Test
+    fun theDemoAccountHasItsCharge() = runTest {
+        val demo = Credentials(username = DemoAccount.USERNAME, password = DemoAccount.PASSWORD)
+
+        val id = repository.signIn(library, demo)
+
+        val balance = repository.observeAccount(id).first()?.account?.balance
+        assertEquals(DemoAccount.account(today).balance, balance)
+        assertEquals("Säumnisgebühr", balance?.charges?.single()?.reason)
+    }
+
     // Renewing
 
     @Test
@@ -401,8 +550,8 @@ class AccountRepositoryTest {
     // Signing out
 
     @Test
-    fun signingOutRemovesTheAccountItsLoansAndItsPassword() = runTest {
-        gateway.addAccount(library, credentials, TestData.account())
+    fun signingOutRemovesTheAccountItsLoansItsChargesAndItsPassword() = runTest {
+        gateway.addAccount(library, credentials, TestData.account(balance = TestData.balance()))
         val id = repository.signIn(library, credentials)
 
         repository.signOut(id)
@@ -429,6 +578,7 @@ class AccountRepositoryTest {
     private suspend fun assertNothingStored() {
         assertTrue(accounts().isEmpty())
         assertEquals(0, database.accountDao().loanCount())
+        assertEquals(0, database.accountDao().chargeCount())
         assertTrue(credentialStore.passwords.isEmpty())
     }
 
