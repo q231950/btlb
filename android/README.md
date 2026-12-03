@@ -2,7 +2,7 @@
 
 > keep track of your library accounts on your Android device
 
-The Android app of BTLB, being built step by step following the plan in this folder. Steps 1 and 2 are written: a single screen to sign in to a library account, which then shows the account and its loans, and a loan's details with renewal. It hasn't been built yet and isn't on Google Play.
+The Android app of BTLB, being built step by step following the plan in this folder. Steps 1 to 3 are written: a single screen to sign in to a library account, which then shows the account with its loans and charges, and a loan's details with renewal. It hasn't been built yet and isn't on Google Play.
 
 - [`PLAN.md`](PLAN.md): the iOS feature inventory, the feature coverage table, and the steps that port the app, grouped into milestones: each step goes to testers, each milestone is a release on Google Play.
 - [`adr/`](adr/): architecture decision records (Kotlin and Compose, paper through uniffi, persistence, credentials, background work, distribution, ...).
@@ -13,13 +13,13 @@ The app talks to libraries only through [paper](https://github.com/q231950/paper
 
 Modules are added with the step that needs them ([ADR 0003](adr/0003-folder-layout-package-name-and-modules.md)):
 
-- `core/model`: plain Kotlin models and logic: libraries, accounts, loans, due dates and due status, library errors.
+- `core/model`: plain Kotlin models and logic: libraries, accounts, loans, due dates and due status, balances and charges with amounts in euros (reading libraries' totals, formatting per locale), library errors.
 - `core/paper`: builds paper and wraps it in `PaperGateway`. Only this module sees the generated `dev.neoneon.paper` bindings.
-- `core/data`: the Room database of accounts and loans with their details (schemas and migrations: `core/data/schemas/`, `Migrations.kt`), the credential store on Tink and the Android Keystore, the demo account (`demo`/`demo` at any library) and `AccountRepository`, which signs in, refreshes, renews loans and signs out.
+- `core/data`: the Room database of accounts, loans with their details and charges (schemas and migrations: `core/data/schemas/`, `Migrations.kt`), the credential store on Tink and the Android Keystore, the demo account (`demo`/`demo` at any library) and `AccountRepository`, which signs in, refreshes, renews loans and signs out.
 - `core/ui`: BTLB's Material 3 theme (light, dark, dynamic colour on Android 12 and later), the due status texts, the progress button and icons.
 - `core/testing`: fakes for tests: `FakePaperGateway`, `FakeCredentialStore`, test data and `MainDispatcherRule`.
 - `feature/loans`: the loan row, and the loan detail with renewal and its view model; covers load with [Coil](https://coil-kt.github.io/coil/).
-- `feature/accounts`: the sign-in form and the account screen with its view models.
+- `feature/accounts`: the sign-in form and the account screen with its loans and charges, and their view models.
 - `app`: `BtlbApplication` with the `AppContainer` that creates the database, credential store, paper gateway and repository once (ADR 0004), `MainActivity` with the app's navigation ([Navigation 3](https://developer.android.com/guide/navigation/navigation-3), `BtlbNavigation`), the manifest and the app icon.
 
 ## Building

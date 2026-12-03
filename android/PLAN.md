@@ -1,6 +1,6 @@
 # Plan: BTLB for Android
 
-Status: Steps 1 and 2 are written and await their first build and test run (see "Steps"); the steps after them are still a plan. There is no Android SDK, NDK, JDK or Rust toolchain on the planning machine, so nothing here was built or run. The iOS feature inventory comes from reading the code on `main` (`4024fc4`), the paper facts from q231950/paper `main` (`78840d8`, the commit the `Packages/shared/paper` submodule points at). Decisions are recorded as ADRs in [`adr/`](adr/). The person has answered all open questions of the first draft (see "Settled questions"); the ADRs those answers settle are Accepted, the others are still Proposed.
+Status: Steps 1 to 3 are written and await their first build and test run (see "Steps"); the steps after them are still a plan. There is no Android SDK, NDK, JDK or Rust toolchain on the planning machine, so nothing here was built or run. The iOS feature inventory comes from reading the code on `main` (`4024fc4`), the paper facts from q231950/paper `main` (`78840d8`, the commit the `Packages/shared/paper` submodule points at). Decisions are recorded as ADRs in [`adr/`](adr/). The person has answered all open questions of the first draft (see "Settled questions"); the ADRs those answers settle are Accepted, the others are still Proposed.
 
 ## Summary
 
@@ -177,7 +177,7 @@ A milestone goes to production when all its steps are done and:
 | 0 | 1 | paper builds for Android (no app release) | in review (paper#25) |
 | 1 | 1 | Sign in and see your loans | done, awaiting build and testing (#74, #75, #76) |
 | 2 | 1 | Loan details and renewal | done, awaiting build and testing (#77) |
-| 3 | 1 | Charges | not started |
+| 3 | 1 | Charges | done, awaiting build and testing (#NN) |
 | 4 | 1 | Several accounts | not started |
 | 5 | 1 | Reminders, background refresh and the More tab | not started |
 | 6 | 2 | Catalogue search | not started |
@@ -258,6 +258,8 @@ A milestone goes to production when all its steps are done and:
 **What people get:** the account screen shows the balance and every charge (reason, item, date, amount) when the library reports fees, and nothing extra when there are none.
 
 **Implementation:** `charge` table and balance on the account, filled from paper's `Account.balance`; currency formatting per locale like `String+CurrencyConversion.swift`; section in `feature/accounts` (port of `AccountChargesRows`).
+
+**As built:** database version 3 with a migration from version 2: a `charge` table (reason, item, day, amount owed in cents) and the library's total on the account. Amounts are kept in cents (`Euros`); paper's charge timestamps become days in Europe/Berlin. The section shows the sum of what is owed, like iOS, rather than the library's total, because libraries count it differently (PAIA sends the sum of the fees, `1.00 EUR`; Bücherhallen Hamburg the account balance, negative when fees are owed, `-2,00 €`); the total is stored for later use. Settled charges say "(settled)" after the reason, and when every charge is settled the section ends with iOS's congratulation instead of a sum. Each charge shows its item and day too, which iOS stores but doesn't show.
 
 **Tests:** mapping and formatting unit tests (German and English amounts, `"1.00 EUR"` from PAIA, `"1,50 €"`), Compose test with and without charges, demo account shows its charge.
 

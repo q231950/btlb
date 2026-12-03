@@ -1,5 +1,5 @@
-// Accounts: signing in and the account with its loans in Step 1; several accounts, editing and
-// charges follow in Steps 3 and 4 (ADR 0003).
+// Accounts: signing in and the account with its loans in Step 1, its charges in Step 3; several
+// accounts and editing follow in Step 4 (ADR 0003).
 plugins {
     alias(libs.plugins.android.library)
     alias(libs.plugins.kotlin.compose)
