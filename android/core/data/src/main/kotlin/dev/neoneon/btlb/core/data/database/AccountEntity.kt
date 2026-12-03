@@ -35,4 +35,18 @@ data class AccountEntity(
      */
     @ColumnInfo(name = "balance_cents")
     val balanceCents: Long? = null,
+    /**
+     * The name people gave the account on this device, for example "Reading Cat", since version 4.
+     * Accounts stored before got the account holder's name ([name]).
+     */
+    @ColumnInfo(name = "display_name")
+    val displayName: String,
+    /** The [dev.neoneon.btlb.core.model.Avatar.id] of the account's avatar, since version 4 */
+    val avatar: String,
+    /**
+     * Whether the account is active: shown with its loans and updated, since version 4. Inactive
+     * accounts are kept with their password but not updated.
+     */
+    @ColumnInfo(name = "is_active")
+    val isActive: Boolean = true,
 )

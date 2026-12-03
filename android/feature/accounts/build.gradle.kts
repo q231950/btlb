@@ -1,5 +1,5 @@
-// Accounts: signing in and the account with its loans in Step 1, its charges in Step 3; several
-// accounts and editing follow in Step 4 (ADR 0003).
+// Accounts: the list of accounts with their loans and charges, adding accounts through the sign-in
+// form, their settings with the avatar picker, and the update at launch (ADR 0003).
 plugins {
     alias(libs.plugins.android.library)
     alias(libs.plugins.kotlin.compose)
@@ -8,6 +8,7 @@ plugins {
 android {
     namespace = "dev.neoneon.btlb.feature.accounts"
     compileSdk = libs.versions.android.compileSdk.get().toInt()
+    compileSdkMinor = libs.versions.android.compileSdkMinor.get().toInt()
 
     defaultConfig {
         minSdk = libs.versions.android.minSdk.get().toInt()

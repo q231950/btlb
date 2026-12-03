@@ -1,6 +1,7 @@
 package dev.neoneon.btlb.feature.accounts
 
 import dev.neoneon.btlb.core.data.AccountRepository
+import dev.neoneon.btlb.core.data.settings.ReminderSettingsStore
 import dev.neoneon.btlb.core.paper.PaperGateway
 import java.time.Clock
 
@@ -18,4 +19,7 @@ interface AccountsDependencies {
 
     /** The clock that says which day it is, for the due status of loans */
     val clock: Clock
+
+    /** The reminder days, within which loans count as due soon after updating */
+    val reminderSettings: ReminderSettingsStore
 }

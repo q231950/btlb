@@ -1,6 +1,7 @@
 package dev.neoneon.btlb.core.data.database
 
 import dev.neoneon.btlb.core.model.Account
+import dev.neoneon.btlb.core.model.Avatar
 import dev.neoneon.btlb.core.model.Balance
 import dev.neoneon.btlb.core.model.Charge
 import dev.neoneon.btlb.core.model.Euros
@@ -34,6 +35,9 @@ internal fun AccountWithLoans.toModel(): SignedInAccount = SignedInAccount(
         loans = loans.map { it.toModel() }.sortedWith(loanOrder),
         balance = balance(),
     ),
+    displayName = account.displayName,
+    avatar = Avatar.fromId(account.avatar),
+    isActive = account.isActive,
 )
 
 /**
@@ -73,16 +77,24 @@ internal fun LoanEntity.toModel(): Loan = Loan(
 )
 
 /**
- * The account entity for an account signed in to at the given library.
+ * The account entity for an account signed in to at the given library, active, with the given name
+ * and avatar.
  */
-internal fun Account.toEntity(libraryIdentifier: String, username: String): AccountEntity =
-    AccountEntity(
-        libraryIdentifier = libraryIdentifier,
-        username = username,
-        libraryAccountId = accountId,
-        name = name,
-        balanceCents = balance?.total?.cents,
-    )
+internal fun Account.toEntity(
+    libraryIdentifier: String,
+    username: String,
+    displayName: String,
+    avatar: Avatar,
+): AccountEntity = AccountEntity(
+    libraryIdentifier = libraryIdentifier,
+    username = username,
+    libraryAccountId = accountId,
+    name = name,
+    balanceCents = balance?.total?.cents,
+    displayName = displayName,
+    avatar = avatar.id,
+    isActive = true,
+)
 
 /**
  * The entity of a loan of the account with the given ID. The DAO sets the account ID when it

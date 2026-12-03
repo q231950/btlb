@@ -41,11 +41,13 @@ private const val STACKED_FONT_SCALE = 1.5f
  *
  * Each row and the sum are read by TalkBack as one item, for example "Säumnisgebühr. Kinder- und
  * Hausmärchen. 3 November 2026. €1.50".
+ *
+ * @param keyPrefix keeps the items' keys apart from those of other accounts in the same list
  */
-internal fun LazyListScope.chargesSection(charges: List<Charge>) {
+internal fun LazyListScope.chargesSection(charges: List<Charge>, keyPrefix: String = "") {
     if (charges.isEmpty()) return
 
-    item(key = "charges") {
+    item(key = "${keyPrefix}charges") {
         Text(
             text = stringResource(R.string.charges),
             style = MaterialTheme.typography.titleSmall,
@@ -55,10 +57,10 @@ internal fun LazyListScope.chargesSection(charges: List<Charge>) {
                 .semantics { heading() },
         )
     }
-    itemsIndexed(charges, key = { index, _ -> "charge-$index" }) { _, charge ->
+    itemsIndexed(charges, key = { index, _ -> "${keyPrefix}charge-$index" }) { _, charge ->
         ChargeRow(charge)
     }
-    item(key = "charges-sum") {
+    item(key = "${keyPrefix}charges-sum") {
         ChargesSum(charges.sum)
     }
 }

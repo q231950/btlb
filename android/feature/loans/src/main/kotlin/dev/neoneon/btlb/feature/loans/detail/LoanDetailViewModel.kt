@@ -6,9 +6,14 @@ import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import dev.neoneon.btlb.core.data.AccountRepository
+import dev.neoneon.btlb.core.data.review.AppReviewStore
+import dev.neoneon.btlb.core.data.settings.ReminderSettingsStore
+import dev.neoneon.btlb.core.model.AppReviewRule
 import dev.neoneon.btlb.core.model.LibraryError
 import dev.neoneon.btlb.core.model.LibraryException
 import dev.neoneon.btlb.core.model.Loan
+import dev.neoneon.btlb.core.model.NextReminder
+import dev.neoneon.btlb.core.model.ReminderPlanner
 import dev.neoneon.btlb.feature.loans.LoansDependencies
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -77,36 +82,62 @@ sealed interface LoanDetailUiState {
      *
      * @property today the day the due status is counted from
      * @property renewal where a renewal stands
+     * @property nextReminder when the loan is reminded of next, `null` if it isn't: it has no due
+     * date, notifications are off, or Android doesn't allow them
+     * @property requestsReview whether to ask for a rating now, after a successful renewal
+     * ([AppReviewRule]), until the screen asked
      */
     data class Loaded(
         val loan: Loan,
         val today: LocalDate,
         val renewal: RenewalState = RenewalState.Idle,
+        val nextReminder: NextReminder? = null,
+        val requestsReview: Boolean = false,
     ) : LoanDetailUiState
 }
 
 /**
  * A loan with its details, and its renewal (ADR 0004): follows the stored loan, so a renewal shows
- * the new due date as soon as it is stored, and walks through [RenewalState].
+ * the new due date as soon as it is stored, and walks through [RenewalState]. It says when the
+ * loan is reminded of next, as `ExpirationNotificationView` does on iOS. Successful renewals are
+ * counted, and after enough of them the screen asks for a rating, as `LoanViewModel` does on iOS.
  *
  * @param loanId the ID of the loan on this device
+ * @param notificationsAllowed whether Android lets BTLB post notifications now
  */
 class LoanDetailViewModel(
     private val loanId: Long,
     private val accountRepository: AccountRepository,
     private val clock: Clock,
+    private val reminderSettings: ReminderSettingsStore,
+    private val appReview: AppReviewStore,
+    private val notificationsAllowed: () -> Boolean,
 ) : ViewModel() {
 
     private val renewal = MutableStateFlow<RenewalState>(RenewalState.Idle)
+    private val requestsReview = MutableStateFlow(false)
 
     val uiState: StateFlow<LoanDetailUiState> = combine(
         accountRepository.observeLoan(loanId),
         renewal,
-    ) { loan, renewal ->
+        reminderSettings.settings,
+        requestsReview,
+    ) { loan, renewal, settings, requestsReview ->
         if (loan == null) {
             LoanDetailUiState.NotFound
         } else {
-            LoanDetailUiState.Loaded(loan = loan, today = LocalDate.now(clock), renewal = renewal)
+            val nextReminder = if (notificationsAllowed()) {
+                ReminderPlanner.nextReminder(loan, settings, clock.instant(), clock.zone)
+            } else {
+                null
+            }
+            LoanDetailUiState.Loaded(
+                loan = loan,
+                today = LocalDate.now(clock),
+                renewal = renewal,
+                nextReminder = nextReminder,
+                requestsReview = requestsReview,
+            )
         }
     }.stateIn(
         scope = viewModelScope,
@@ -142,6 +173,7 @@ class LoanDetailViewModel(
         viewModelScope.launch {
             renewal.value = try {
                 val renewed = accountRepository.renew(loanId)
+                countRenewal()
                 RenewalState.Renewed(newDueDate = renewed.dueDate)
             } catch (e: CancellationException) {
                 throw e
@@ -150,6 +182,26 @@ class LoanDetailViewModel(
             } catch (e: Exception) {
                 RenewalState.Failed(error = LibraryError.Unknown(details = e.toString()))
             }
+        }
+    }
+
+    /** The screen asked for a rating; the counts start again. */
+    fun onReviewRequested() {
+        if (!requestsReview.compareAndSet(true, false)) return
+        viewModelScope.launch { appReview.recordRequest(clock.instant()) }
+    }
+
+    /** Counts the renewal, and asks for a rating if the counts say so */
+    private suspend fun countRenewal() {
+        try {
+            appReview.recordRenewal()
+            if (AppReviewRule.shouldRequestReview(appReview.counts(), clock.instant(), clock.zone)) {
+                requestsReview.value = true
+            }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            // The rating is a nicety; the renewal worked all the same.
         }
     }
 
@@ -174,6 +226,9 @@ class LoanDetailViewModel(
                         loanId = loanId,
                         accountRepository = dependencies.accountRepository,
                         clock = dependencies.clock,
+                        reminderSettings = dependencies.reminderSettings,
+                        appReview = dependencies.appReview,
+                        notificationsAllowed = dependencies::notificationsAllowed,
                     )
                 }
             }

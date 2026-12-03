@@ -33,3 +33,21 @@ val MIGRATION_2_3: Migration = Migration(startVersion = 2, endVersion = 3) { con
         "CREATE INDEX IF NOT EXISTS `index_charge_account_id` ON `charge` (`account_id`)",
     )
 }
+
+/**
+ * Version 4 (Step 4): several accounts. Accounts gain a name of their own, an avatar and whether
+ * they are active. Accounts stored before keep everything they had, go by the account holder's
+ * name as the library has it (what Step 3 showed above the loans), get the cat, iOS's avatar for
+ * accounts without one, and stay active.
+ *
+ * The columns' defaults are only for the rows that are already there; Room compares no defaults
+ * here, as the entity declares none.
+ */
+val MIGRATION_3_4: Migration = Migration(startVersion = 3, endVersion = 4) { connection ->
+    connection.execSQL("ALTER TABLE `account` ADD COLUMN `display_name` TEXT NOT NULL DEFAULT ''")
+    connection.execSQL("UPDATE `account` SET `display_name` = `name`")
+    connection.execSQL(
+        "ALTER TABLE `account` ADD COLUMN `avatar` TEXT NOT NULL DEFAULT 'avatar-cat'",
+    )
+    connection.execSQL("ALTER TABLE `account` ADD COLUMN `is_active` INTEGER NOT NULL DEFAULT 1")
+}
