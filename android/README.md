@@ -56,7 +56,7 @@ The Compose UI tests of the screens are instrumented tests (`connectedCheck`), b
 - `paperJniLibs<Variant>` runs `make android` for debug builds and `make android-release` for release builds, and adds `libpaper.so` for `arm64-v8a`, `armeabi-v7a` and `x86_64` as `jniLibs`.
 - `paperHostLibrary` runs `make host`; JVM tests load this `libpaper` through JNA.
 
-The generated files stay in `build/` and are not committed.
+The generated files stay in `build/` and are not committed. Rust's build output stays in the submodule's `target/` folder between builds, so only the first build compiles all of paper.
 
 The app applies the [AboutLibraries](https://github.com/mikepenz/AboutLibraries) Gradle plugin, which lists the third-party libraries of each variant with their licences in `R.raw.aboutlibraries` when the app is built; Open Source shows that list. Only the plugin is used, not its Compose UI, which needs a newer compileSdk.
 
@@ -67,4 +67,4 @@ adb shell dumpsys deviceidle force-idle               # Doze; WorkManager runs i
 adb shell dumpsys deviceidle unforce
 adb shell dumpsys jobscheduler                        # the jobs WorkManager scheduled
 adb shell cmd jobscheduler run -f dev.neoneon.btlb <job id>   # run one now
-``` Rust's build output stays in the submodule's `target/` folder between builds, so only the first build compiles all of paper.
+```
