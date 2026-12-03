@@ -28,6 +28,8 @@ coil = "3.6.3"
 navigation3 = "1.2.2"
 # The runtime of the serialization plugin, newer than the one Navigation 3 brings
 kotlinx-serialization = "1.13.0"
+# Play In-App Review (Step 5); asks for a rating where Google Play is installed, does nothing elsewhere
+play-review = "2.0.2"
 junit = "4.13.2"
 robolectric = "4.18.1"
 androidx-test-core = "1.7.0"
@@ -70,6 +72,7 @@ lifecycle-viewmodel-compose = { module = "androidx.lifecycle:lifecycle-viewmodel
 lifecycle-viewmodel-navigation3 = { module = "androidx.lifecycle:lifecycle-viewmodel-navigation3", version.ref = "lifecycle" }
 navigation3-runtime = { module = "androidx.navigation3:navigation3-runtime", version.ref = "navigation3" }
 navigation3-ui = { module = "androidx.navigation3:navigation3-ui", version.ref = "navigation3" }
+play-review-ktx = { module = "com.google.android.play:review-ktx", version.ref = "play-review" }
 robolectric = { module = "org.robolectric:robolectric", version.ref = "robolectric" }
 room-compiler = { module = "androidx.room3:room3-compiler", version.ref = "room" }
 room-runtime = { module = "androidx.room3:room3-runtime", version.ref = "room" }

@@ -17,11 +17,13 @@ import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import dev.neoneon.btlb.core.data.AccountRepository
 import dev.neoneon.btlb.core.data.database.BtlbDatabase
+import dev.neoneon.btlb.core.data.review.AppReviewStore
 import dev.neoneon.btlb.core.data.settings.ReminderSettingsStore
 import dev.neoneon.btlb.core.model.LibraryError
 import dev.neoneon.btlb.core.model.Loan
 import dev.neoneon.btlb.core.model.LoanInfo
 import dev.neoneon.btlb.core.model.RenewedLoan
+import dev.neoneon.btlb.core.testing.FakeAppReviewStore
 import dev.neoneon.btlb.core.testing.FakeCredentialStore
 import dev.neoneon.btlb.core.testing.FakePaperGateway
 import dev.neoneon.btlb.core.testing.FakeReminderSettings
@@ -114,6 +116,7 @@ class LoanDetailScreenTest {
             override val accountRepository: AccountRepository = repository
             override val clock: Clock = this@LoanDetailScreenTest.clock
             override val reminderSettings: ReminderSettingsStore = FakeReminderSettings()
+            override val appReview: AppReviewStore = FakeAppReviewStore()
             override fun notificationsAllowed(): Boolean = this@LoanDetailScreenTest.notificationsAllowed
         }
         composeTestRule.setContent {

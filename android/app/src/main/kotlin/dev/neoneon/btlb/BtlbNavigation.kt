@@ -1,8 +1,10 @@
 package dev.neoneon.btlb
 
+import androidx.activity.compose.LocalActivity
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -17,6 +19,7 @@ import dev.neoneon.btlb.feature.accounts.edit.AccountEditRoute
 import dev.neoneon.btlb.feature.accounts.launch.LaunchRefresh
 import dev.neoneon.btlb.feature.accounts.signin.SignInRoute
 import dev.neoneon.btlb.feature.loans.detail.LoanDetailRoute
+import kotlinx.coroutines.launch
 import kotlinx.serialization.Serializable
 
 /** The list of accounts with their loans, or the hint to add one */
@@ -49,6 +52,8 @@ fun BtlbNavigation(container: AppContainer, modifier: Modifier = Modifier) {
     val backStack = rememberNavBackStack(AccountsKey)
     // The account just deleted in its settings, which the list says once it shows again
     var deletedAccountName by rememberSaveable { mutableStateOf<String?>(null) }
+    val activity = LocalActivity.current
+    val scope = rememberCoroutineScope()
 
     LaunchRefresh(dependencies = container, modifier = modifier) {
         NavDisplay(
@@ -93,6 +98,7 @@ fun BtlbNavigation(container: AppContainer, modifier: Modifier = Modifier) {
                         loanId = key.loanId,
                         dependencies = container,
                         onBack = { backStack.removeLastOrNull() },
+                        onRequestReview = { activity?.let { scope.launch { it.requestPlayReview() } } },
                     )
                 }
             },

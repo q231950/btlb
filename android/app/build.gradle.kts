@@ -78,6 +78,9 @@ dependencies {
     implementation(libs.work.runtime)
     implementation(libs.androidx.core)
 
+    // Asks for a rating after a few renewals (AppReviewRule)
+    implementation(libs.play.review.ktx)
+
     // The workers, the scheduling and the notification actions with fakes and WorkManager's test
     // helpers, on Robolectric
     testImplementation(project(":core:testing"))

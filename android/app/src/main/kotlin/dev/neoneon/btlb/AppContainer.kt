@@ -12,6 +12,8 @@ import dev.neoneon.btlb.core.data.AccountRepository
 import dev.neoneon.btlb.core.data.credentials.CredentialStore
 import dev.neoneon.btlb.core.data.credentials.TinkCredentialStore
 import dev.neoneon.btlb.core.data.database.BtlbDatabase
+import dev.neoneon.btlb.core.data.review.AppReviewStore
+import dev.neoneon.btlb.core.data.review.DataStoreAppReviewStore
 import dev.neoneon.btlb.core.data.settings.DataStorePostedReminders
 import dev.neoneon.btlb.core.data.settings.DataStoreReminderSettings
 import dev.neoneon.btlb.core.data.settings.PostedReminders
@@ -65,6 +67,9 @@ class AppContainer(context: Context) :
     private val postedReminders: PostedReminders by lazy {
         DataStorePostedReminders.create(applicationContext)
     }
+
+    /** DataStore allows one instance per file (ADR 0007). */
+    override val appReview: AppReviewStore by lazy { DataStoreAppReviewStore.create(applicationContext) }
 
     override val paperGateway: PaperGateway by lazy { NativePaperGateway() }
 

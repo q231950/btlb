@@ -5,6 +5,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import dev.neoneon.btlb.core.ui.theme.BtlbTheme
+import kotlinx.coroutines.launch
 
 /**
  * The app's only activity, drawn edge to edge (ADR 0002). It shows the app's screens through
@@ -18,6 +19,10 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
 
         val container = (application as BtlbApplication).container
+        if (savedInstanceState == null) {
+            // A launch, not a rotation, as BTLBAppViewModel counts them on iOS (AppReviewRule)
+            container.applicationScope.launch { runCatching { container.appReview.recordLaunch() } }
+        }
         setContent {
             BtlbTheme {
                 BtlbNavigation(container = container)

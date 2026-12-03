@@ -62,6 +62,7 @@ import dev.neoneon.btlb.core.ui.R as UiR
  * The loan with the given ID with its details and its renewal, with its own view model.
  *
  * @param onBack goes back to where the loan was opened from
+ * @param onRequestReview asks for a rating of the app, after enough renewals
  */
 @Composable
 fun LoanDetailRoute(
@@ -69,10 +70,20 @@ fun LoanDetailRoute(
     dependencies: LoansDependencies,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
+    onRequestReview: () -> Unit = {},
 ) {
     val viewModel: LoanDetailViewModel =
         viewModel(factory = LoanDetailViewModel.factory(loanId, dependencies))
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val currentOnRequestReview by rememberUpdatedState(onRequestReview)
+
+    val requestsReview = (state as? LoanDetailUiState.Loaded)?.requestsReview == true
+    LaunchedEffect(requestsReview) {
+        if (requestsReview) {
+            currentOnRequestReview()
+            viewModel.onReviewRequested()
+        }
+    }
 
     LoanDetailScreen(
         state = state,
