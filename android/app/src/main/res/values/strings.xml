@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- English texts of the app module: the notifications. Where the iOS app has the same text, it is
+     taken from its catalogues (Packages/Localization unless noted) and the iOS key is noted; the
+     others are Android only (ADR 0012). iOS's emoji in notification titles are left out, as
+     TalkBack reads them out by name. -->
+<resources>
+    <!-- The name under the app icon, the same in every language -->
+    <string name="app_name" translatable="false">BTLB</string>
+
+    <!-- The navigation bar, StringTables/Tabbar: "Accounts", "More" -->
+    <string name="navigation_accounts">Accounts</string>
+    <string name="navigation_more">More</string>
+
+    <!-- Notification channels, Android only: their names and descriptions in the system settings -->
+    <string name="channel_reminders">Reminders</string>
+    <string name="channel_reminders_description">Loans that are due soon, due today or overdue</string>
+    <string name="channel_renewals">Renewals</string>
+    <string name="channel_renewals_description">How renewing a loan from a reminder went</string>
+    <string name="channel_account_updates">Account updates</string>
+    <string name="channel_account_updates_description">When a background update changed your loans</string>
+
+    <!-- Reminders: the loan's title is the notification's title -->
+
+    <!-- "notification expiration due message", %s is the due date, for example "5 November 2026" -->
+    <string name="notification_due_soon">is due on %s.</string>
+    <!-- "notification expires today renewable message" -->
+    <string name="notification_due_today_renewable">is due today; potentially renewable.</string>
+    <!-- "notification expires today not renewable message" -->
+    <string name="notification_due_today_not_renewable">is due today and not renewable!</string>
+    <!-- "notification expired message", %s is the due date -->
+    <string name="notification_overdue">is overdue since %s.</string>
+
+    <!-- The buttons of reminders, "notification action renew", "notification action try to renew"
+         and "notification action refresh accounts", capitalised like Android's buttons -->
+    <string name="notification_action_renew">Renew</string>
+    <string name="notification_action_try_to_renew">Try to renew</string>
+    <string name="notification_action_refresh_accounts">Refresh accounts</string>
+
+    <!-- "notification account update has changes title" -->
+    <string name="notification_accounts_updated_title">Account updated</string>
+    <!-- "notification account update has changes subtitle" -->
+    <string name="notification_accounts_updated_text">Enjoy the items</string>
+
+    <!-- "notification renewal success title" -->
+    <string name="notification_renewed_title">Successfully renewed</string>
+    <!-- "notification renewal success subtitle", %1$s is the loan's title, %2$s its new due date -->
+    <string name="notification_renewed_text">%1$s is now due on %2$s.</string>
+    <!-- "notification renewal failure title" -->
+    <string name="notification_renewal_failed_title">Failed to renew</string>
+    <!-- "notification renewal failure subtitle", %1$s is the loan's title -->
+    <string name="notification_renewal_failed_text">%1$s could not be renewed. Please try again in the app or return the item to the library.</string>
+
+    <!-- Android only: shown on Android 11 and earlier while an action of a notification runs -->
+    <string name="notification_refreshing">Updating accounts…</string>
+    <string name="notification_renewing">Renewing…</string>
+</resources>

@@ -41,4 +41,16 @@ data class LoanEntity(
     val renewalToken: String?,
     @ColumnInfo(name = "locked_by_preorder")
     val lockedByPreorder: Boolean,
+    // The details, since version 2. Loans stored before have none until the next refresh.
+    @ColumnInfo(name = "shelf_mark")
+    val shelfMark: String? = null,
+    val volume: String? = null,
+    @ColumnInfo(name = "cover_url")
+    val coverUrl: String? = null,
+    /**
+     * The extra information as a JSON array of objects with `label` and `value`, `null` if there
+     * is none. It is only ever shown with its loan, never queried, so it needs no table of its own.
+     */
+    @ColumnInfo(name = "extra_info")
+    val extraInfo: String? = null,
 )

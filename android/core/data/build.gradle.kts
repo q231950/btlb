@@ -9,6 +9,7 @@ plugins {
 android {
     namespace = "dev.neoneon.btlb.core.data"
     compileSdk = libs.versions.android.compileSdk.get().toInt()
+    compileSdkMinor = libs.versions.android.compileSdkMinor.get().toInt()
 
     defaultConfig {
         minSdk = libs.versions.android.minSdk.get().toInt()
@@ -36,7 +37,9 @@ dependencies {
     // AccountRepository is created with a PaperGateway
     api(project(":core:paper"))
 
-    implementation(libs.room.runtime)
+    // BtlbDatabase extends RoomDatabase, so modules that create it, the app and tests with an
+    // in-memory database, compile against Room too
+    api(libs.room.runtime)
     ksp(libs.room.compiler)
     implementation(libs.datastore.preferences)
     implementation(libs.tink.android)
@@ -49,7 +52,9 @@ dependencies {
     testImplementation(libs.androidx.test.core)
     testImplementation(libs.androidx.test.ext.junit)
 
-    // The credential store with the real Android Keystore, which Robolectric doesn't have
+    // The credential store with the real Android Keystore, which Robolectric doesn't have, and
+    // the migrations with MigrationTestHelper and the schemas in schemas/
+    androidTestImplementation(libs.room.testing)
     androidTestImplementation(libs.androidx.test.runner)
     androidTestImplementation(libs.androidx.test.core)
     androidTestImplementation(libs.androidx.test.ext.junit)

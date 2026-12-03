@@ -7,6 +7,7 @@ plugins {
 android {
     namespace = "dev.neoneon.btlb.core.testing"
     compileSdk = libs.versions.android.compileSdk.get().toInt()
+    compileSdkMinor = libs.versions.android.compileSdkMinor.get().toInt()
 
     defaultConfig {
         minSdk = libs.versions.android.minSdk.get().toInt()
@@ -22,4 +23,8 @@ dependencies {
     api(project(":core:model"))
     api(project(":core:paper"))
     api(project(":core:data"))
+
+    // MainDispatcherRule, for view model tests
+    api(libs.junit)
+    api(libs.kotlinx.coroutines.test)
 }

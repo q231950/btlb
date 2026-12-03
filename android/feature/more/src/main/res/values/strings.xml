@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- English texts of the More feature. Where the iOS app has the same text, it is taken from its
+     catalogues (Packages/BTLBSettings unless noted) and the iOS key is noted; the others are
+     Android only or adapted to Android, as noted (ADR 0012). -->
+<resources>
+    <!-- Packages/Localization, Titles: "More" -->
+    <string name="more_title">More</string>
+
+    <!-- Settings -->
+
+    <!-- Packages/Localization, Titles: "Settings" -->
+    <string name="settings_title">Settings</string>
+    <!-- "NOTIFICATIONS_TITLE" -->
+    <string name="settings_notifications_title">Notifications</string>
+    <!-- Adapted from "NOTIFICATIONS_TEXT": Android has no Notification Center, and reminders aren't silent -->
+    <string name="settings_notifications_text">Receive notifications when loans are about to expire and about other selected events.</string>
+    <!-- "NOTIFICATIONS_NOT_ALLOWED", without the Markdown -->
+    <string name="settings_notifications_not_allowed">BTLB is not allowed to deliver notifications</string>
+    <!-- "NOTIFICATIONS_NOT_ALLOWED_DESCRIPTION" -->
+    <string name="settings_notifications_not_allowed_text">You can allow this in the system settings.</string>
+    <!-- Android only: asks for the notification permission (Android 13 and later) -->
+    <string name="settings_allow_notifications">Allow notifications</string>
+    <!-- Android only: opens BTLB's notification settings in the system settings -->
+    <string name="settings_open_system_settings">Open system settings</string>
+    <!-- "NOTIFICATION_TIME_TITLE" -->
+    <string name="settings_reminder_days_title">Notification Time</string>
+    <!-- "NOTIFICATION_TIME_TEXT" -->
+    <string name="settings_reminder_days_text">How many days prior to an item\'s expiration would you like to get notified?</string>
+    <!-- Packages/Localization, Settings: "day", "days" -->
+    <plurals name="settings_reminder_days_value">
+        <item quantity="one">%d day</item>
+        <item quantity="other">%d days</item>
+    </plurals>
+    <!-- "NOTIFICATION_TITLE_ACCOUNT_UPDATE" -->
+    <string name="settings_account_updates_title">Account Update Notifications</string>
+    <!-- "NOTIFICATION_DESCRIPTION_ACCOUNT_UPDATE" -->
+    <string name="settings_account_updates_text">Receive notifications about automatic account updates that happened while the app was in background.</string>
+    <!-- "The last successful account background update happened on %@", %s is the date and time,
+         for example "3 November 2026, 05:02" -->
+    <string name="settings_last_automatic_update">The last successful account background update happened on %s.</string>
+    <!-- "LATEST_ACCOUNT_UPDATE_AUTOMATIC_NEVER" -->
+    <string name="settings_last_automatic_update_never">Your accounts have never been updated in the background.</string>
+    <!-- "The last manual update happened on %@", %s is the date and time -->
+    <string name="settings_last_manual_update">The last manual update happened on %s.</string>
+    <!-- Adapted from "latest account update date never": Android has one list of accounts to pull down -->
+    <string name="settings_last_manual_update_never">You have never updated your accounts manually. Pull the list of accounts down to update them.</string>
+    <!-- "VERSION_TITLE" with the version, %s for example "1.0.0-beta.5" -->
+    <string name="settings_version">Version %s</string>
+
+    <!-- About -->
+
+    <!-- Packages/Localization, Titles: "About" -->
+    <string name="about_title">About</string>
+    <!-- "ABOUT_TITLE", without the Markdown -->
+    <string name="about_made_with_love">Made with 💖 – made for you.</string>
+    <!-- "ABOUT_TEXT" -->
+    <string name="about_text">BTLB | bɪtlɪb | is a small App that enables you to synchronize your library account with your device. With BTLB you can see which books you have borrowed and how much you owe the libraries for tardily returning items. You can interact with your library as the App can prolong items with a tap of your finger.\nBTLB was first released in July 2010. The project has come into being about a year before the actual release date. It originates from a Mac application I had been working on since 2007.\n\nYou are free to use this App as much as you wish. However, I can not give any garantee for neither functionality of the App itself nor the interaction between this App and the libraries\' servers.</string>
+    <!-- Android only, iOS's "Write a review" button: opens BTLB in the Play Store -->
+    <string name="about_rate">Rate BTLB</string>
+    <!-- "INFO_VIEW_LIBRARIES_TITLE" -->
+    <string name="about_contents_title">Contents</string>
+    <!-- "INFO_VIEW_LIBRARIES_TEXT", without the Markdown -->
+    <string name="about_contents_text">BTLB is a mere hull around the Stiftung Hamburger Öffentliche Bücherhallen and the Common Library Network (GBV) of the German States Bremen, Hamburg, Mecklenburg-Vorpommern, Lower Saxony, Saxony-Anhalt, Schleswig-Holstein, Thuringia and the Foundation of Prussian Cultural Heritage to make their contents more accessible on mobile. If you like BTLB it is the libraries that you truly owe since they are the caretakers of the contents that you see in BTLB. Without their efforts and passion, BTLB would be an empty hull - it is the libraries which fill it with life</string>
+    <!-- "PRIVACY_POLICY_TITLE" -->
+    <string name="about_privacy_title">Privacy Policy</string>
+    <!-- "PRIVACY_POLICY_TEXT" -->
+    <string name="about_privacy_text">This app does not log or share any of your personal information. Your usage is not being tracked.</string>
+    <!-- Android only (ADR 0010) -->
+    <string name="about_privacy_on_device">All your data stays on this device: your accounts, loans and settings are not synced and not backed up. Your password is sent only to your library. After a reinstall or on a new phone, add your accounts again.</string>
+    <!-- Android only: opens the privacy policy -->
+    <string name="about_privacy_policy">Read the privacy policy</string>
+    <!-- "LIBRARIES_TITLE" -->
+    <string name="about_libraries_title">Supported Libraries</string>
+    <!-- "LIBRARIES_TEXT" -->
+    <string name="about_libraries_text">The libraries of Stiftung Hamburger Öffentliche Bücherhallen and many of the Common Library Network (GBV) are supported at this moment. Please get in touch if you\'d like your library to be added.</string>
+    <!-- "SECURITY_TITLE" -->
+    <string name="about_security_title">Note on Security</string>
+    <!-- "SECURITY_TEXT" -->
+    <string name="about_security_text">Please note that data transfers will be sent via HyperText Transfer Protocol Secure (HTTPS) as long as your account\'s library does support this type of encrypted communication. If you happen to see a missing HTTPS encryption where HTTPS encrypted communication should be possible on the serverside please contact me.</string>
+
+    <!-- Open Source -->
+
+    <!-- Packages/More: "Open Source" -->
+    <string name="open_source_title">Open Source</string>
+    <!-- "OPEN_SOURCE_DESCRIPTION" -->
+    <string name="open_source_text">BTLB | bɪtlɪb | is open source! You can look at its code at any time or even change it. You are invited to open an Issue or propose code changes in a pull request.\n\nHence this section of the app is dedicated to all contributors\' passion and creativity spent on this app! Thank you for making BTLB better than it could have ever been without you 💖</string>
+    <!-- "License" -->
+    <string name="open_source_license">License</string>
+    <!-- iOS's licence button, GPL-3.0, spelled out for TalkBack -->
+    <string name="open_source_gpl">GNU General Public License v3.0 (GPL-3.0)</string>
+    <!-- "Links" -->
+    <string name="open_source_links">Links</string>
+    <!-- "GitHub Repository" -->
+    <string name="open_source_repository">GitHub Repository</string>
+    <!-- Android only: the libraries the app is built with and their licences -->
+    <string name="open_source_third_party_licenses">Third-party licences</string>
+</resources>
