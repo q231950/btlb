@@ -15,4 +15,17 @@
     <string name="more_options">Weitere Optionen</string>
     <string name="back">Zurück</string>
     <string name="cancel">Abbrechen</string>
+
+    <string name="avatar_name_cat">Lesekatze</string>
+    <string name="avatar_name_duck">Leseente</string>
+    <string name="avatar_name_fox">Lesefuchs</string>
+    <string name="avatar_name_horse">Lesepferdchen</string>
+    <string name="avatar_name_lion">Leselöwe</string>
+    <string name="avatar_name_mouse">Lesemaus</string>
+    <string name="avatar_name_panda">Lesepanda</string>
+    <string name="avatar_name_poodle">Lesepudel</string>
+    <string name="avatar_name_rabbit">Lesehase</string>
+    <string name="avatar_name_tiger">Lesetiger</string>
+    <string name="avatar_name_turtle">Hildi Leseschildi</string>
+    <string name="avatar_name_wolf">Lesewolf</string>
 </resources>
