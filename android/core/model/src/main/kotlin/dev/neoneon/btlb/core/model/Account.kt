@@ -9,4 +9,6 @@ data class Account(
     /** The name of the account holder as the library has it */
     val name: String,
     val loans: List<Loan>,
+    /** The fees, `null` if the library sent none, for example because it couldn't load them */
+    val balance: Balance? = null,
 )
