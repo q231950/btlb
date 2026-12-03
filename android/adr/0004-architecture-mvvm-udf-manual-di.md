@@ -16,6 +16,7 @@ The iOS app uses view models (`ObservableObject`) with coordinators, services an
 - **Single source of truth:** Room holds accounts, loans, charges and bookmarks. Screens observe Flows from Room; refreshes and renewals write into Room and the UI follows. Search results are not stored.
 - **Errors:** paper errors are mapped once in `core/paper` to a sealed `LibraryError` (incorrect credentials, library unavailable, not supported, network, unknown with message), mirroring `PaperErrorInternal` on iOS.
 - **Dependency injection:** by hand. `BtlbApplication` owns an `AppContainer` that creates repositories, the gateway and the credential store; view models get them through `ViewModelProvider.Factory`, workers through a custom `WorkerFactory`, widgets through the application.
+- **Navigation:** Navigation 3 (added in Step 2). The back stack is a list of `@Serializable` keys that the app module owns and changes itself, like any other state; features take callbacks such as `onLoanClick` and don't know the keys. Each entry has its own `ViewModelStore`. Navigation 3 also brings the list-detail scenes the adaptive layouts of Step 13 need. Navigation Compose with type-safe routes was the alternative; it keeps the back stack inside a `NavController` instead of in app state.
 - **Concurrency:** coroutines with injected dispatchers; work that must outlive a screen (renewal from a notification, background refresh) runs in WorkManager.
 
 ## Consequences

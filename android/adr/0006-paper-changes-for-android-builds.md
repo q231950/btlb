@@ -4,11 +4,11 @@ Date: 2026-12-02
 
 ## Status
 
-Proposed
+Accepted. Implemented in q231950/paper#25 (`c4224a1`) and paper#26 (`2a31c75`), both on paper's `main`; the `Packages/shared/paper` submodule points at `2a31c75`.
 
 ## Context
 
-paper builds for Apple platforms only. On `main` (`78840d8`):
+Before this decision paper built for Apple platforms only. On `main` (`78840d8`, the commit the submodule pointed at then):
 
 - `paper/Cargo.toml` has `crate-type = ["staticlib", "lib"]`. Android loads shared libraries, so it needs a `cdylib`.
 - `reqwest` 0.11 uses its default features, so TLS is `native-tls`, which on Android means cross-compiling and shipping OpenSSL.
@@ -37,6 +37,7 @@ There is no Android CI job in paper (ADR 0014). Building the Android libraries a
 ## Consequences
 
 - iOS keeps `native-tls` and its API; the only API addition is `library_search_api`. This must be confirmed with `make apple` and an Xcode build, which can't run on Linux.
+- With the `cdylib`, rustc links a dylib for iOS too, by default for iOS 10, which lacks `___chkstk_darwin` that aws-lc-sys needs. `make apple` and `make apple-release` therefore set the deployment targets of `Package.swift` (iOS 13, macOS 10.15) (paper#26).
 - Android uses a different TLS stack than iOS. Servers with incomplete certificate chains can fail on Android only; Step 1 checks every library system.
 - Android doesn't get the OpenAI recommender, which no app uses. The neoneon client planned for Step 11 is separate (ADR 0016).
 - `x86` (32-bit emulators) is not built; `prepare-android` may keep installing the target.

@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sign_in_title">Konto Hinzufügen</string>
+    <string name="sign_in_library">Bibliothek</string>
+    <string name="sign_in_select_library">Bibliothek Auswählen</string>
+    <string name="sign_in_libraries">Bibliotheken</string>
+    <!-- iOS says "Bücherhallen-Karten Nummer", which fits only Hamburg; this is the word of
+         "account creation failure hint 2" -->
+    <string name="sign_in_username">Bibliotheksausweisnummer</string>
+    <string name="sign_in_password">Passwort</string>
+    <string name="sign_in_show_password">Passwort anzeigen</string>
+    <string name="sign_in_hide_password">Passwort verbergen</string>
+    <string name="sign_in_button">Anmelden</string>
+    <string name="sign_in_incomplete_hint">Wähle eine Bibliothek und gib deine Kartennummer und dein Passwort ein</string>
+    <string name="try_again">Versuchen</string>
+
+    <plurals name="loans_count">
+        <item quantity="one">%d Entleihung</item>
+        <item quantity="other">%d Entleihungen</item>
+    </plurals>
+    <string name="no_loans">Keine Entleihungen</string>
+    <string name="refresh">Aktualisieren</string>
+
+    <!-- Accounts list -->
+
+    <string name="accounts_title">Konten</string>
+    <string name="add_account">Konto hinzufügen</string>
+    <string name="no_accounts_hint">Ziemlich leer hier ☝️ das ändert sich, sobald du dein Bibliothekskonto hinzugefügt hast.</string>
+    <string name="account_header_click_label">Kontoeinstellungen öffnen</string>
+    <string name="account_not_activated">nicht aktiviert</string>
+    <string name="account_activate">aktivieren</string>
+    <string name="account_activating">aktiviere…</string>
+    <string name="account_activation_failed">Aktivierung fehlgeschlagen</string>
+    <string name="account_activate_retry">erneut versuchen</string>
+    <string name="refresh_announcement_updated">Konten aktualisiert.</string>
+    <string name="refresh_announcement_due_soon">Konten aktualisiert. %1$s innerhalb von %2$s fällig.</string>
+    <string name="refresh_failures_title_one">Es ist ein Fehler aufgetreten!</string>
+    <string name="refresh_failures_title_many">Es sind Fehler aufgetreten!</string>
+    <string name="refresh_failures_dismiss">Verstanden</string>
+    <string name="account_deleted">Konto %1$s gelöscht.</string>
+    <string name="refreshing_accounts">aktualisiere Konten…</string>
+    <!-- Account settings -->
+
+    <string name="edit_title">Konto</string>
+    <string name="edit_display_name">Anzeigename</string>
+    <string name="edit_password_hint">Leer lassen, um das bisherige Passwort zu behalten</string>
+    <string name="edit_active">Aktiviert</string>
+    <string name="edit_activating">Anmeldung läuft</string>
+    <string name="edit_save">Speichern</string>
+    <string name="edit_change_avatar">Avatar ändern</string>
+    <string name="avatars_title">Avatare</string>
+    <string name="delete_account">Konto Löschen</string>
+    <string name="delete_account_message">Möchtest du %1$s wirklich löschen?</string>
+    <string name="delete_account_confirm">Löschen</string>
+    <string name="error_account_exists">Dieses Konto ist schon auf diesem Gerät.</string>
+    <plurals name="refresh_announcement_loans">
+        <item quantity="one">%d Entleihung</item>
+        <item quantity="other">%d Entleihungen</item>
+    </plurals>
+    <plurals name="refresh_announcement_days">
+        <item quantity="one">%d Tag</item>
+        <item quantity="other">%d Tagen</item>
+    </plurals>
+
+    <string name="charges">Gebühren</string>
+    <string name="charge_settled">%1$s (beglichen)</string>
+    <string name="charge_without_reason">Gebühr</string>
+    <string name="charges_sum">Summe</string>
+    <string name="charges_all_settled">Glückwunsch, es sind keinerlei Gebühren angefallen. Du scheinst ein wohl organisierter Mensch zu sein 👌</string>
+
+    <string name="error_title_and_message">%1$s: %2$s</string>
+    <string name="error_sign_in_failed_title">Login Fehlgeschlagen</string>
+    <string name="error_incorrect_credentials">Bitte überprüfe Nutzernummer, Passwort und die ausgewählte Bibliothek.</string>
+    <string name="error_missing_credentials">Bitte gib Nutzernummer und Passwort an</string>
+    <string name="error_not_supported">Die ausgewählte Bibliothek wird von dieser App derzeit nicht unterstützt. Bitte wähle eine unterstützte Bibliothek aus.</string>
+    <string name="error_library_unavailable_title">Service reagiert nicht</string>
+    <string name="error_library_unavailable">Bitte versuche es später erneut</string>
+    <string name="error_no_network_title">Kein Netz</string>
+    <string name="error_no_network">Bitte überprüfe deine Verbindung und versuche es noch einmal.</string>
+    <string name="error_unknown_title">Hoppla</string>
+    <string name="error_unknown">Da ist etwas schief gelaufen.</string>
+    <string name="error_libraries_unavailable">Die Liste der Bibliotheken konnte nicht geladen werden.</string>
+    <string name="error_refresh_failed_title">Fehler</string>
+    <string name="error_refresh_incorrect_credentials">Die Bibliothek hat das Passwort nicht akzeptiert. Bitte gib es in den Kontoeinstellungen neu ein.</string>
+    <string name="error_refresh_password_unreadable">BTLB kann das Passwort dieses Kontos nicht mehr lesen. Bitte gib es in den Kontoeinstellungen neu ein.</string>
+</resources>

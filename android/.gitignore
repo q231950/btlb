@@ -1,0 +1,16 @@
+# Gradle and Kotlin
+.gradle/
+.kotlin/
+build/
+
+# Android Studio
+.idea/
+*.iml
+local.properties
+captures/
+.externalNativeBuild/
+.cxx/
+
+# Signing keys never go into the repository (Play App Signing, ADR 0015)
+*.jks
+*.keystore
