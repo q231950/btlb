@@ -2,13 +2,16 @@ package dev.neoneon.btlb
 
 import android.os.Build
 import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.junit4.accessibility.enableAccessibilityChecks
 import androidx.compose.ui.test.junit4.v2.createEmptyComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
@@ -17,6 +20,7 @@ import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import dev.neoneon.btlb.core.data.demo.DemoAccount
 import dev.neoneon.btlb.core.paper.NativePaperGateway
+import dev.neoneon.btlb.core.ui.formatDueDate
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.runTest
@@ -27,7 +31,11 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import java.text.Collator
+import java.time.LocalDate
+import java.util.Locale
+import dev.neoneon.btlb.core.ui.R as UiR
 import dev.neoneon.btlb.feature.accounts.R as AccountsR
+import dev.neoneon.btlb.feature.loans.R as LoansR
 
 /**
  * The app as people get it, on an emulator (ADR 0013): the real libpaper, database and credential
@@ -65,7 +73,7 @@ class AppSmokeTest {
     }
 
     @Test
-    fun theAppStartsAndTheDemoAccountSignsInAndShowsItsLoans() {
+    fun theDemoAccountSignsInShowsItsLoansAndRenewsOne() {
         val library = runBlocking { firstLibraryForLogin() }
         scenario = ActivityScenario.launch(MainActivity::class.java)
 
@@ -87,6 +95,23 @@ class AppSmokeTest {
 
         waitUntilShown(hasText("Demo"))
         waitUntilShown(hasContentDescription("Der Process", substring = true))
+        waitUntilShown(hasContentDescription("Effi Briest", substring = true))
+
+        // The loan detail, and a demo renewal, which keeps the due date (in 2 days), as on iOS
+        composeTestRule.onNodeWithContentDescription("Der Process", substring = true).performClick()
+        val renew = application.getString(LoansR.string.renewal_renew)
+        val renewButton = hasText(renew) and hasClickAction() and !hasAnyAncestor(isDialog())
+        waitUntilShown(renewButton)
+        composeTestRule.onNode(renewButton).performClick()
+        composeTestRule.onNode(hasText(renew) and hasAnyAncestor(isDialog())).performClick()
+        val dueDate = formatDueDate(
+            LocalDate.now().plusDays(2),
+            application.resources.configuration.locales[0] ?: Locale.getDefault(),
+        )
+        waitUntilShown(hasText(application.getString(LoansR.string.renewal_renewed_now_due, dueDate)))
+
+        // Back to the account
+        composeTestRule.onNodeWithContentDescription(application.getString(UiR.string.back)).performClick()
         waitUntilShown(hasContentDescription("Effi Briest", substring = true))
     }
 

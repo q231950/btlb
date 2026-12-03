@@ -8,6 +8,7 @@ import dev.neoneon.btlb.core.data.database.BtlbDatabase
 import dev.neoneon.btlb.core.paper.NativePaperGateway
 import dev.neoneon.btlb.core.paper.PaperGateway
 import dev.neoneon.btlb.feature.accounts.AccountsDependencies
+import dev.neoneon.btlb.feature.loans.LoansDependencies
 import java.time.Clock
 
 /**
@@ -15,7 +16,7 @@ import java.time.Clock
  * injection, ADR 0004). Screens get them through their view models' factories; workers and widgets
  * will get them from here too.
  */
-class AppContainer(context: Context) : AccountsDependencies {
+class AppContainer(context: Context) : AccountsDependencies, LoansDependencies {
 
     private val applicationContext = context.applicationContext
 

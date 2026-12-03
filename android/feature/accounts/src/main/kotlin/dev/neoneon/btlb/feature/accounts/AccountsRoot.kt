@@ -18,9 +18,15 @@ import dev.neoneon.btlb.feature.accounts.signin.SignInRoute
  * The single screen of Step 1: the sign-in form while there is no account on the device, the
  * account with its loans once there is one. It follows the stored accounts, so signing in shows
  * the account and signing out shows the form again, without navigation.
+ *
+ * @param onLoanClick opens the loan with the given ID, which the app navigates to
  */
 @Composable
-fun AccountsRoot(dependencies: AccountsDependencies, modifier: Modifier = Modifier) {
+fun AccountsRoot(
+    dependencies: AccountsDependencies,
+    onLoanClick: (loanId: Long) -> Unit,
+    modifier: Modifier = Modifier,
+) {
     val viewModel: AccountViewModel = viewModel(factory = AccountViewModel.factory(dependencies))
     val state by viewModel.uiState.collectAsStateWithLifecycle()
 
@@ -39,6 +45,7 @@ fun AccountsRoot(dependencies: AccountsDependencies, modifier: Modifier = Modifi
             onSignOutRequested = viewModel::onSignOutRequested,
             onSignOutCancelled = viewModel::onSignOutCancelled,
             onSignOutConfirmed = viewModel::onSignOutConfirmed,
+            onLoanClick = onLoanClick,
             modifier = modifier,
         )
     }

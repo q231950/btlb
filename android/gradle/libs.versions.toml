@@ -22,6 +22,8 @@ lifecycle = "2.11.1"
 coil = "3.6.3"
 # Navigation 3: the back stack is state the app owns (ADR 0004), with type-safe keys
 navigation3 = "1.2.2"
+# The runtime of the serialization plugin, newer than the one Navigation 3 brings
+kotlinx-serialization = "1.13.0"
 junit = "4.13.2"
 robolectric = "4.18.1"
 androidx-test-core = "1.7.0"
@@ -54,6 +56,7 @@ datastore-preferences = { module = "androidx.datastore:datastore-preferences", v
 jna = { module = "net.java.dev.jna:jna", version.ref = "jna" }
 junit = { module = "junit:junit", version.ref = "junit" }
 kotlinx-coroutines-core = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-core", version.ref = "kotlinx-coroutines" }
+kotlinx-serialization-core = { module = "org.jetbrains.kotlinx:kotlinx-serialization-core", version.ref = "kotlinx-serialization" }
 kotlinx-coroutines-test = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-test", version.ref = "kotlinx-coroutines" }
 lifecycle-runtime-compose = { module = "androidx.lifecycle:lifecycle-runtime-compose", version.ref = "lifecycle" }
 lifecycle-viewmodel = { module = "androidx.lifecycle:lifecycle-viewmodel", version.ref = "lifecycle" }

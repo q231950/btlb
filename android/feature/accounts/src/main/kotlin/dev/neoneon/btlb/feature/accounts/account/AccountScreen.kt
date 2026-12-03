@@ -52,7 +52,9 @@ const val LOAN_LIST_TEST_TAG = "loanList"
 /**
  * An account with its loans, the soonest due first. Pulling the list down, or "Refresh" in the
  * menu for people who can't pull, updates the account; "Sign out" in the menu removes it after a
- * confirmation. Errors are shown in a snackbar, which TalkBack reads.
+ * confirmation. Errors are shown in a snackbar, which TalkBack reads. Tapping a loan opens it.
+ *
+ * @param onLoanClick opens the loan with the given ID
  */
 @Composable
 fun AccountScreen(
@@ -62,6 +64,7 @@ fun AccountScreen(
     onSignOutRequested: () -> Unit,
     onSignOutCancelled: () -> Unit,
     onSignOutConfirmed: () -> Unit,
+    onLoanClick: (loanId: Long) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val snackbarHostState = remember { SnackbarHostState() }
@@ -114,6 +117,7 @@ fun AccountScreen(
             LoanList(
                 loans = state.account.account.loans,
                 today = state.today,
+                onLoanClick = onLoanClick,
                 modifier = Modifier.fillMaxSize(),
             )
         }
@@ -169,7 +173,12 @@ private fun OverflowMenu(onRefresh: () -> Unit, onSignOut: () -> Unit) {
 }
 
 @Composable
-private fun LoanList(loans: List<Loan>, today: LocalDate, modifier: Modifier = Modifier) {
+private fun LoanList(
+    loans: List<Loan>,
+    today: LocalDate,
+    onLoanClick: (loanId: Long) -> Unit,
+    modifier: Modifier = Modifier,
+) {
     LazyColumn(modifier = modifier.testTag(LOAN_LIST_TEST_TAG)) {
         item {
             Text(
@@ -190,9 +199,8 @@ private fun LoanList(loans: List<Loan>, today: LocalDate, modifier: Modifier = M
                 )
             }
         }
-        // Barcodes aren't guaranteed to be unique within an account, so the rows have no keys.
-        itemsIndexed(loans) { index, loan ->
-            LoanRow(loan = loan, today = today)
+        itemsIndexed(loans, key = { _, loan -> loan.id }) { index, loan ->
+            LoanRow(loan = loan, today = today, onClick = { onLoanClick(loan.id) })
             if (index < loans.lastIndex) {
                 HorizontalDivider()
             }
@@ -225,6 +233,7 @@ private fun AccountScreenPreview() {
             onSignOutRequested = {},
             onSignOutCancelled = {},
             onSignOutConfirmed = {},
+            onLoanClick = {},
         )
     }
 }

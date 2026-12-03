@@ -3,6 +3,8 @@
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
+    // @Serializable navigation keys (BtlbNavigation)
+    alias(libs.plugins.kotlin.serialization)
 }
 
 android {
@@ -16,8 +18,8 @@ android {
         targetSdk = libs.versions.android.targetSdk.get().toInt()
         // Raised for every build that goes to testers; versionName is the milestone's version with
         // a testing suffix (ADR 0015)
-        versionCode = 1
-        versionName = "1.0.0-beta.1"
+        versionCode = 2
+        versionName = "1.0.0-beta.2"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
@@ -55,6 +57,13 @@ dependencies {
     implementation(project(":core:paper"))
     implementation(project(":core:ui"))
     implementation(project(":feature:accounts"))
+    implementation(project(":feature:loans"))
+
+    // Navigation 3 with a ViewModelStore per entry (ADR 0004)
+    implementation(libs.navigation3.runtime)
+    implementation(libs.navigation3.ui)
+    implementation(libs.lifecycle.viewmodel.navigation3)
+    implementation(libs.kotlinx.serialization.core)
 
     implementation(libs.activity.compose)
     implementation(libs.kotlinx.coroutines.core)

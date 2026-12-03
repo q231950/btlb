@@ -5,11 +5,10 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import dev.neoneon.btlb.core.ui.theme.BtlbTheme
-import dev.neoneon.btlb.feature.accounts.AccountsRoot
 
 /**
- * The app's only activity, drawn edge to edge (ADR 0002). In Step 1 it shows the sign-in form or
- * the account with its loans.
+ * The app's only activity, drawn edge to edge (ADR 0002). It shows the app's screens through
+ * [BtlbNavigation]: the sign-in form or the account with its loans, and a loan's details.
  */
 class MainActivity : ComponentActivity() {
 
@@ -20,7 +19,7 @@ class MainActivity : ComponentActivity() {
         val container = (application as BtlbApplication).container
         setContent {
             BtlbTheme {
-                AccountsRoot(dependencies = container)
+                BtlbNavigation(container = container)
             }
         }
     }

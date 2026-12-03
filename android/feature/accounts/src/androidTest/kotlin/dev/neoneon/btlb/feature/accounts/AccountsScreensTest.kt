@@ -33,6 +33,7 @@ import dev.neoneon.btlb.feature.accounts.account.LOAN_LIST_TEST_TAG
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.After
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
@@ -65,6 +66,7 @@ class AccountsScreensTest {
     private lateinit var gateway: FakePaperGateway
     private lateinit var credentialStore: FakeCredentialStore
     private lateinit var repository: AccountRepository
+    private val openedLoans = mutableListOf<Long>()
 
     @Before
     fun setUp() {
@@ -85,7 +87,9 @@ class AccountsScreensTest {
             override val clock: Clock = clock
         }
         composeTestRule.setContent {
-            BtlbTheme(dynamicColor = false) { AccountsRoot(dependencies) }
+            BtlbTheme(dynamicColor = false) {
+                AccountsRoot(dependencies, onLoanClick = { openedLoans += it })
+            }
         }
     }
 
@@ -108,6 +112,21 @@ class AccountsScreensTest {
             .onNodeWithContentDescription("Effi Briest", substring = true)
             .assertIsDisplayed()
         composeTestRule.onNodeWithText(library.name).assertIsDisplayed()
+    }
+
+    @Test
+    fun tappingALoanOpensIt() {
+        signIn(credentials)
+        waitUntilShown(hasContentDescription("Effi Briest", substring = true))
+
+        composeTestRule
+            .onNodeWithContentDescription("Effi Briest", substring = true)
+            .performClick()
+
+        val effi = runBlocking {
+            repository.observeAccounts().first().single().account.loans.single { it.title == "Effi Briest" }
+        }
+        assertEquals(listOf(effi.id), openedLoans)
     }
 
     @Test
