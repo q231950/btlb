@@ -5,6 +5,9 @@ plugins {
     alias(libs.plugins.kotlin.compose)
     // @Serializable navigation keys (BtlbNavigation)
     alias(libs.plugins.kotlin.serialization)
+    // The third-party licences in Open Source: R.raw.aboutlibraries, from the release or debug
+    // runtime classpath of the variant being built
+    alias(libs.plugins.aboutlibraries)
 }
 
 android {
@@ -18,8 +21,8 @@ android {
         targetSdk = libs.versions.android.targetSdk.get().toInt()
         // Raised for every build that goes to testers; versionName is the milestone's version with
         // a testing suffix (ADR 0015)
-        versionCode = 4
-        versionName = "1.0.0-beta.4"
+        versionCode = 5
+        versionName = "1.0.0-beta.5"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
@@ -49,6 +52,8 @@ android {
 
     buildFeatures {
         compose = true
+        // BuildConfig.VERSION_NAME, which Settings shows
+        buildConfig = true
     }
 
     testOptions {
@@ -64,6 +69,7 @@ dependencies {
     implementation(project(":core:ui"))
     implementation(project(":feature:accounts"))
     implementation(project(":feature:loans"))
+    implementation(project(":feature:more"))
 
     // Navigation 3 with a ViewModelStore per entry (ADR 0004)
     implementation(libs.navigation3.runtime)
