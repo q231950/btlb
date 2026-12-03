@@ -18,8 +18,8 @@ android {
         targetSdk = libs.versions.android.targetSdk.get().toInt()
         // Raised for every build that goes to testers; versionName is the milestone's version with
         // a testing suffix (ADR 0015)
-        versionCode = 3
-        versionName = "1.0.0-beta.3"
+        versionCode = 4
+        versionName = "1.0.0-beta.4"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
