@@ -1,6 +1,6 @@
 # Plan: BTLB for Android
 
-Status: Step 1 is written and awaits its first build and test run (see "Steps"); the steps after it are still a plan. There is no Android SDK, NDK, JDK or Rust toolchain on the planning machine, so nothing here was built or run. The iOS feature inventory comes from reading the code on `main` (`4024fc4`), the paper facts from q231950/paper `main` (`78840d8`, the commit the `Packages/shared/paper` submodule points at). Decisions are recorded as ADRs in [`adr/`](adr/). The person has answered all open questions of the first draft (see "Settled questions"); the ADRs those answers settle are Accepted, the others are still Proposed.
+Status: Steps 1 and 2 are written and await their first build and test run (see "Steps"); the steps after them are still a plan. There is no Android SDK, NDK, JDK or Rust toolchain on the planning machine, so nothing here was built or run. The iOS feature inventory comes from reading the code on `main` (`4024fc4`), the paper facts from q231950/paper `main` (`78840d8`, the commit the `Packages/shared/paper` submodule points at). Decisions are recorded as ADRs in [`adr/`](adr/). The person has answered all open questions of the first draft (see "Settled questions"); the ADRs those answers settle are Accepted, the others are still Proposed.
 
 ## Summary
 
@@ -176,7 +176,7 @@ A milestone goes to production when all its steps are done and:
 |---|---|---|---|
 | 0 | 1 | paper builds for Android (no app release) | in review (paper#25) |
 | 1 | 1 | Sign in and see your loans | done, awaiting build and testing (#74, #75, #76) |
-| 2 | 1 | Loan details and renewal | not started |
+| 2 | 1 | Loan details and renewal | done, awaiting build and testing (#NN) |
 | 3 | 1 | Charges | not started |
 | 4 | 1 | Several accounts | not started |
 | 5 | 1 | Reminders, background refresh and the More tab | not started |
@@ -246,6 +246,8 @@ A milestone goes to production when all its steps are done and:
 - `PaperGateway.renew(loan, account)` through paper's `RenewalService.renew(item_number, renewal_token, configuration)`; the PAIA item URI and OPAC tokens travel in `renewal_token` as on iOS (`Classes/RenewUseCase.swift`).
 - `loan` table gains the detail fields; the repository updates the loan with the renewed due date, count and renewability. Demo loans renew without change, as on iOS.
 - Loan detail screen in `feature/loans`, cover via Coil. Renewal state machine in the view model (idle, confirming, renewing, renewed, failed).
+- Navigation: Navigation 3, with the back stack as a list of `@Serializable` keys the app owns (ADR 0004). Database version 2 with a migration from version 1.
+- As built: paper's loans have no volume (nor does iOS fill it), so the volume row shows only once paper sends one; renewal failures say why (the library's own reason where PAIA gives one), which iOS doesn't; the TalkBack announcement is a live region on the result.
 
 **Tests:** view model tests for every renewal outcome and paper error; repository test that a renewal updates only that loan; Compose UI test of confirm, cancel, success, failure; demo renewal; manual renewal of a real loan on a device (only where a tester is happy to renew one).
 

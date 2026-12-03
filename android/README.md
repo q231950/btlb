@@ -2,7 +2,7 @@
 
 > keep track of your library accounts on your Android device
 
-The Android app of BTLB, being built step by step following the plan in this folder. Step 1 is written: a single screen to sign in to a library account, which then shows the account and its loans. It hasn't been built yet and isn't on Google Play.
+The Android app of BTLB, being built step by step following the plan in this folder. Steps 1 and 2 are written: a single screen to sign in to a library account, which then shows the account and its loans, and a loan's details with renewal. It hasn't been built yet and isn't on Google Play.
 
 - [`PLAN.md`](PLAN.md): the iOS feature inventory, the feature coverage table, and the steps that port the app, grouped into milestones: each step goes to testers, each milestone is a release on Google Play.
 - [`adr/`](adr/): architecture decision records (Kotlin and Compose, paper through uniffi, persistence, credentials, background work, distribution, ...).
@@ -15,12 +15,12 @@ Modules are added with the step that needs them ([ADR 0003](adr/0003-folder-layo
 
 - `core/model`: plain Kotlin models and logic: libraries, accounts, loans, due dates and due status, library errors.
 - `core/paper`: builds paper and wraps it in `PaperGateway`. Only this module sees the generated `dev.neoneon.paper` bindings.
-- `core/data`: the Room database of accounts and loans (schemas in `core/data/schemas/`), the credential store on Tink and the Android Keystore, the demo account (`demo`/`demo` at any library) and `AccountRepository`, which signs in, refreshes and signs out.
+- `core/data`: the Room database of accounts and loans with their details (schemas and migrations: `core/data/schemas/`, `Migrations.kt`), the credential store on Tink and the Android Keystore, the demo account (`demo`/`demo` at any library) and `AccountRepository`, which signs in, refreshes, renews loans and signs out.
 - `core/ui`: BTLB's Material 3 theme (light, dark, dynamic colour on Android 12 and later), the due status texts, the progress button and icons.
 - `core/testing`: fakes for tests: `FakePaperGateway`, `FakeCredentialStore`, test data and `MainDispatcherRule`.
-- `feature/loans`: the loan row.
+- `feature/loans`: the loan row, and the loan detail with renewal and its view model; covers load with [Coil](https://coil-kt.github.io/coil/).
 - `feature/accounts`: the sign-in form and the account screen with its view models.
-- `app`: `BtlbApplication` with the `AppContainer` that creates the database, credential store, paper gateway and repository once (ADR 0004), `MainActivity`, the manifest and the app icon.
+- `app`: `BtlbApplication` with the `AppContainer` that creates the database, credential store, paper gateway and repository once (ADR 0004), `MainActivity` with the app's navigation ([Navigation 3](https://developer.android.com/guide/navigation/navigation-3), `BtlbNavigation`), the manifest and the app icon.
 
 ## Building
 
@@ -46,7 +46,7 @@ Then, in this folder:
 
 The Room, credential store and view model tests run on Robolectric. Robolectric needs JDK 21 for Android 15 (API 35) and later; Android Studio's bundled JDK is fine.
 
-The Compose UI tests of the screens are instrumented tests (`connectedCheck`), because Compose's accessibility checks don't run on Robolectric and need Android 14 (API 34) or later: on an older emulator the tests run without the checks. The app's smoke test signs in with the demo account on the real libpaper; run it on an x86_64 emulator to check that ABI's `.so`.
+The Compose UI tests of the screens are instrumented tests (`connectedCheck`), because Compose's accessibility checks don't run on Robolectric and need Android 14 (API 34) or later: on an older emulator the tests run without the checks. The Room migration tests (`BtlbDatabaseMigrationTest`) are instrumented tests too, with the schemas the Room Gradle plugin copies into the test's assets. The app's smoke test signs in with the demo account on the real libpaper and renews a demo loan; run it on an x86_64 emulator to check that ABI's `.so`.
 
 `core/paper` runs paper's Makefile (`Packages/shared/paper/paper/Makefile`, see paper's README, "Make Kotlin bindings") for you:
 
