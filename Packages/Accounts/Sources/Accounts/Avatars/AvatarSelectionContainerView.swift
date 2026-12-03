@@ -6,6 +6,8 @@
 //
 
 import SwiftUI
+
+import AccessibilityIdentifiers
 import LibraryUI
 
 struct AvatarSelectionContainerView: View {
@@ -30,6 +32,7 @@ struct AvatarSelectionContainerView: View {
                             .accessibilityLabel(Text("Switch to list view", bundle: .module))
                             // A short name to say with Voice Control, the label works too.
                             .accessibilityInputLabels([Text("list view button input label", bundle: .module), Text("Switch to list view", bundle: .module)])
+                            .accessibilityIdentifier(AccessibilityIdentifier.Avatars.listView)
                         }
                     }
             } else {
@@ -44,6 +47,7 @@ struct AvatarSelectionContainerView: View {
                             .accessibilityLabel(Text("Switch to grid view", bundle: .module))
                             // A short name to say with Voice Control, the label works too.
                             .accessibilityInputLabels([Text("grid view button input label", bundle: .module), Text("Switch to grid view", bundle: .module)])
+                            .accessibilityIdentifier(AccessibilityIdentifier.Avatars.gridView)
                         }
                     }
             }

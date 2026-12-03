@@ -7,6 +7,7 @@
 
 import SwiftUI
 
+import AccessibilityIdentifiers
 import LibraryUI
 import Localization
 
@@ -45,6 +46,7 @@ struct SignInErrorView: View {
             }) {
                 Text(Localization.CreateAccount.Error.dismissButtonTitle)
             }
+            .accessibilityIdentifier(AccessibilityIdentifier.SignIn.failureClose)
             .padding()
             .background(.bar)
         }
