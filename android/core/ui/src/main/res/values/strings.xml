@@ -22,6 +22,8 @@
     <string name="progress_button_in_progress">In progress</string>
     <!-- Android only: the "more" button of a top app bar, which opens a menu -->
     <string name="more_options">More options</string>
+    <!-- Android only: the back button of a top app bar -->
+    <string name="back">Back</string>
     <!-- StringTables/Applicationwide: "CANCEL" -->
     <string name="cancel">Cancel</string>
 </resources>
