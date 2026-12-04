@@ -13,20 +13,28 @@ import androidx.room3.migration.Migration
  * reached testers; its schema is exported to `core/data/schemas/`.
  */
 @Database(
-    entities = [AccountEntity::class, LoanEntity::class, ChargeEntity::class],
-    version = 4,
+    entities = [
+        AccountEntity::class,
+        LoanEntity::class,
+        ChargeEntity::class,
+        BookmarkEntity::class,
+        BookmarkInfoEntity::class,
+    ],
+    version = 5,
     exportSchema = true,
 )
 abstract class BtlbDatabase : RoomDatabase() {
 
     abstract fun accountDao(): AccountDao
 
+    abstract fun bookmarkDao(): BookmarkDao
+
     companion object {
 
         private const val FILE_NAME = "btlb.db"
 
         /** Every migration, from version 1 on (see `Migrations.kt`) */
-        val MIGRATIONS: List<Migration> = listOf(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4)
+        val MIGRATIONS: List<Migration> = listOf(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5)
 
         /** The database in the app's files. Create it once per process. */
         fun create(context: Context): BtlbDatabase =
