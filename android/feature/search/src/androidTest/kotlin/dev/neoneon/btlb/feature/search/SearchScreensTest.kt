@@ -235,10 +235,31 @@ class SearchScreensTest {
         val events = mutableListOf<String>()
         composeTestRule.setContent {
             BtlbTheme(dynamicColor = false) {
-                SearchResultDetailScreen(state = state, onBack = {}, onRetry = { events += "retry" })
+                SearchResultDetailScreen(
+                    state = state,
+                    onBack = {},
+                    onRetry = { events += "retry" },
+                    onToggleBookmark = { events += "bookmark" },
+                )
             }
         }
         return events
+    }
+
+    @Test
+    fun theBookmarkButtonSaysWhatItDoesAndTogglesTheBookmark() {
+        val events = showDetail(SearchResultDetailUiState(result = result, isBookmarked = false))
+
+        composeTestRule.onNodeWithContentDescription(string(R.string.search_add_bookmark)).performClick()
+
+        assertEquals(listOf("bookmark"), events)
+    }
+
+    @Test
+    fun aBookmarkedResultOffersToRemoveTheBookmark() {
+        showDetail(SearchResultDetailUiState(result = result, isBookmarked = true))
+
+        composeTestRule.onNodeWithContentDescription(string(R.string.search_remove_bookmark)).assertExists()
     }
 
     @Test

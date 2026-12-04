@@ -59,6 +59,9 @@
     <string name="search_detail_loading">Loading details</string>
     <!-- Android only: the result has no address to load details from -->
     <string name="search_detail_unavailable">The catalogue has no further details for this item.</string>
+    <!-- "search result bookmark button accessibility label"; the label says what the button does now -->
+    <string name="search_add_bookmark">Add bookmark</string>
+    <string name="search_remove_bookmark">Remove bookmark</string>
     <!-- "Availabilities" -->
     <string name="search_detail_availability">Availability</string>
     <!-- "search result availability all available" -->
