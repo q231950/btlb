@@ -42,6 +42,21 @@
                     android:host="search"
                     android:scheme="btlb" />
             </intent-filter>
+
+            <!-- btlb://loan?id=... and btlb://accounts: what a tap on the home screen widget opens
+                 (Step 9). The widget sends them to this app only (its intents set the package);
+                 an ID that isn't stored shows that the loan is gone. -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data
+                    android:host="loan"
+                    android:scheme="btlb" />
+                <data
+                    android:host="accounts"
+                    android:scheme="btlb" />
+            </intent-filter>
         </activity>
 
         <!-- The buttons of reminders: Renew, Try to renew, Refresh accounts. Only BTLB's own
