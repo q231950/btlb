@@ -12,6 +12,8 @@
     <string name="navigation_more">More</string>
     <!-- StringTables/Tabbar: "Search" -->
     <string name="navigation_search">Search</string>
+    <!-- StringTables/Titles: "Bookmarks" -->
+    <string name="navigation_bookmarks">Bookmarks</string>
 
     <!-- Notification channels, Android only: their names and descriptions in the system settings -->
     <string name="channel_reminders">Reminders</string>

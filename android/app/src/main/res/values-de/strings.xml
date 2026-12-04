@@ -3,6 +3,7 @@
     <string name="navigation_accounts">Konten</string>
     <string name="navigation_more">Mehr</string>
     <string name="navigation_search">Suche</string>
+    <string name="navigation_bookmarks">Lesezeichen</string>
 
     <string name="channel_reminders">Erinnerungen</string>
     <string name="channel_reminders_description">Entleihungen, die bald oder heute fällig oder überfällig sind</string>

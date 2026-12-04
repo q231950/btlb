@@ -9,6 +9,7 @@ import dev.neoneon.btlb.background.BtlbWorkerFactory
 import dev.neoneon.btlb.background.ReminderPoster
 import dev.neoneon.btlb.background.canPostNotifications
 import dev.neoneon.btlb.core.data.AccountRepository
+import dev.neoneon.btlb.core.data.BookmarkRepository
 import dev.neoneon.btlb.core.data.credentials.CredentialStore
 import dev.neoneon.btlb.core.data.credentials.TinkCredentialStore
 import dev.neoneon.btlb.core.data.database.BtlbDatabase
@@ -26,6 +27,7 @@ import dev.neoneon.btlb.core.paper.NativePaperGateway
 import dev.neoneon.btlb.core.paper.PaperGateway
 import dev.neoneon.btlb.core.ui.nameRes
 import dev.neoneon.btlb.feature.accounts.AccountsDependencies
+import dev.neoneon.btlb.feature.bookmarks.BookmarksDependencies
 import dev.neoneon.btlb.feature.loans.LoansDependencies
 import dev.neoneon.btlb.feature.more.MoreDependencies
 import dev.neoneon.btlb.feature.search.SearchDependencies
@@ -42,6 +44,7 @@ import java.time.Clock
  */
 class AppContainer(context: Context) :
     AccountsDependencies,
+    BookmarksDependencies,
     LoansDependencies,
     MoreDependencies,
     SearchDependencies,
@@ -106,6 +109,10 @@ class AppContainer(context: Context) :
             suggestedName = { avatar -> applicationContext.getString(avatar.nameRes) },
             clock = clock,
         )
+    }
+
+    override val bookmarkRepository: BookmarkRepository by lazy {
+        BookmarkRepository(bookmarkDao = database.bookmarkDao(), clock = clock)
     }
 
     override val notifier: AndroidNotifier by lazy { AndroidNotifier(applicationContext) }

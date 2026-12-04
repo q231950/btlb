@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="bookmarks_title">Lesezeichen</string>
+    <string name="bookmarks_filter">Lesezeichen filtern</string>
+    <string name="bookmarks_filter_clear">Leeren</string>
+    <string name="bookmarks_empty_hint">Hier erscheinen deine Lesezeichen. Lesezeichen können für Suchergebnisse und Entleihungen gesetzt werden.</string>
+    <string name="bookmarks_no_match_hint">Nichts gefunden. Die Felder Titel, Autor und Signatur eines Lesezeichens werden für jedes Wort des Filters durchsucht.</string>
+    <string name="bookmarks_no_matches">Keine passenden Lesezeichen.</string>
+
+    <string name="bookmark_from_loan">Aus einer Ausleihe</string>
+    <string name="bookmark_from_search">Aus der Suche</string>
+
+    <string name="bookmark_delete">Lesezeichen entfernen</string>
+    <string name="bookmark_delete_confirmation_title">Möchtest du dieses Lesezeichen wirklich entfernen?</string>
+
+    <string name="bookmark_not_found">Dieses Lesezeichen wurde entfernt.</string>
+    <string name="bookmark_shelf_mark">Signatur</string>
+    <string name="bookmark_isbn">ISBN</string>
+    <string name="bookmark_barcode">Strichcode</string>
+    <string name="bookmark_library">Bibliothek</string>
+</resources>
