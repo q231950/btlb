@@ -83,4 +83,9 @@
     <string name="error_refresh_failed_title">Fehler</string>
     <string name="error_refresh_incorrect_credentials">Die Bibliothek hat das Passwort nicht akzeptiert. Bitte gib es in den Kontoeinstellungen neu ein.</string>
     <string name="error_refresh_password_unreadable">BTLB kann das Passwort dieses Kontos nicht mehr lesen. Bitte gib es in den Kontoeinstellungen neu ein.</string>
+
+    <string name="shortcuts_hint_title">Kurzbefehle auf dem Startbildschirm</string>
+    <string name="shortcuts_hint_message">Halte das BTLB-Symbol gedrückt, um zu suchen oder mehrere Medien auf einmal zu verlängern.</string>
+    <string name="shortcuts_hint_renew">Medien verlängern</string>
+    <string name="shortcuts_hint_dismiss">Verstanden</string>
 </resources>

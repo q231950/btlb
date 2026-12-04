@@ -10,8 +10,9 @@ import org.junit.Test
 import org.junit.runner.RunWith
 
 /**
- * The links the home screen widgets open, `btlb://loan?id=...` and `btlb://accounts`, next to the
- * search links, and what they do to the back stack.
+ * The links the home screen widgets open, `btlb://loan?id=...` and `btlb://accounts`, and the launcher
+ * shortcuts, `btlb://search` and `btlb://renew`, next to the search links, and what they do to the
+ * back stack.
  */
 @RunWith(AndroidJUnit4::class)
 class AppLinkTest {
@@ -43,9 +44,22 @@ class AppLinkTest {
     }
 
     @Test
+    fun theRenewLinkHasNoParameters() {
+        assertEquals(RenewItemsLink(id = 4), view("btlb://renew").appLink(id = 4))
+    }
+
+    @Test
+    fun theSearchLinkWithoutQueryOpensTheSearchWithoutSearching() {
+        assertEquals(SearchLink(query = null, id = 6), view("btlb://search").appLink(id = 6))
+        assertEquals(SearchLink(query = null, id = 6), view("btlb://search?query=%20").appLink(id = 6))
+        assertEquals(SearchLink(query = null, id = 6), view("btlb://search?other=faust").appLink(id = 6))
+    }
+
+    @Test
     fun otherLinksAndIntentsOpenNothing() {
         assertNull(view("https://loan?id=42").appLink())
         assertNull(view("btlb://bookmarks").appLink())
+        assertNull(view("https://renew").appLink())
         assertNull(Intent(Intent.ACTION_MAIN, Uri.parse("btlb://loan?id=42")).appLink())
         assertNull(Intent(Intent.ACTION_VIEW).appLink())
     }
@@ -76,6 +90,24 @@ class AppLinkTest {
         backStack.open(AccountsLink(id = 1))
 
         assertEquals(listOf<NavKey>(AccountsKey), backStack)
+    }
+
+    @Test
+    fun theRenewLinkOpensRenewItemsOnTopOfTheAccountsFromWhereverTheAppIs() {
+        val backStack = mutableListOf<NavKey>(AccountsKey, SearchKey(), BookmarksKey)
+
+        backStack.open(RenewItemsLink(id = 1))
+
+        assertEquals(listOf(AccountsKey, RenewItemsKey), backStack)
+    }
+
+    @Test
+    fun aSearchLinkWithoutQueryOpensTheSearchWithoutText() {
+        val backStack = mutableListOf<NavKey>(AccountsKey, MoreKey)
+
+        backStack.open(SearchLink(query = null, id = 9))
+
+        assertEquals(listOf(AccountsKey, SearchKey(query = null, linkId = 9)), backStack)
     }
 
     @Test

@@ -156,4 +156,12 @@
     <string name="error_refresh_incorrect_credentials">The library didn\'t accept the password. Please enter it again in the account\'s settings.</string>
     <!-- Android only: the stored password can't be decrypted any more (ADR 0008) -->
     <string name="error_refresh_password_unreadable">BTLB can\'t read the password of this account any more. Please enter it again in the account\'s settings.</string>
+
+    <!-- Android only: the counterpart of iOS's Siri tip ("Search with Siri"), which says what the
+         launcher shortcuts (press and hold the app icon) offer -->
+    <string name="shortcuts_hint_title">Shortcuts on your home screen</string>
+    <string name="shortcuts_hint_message">Press and hold the BTLB icon to search or to renew several items at once.</string>
+    <!-- "renew shortcut title" -->
+    <string name="shortcuts_hint_renew">Renew Items</string>
+    <string name="shortcuts_hint_dismiss">Got it</string>
 </resources>
