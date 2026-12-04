@@ -6,19 +6,27 @@ import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import dev.neoneon.btlb.core.data.AccountRepository
+import dev.neoneon.btlb.core.data.BookmarkRepository
 import dev.neoneon.btlb.core.data.review.AppReviewStore
 import dev.neoneon.btlb.core.data.settings.ReminderSettingsStore
 import dev.neoneon.btlb.core.model.AppReviewRule
+import dev.neoneon.btlb.core.model.BookmarkDraft
 import dev.neoneon.btlb.core.model.LibraryError
 import dev.neoneon.btlb.core.model.LibraryException
 import dev.neoneon.btlb.core.model.Loan
 import dev.neoneon.btlb.core.model.NextReminder
 import dev.neoneon.btlb.core.model.ReminderPlanner
 import dev.neoneon.btlb.feature.loans.LoansDependencies
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -84,6 +92,7 @@ sealed interface LoanDetailUiState {
      * @property renewal where a renewal stands
      * @property nextReminder when the loan is reminded of next, `null` if it isn't: it has no due
      * date, notifications are off, or Android doesn't allow them
+     * @property isBookmarked whether the loan is bookmarked
      * @property requestsReview whether to ask for a rating now, after a successful renewal
      * ([AppReviewRule]), until the screen asked
      */
@@ -92,6 +101,7 @@ sealed interface LoanDetailUiState {
         val today: LocalDate,
         val renewal: RenewalState = RenewalState.Idle,
         val nextReminder: NextReminder? = null,
+        val isBookmarked: Boolean = false,
         val requestsReview: Boolean = false,
     ) : LoanDetailUiState
 }
@@ -101,6 +111,7 @@ sealed interface LoanDetailUiState {
  * the new due date as soon as it is stored, and walks through [RenewalState]. It says when the
  * loan is reminded of next, as `ExpirationNotificationView` does on iOS. Successful renewals are
  * counted, and after enough of them the screen asks for a rating, as `LoanViewModel` does on iOS.
+ * The loan can be bookmarked and the bookmark removed again (Step 7).
  *
  * @param loanId the ID of the loan on this device
  * @param notificationsAllowed whether Android lets BTLB post notifications now
@@ -111,18 +122,38 @@ class LoanDetailViewModel(
     private val clock: Clock,
     private val reminderSettings: ReminderSettingsStore,
     private val appReview: AppReviewStore,
+    private val bookmarks: BookmarkRepository,
     private val notificationsAllowed: () -> Boolean,
 ) : ViewModel() {
 
     private val renewal = MutableStateFlow<RenewalState>(RenewalState.Idle)
     private val requestsReview = MutableStateFlow(false)
 
+    /** The library of the loan's account, `null` until it is read or if the loan is gone */
+    private val libraryIdentifier = MutableStateFlow<String?>(null)
+
+    /** Whether the loan is bookmarked at its library; a loan keeps its barcode across updates */
+    @OptIn(ExperimentalCoroutinesApi::class)
+    private val isBookmarked: Flow<Boolean> = combine(
+        accountRepository.observeLoan(loanId).map { it?.let { loan -> BookmarkDraft.identifierOf(loan.barcode, loan.title) } },
+        libraryIdentifier,
+    ) { identifier, library -> identifier to library }
+        .distinctUntilChanged()
+        .flatMapLatest { (identifier, library) ->
+            if (identifier == null || library == null) {
+                flowOf(false)
+            } else {
+                bookmarks.observeIsBookmarked(library, identifier)
+            }
+        }
+
     val uiState: StateFlow<LoanDetailUiState> = combine(
         accountRepository.observeLoan(loanId),
         renewal,
         reminderSettings.settings,
         requestsReview,
-    ) { loan, renewal, settings, requestsReview ->
+        isBookmarked,
+    ) { loan, renewal, settings, requestsReview, isBookmarked ->
         if (loan == null) {
             LoanDetailUiState.NotFound
         } else {
@@ -136,6 +167,7 @@ class LoanDetailViewModel(
                 today = LocalDate.now(clock),
                 renewal = renewal,
                 nextReminder = nextReminder,
+                isBookmarked = isBookmarked,
                 requestsReview = requestsReview,
             )
         }
@@ -144,6 +176,35 @@ class LoanDetailViewModel(
         started = SharingStarted.WhileSubscribed(stopTimeoutMillis = 5_000),
         initialValue = LoanDetailUiState.Loading,
     )
+
+    init {
+        viewModelScope.launch {
+            // Without its library (the loan is gone) the loan can't be bookmarked.
+            libraryIdentifier.value = try {
+                accountRepository.libraryIdentifierOfLoan(loanId)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                null
+            }
+        }
+    }
+
+    /** Bookmarks the loan, or removes its bookmark if it has one. */
+    fun onToggleBookmark() {
+        val loan = (uiState.value as? LoanDetailUiState.Loaded)?.loan ?: return
+        val library = libraryIdentifier.value ?: return
+
+        viewModelScope.launch {
+            try {
+                bookmarks.toggle(BookmarkDraft.fromLoan(loan, library))
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                // The bookmark button shows what is stored, so it shows that nothing changed.
+            }
+        }
+    }
 
     /**
      * Asks whether to renew the loan. Does nothing for a loan that can't be renewed or while a
@@ -228,6 +289,7 @@ class LoanDetailViewModel(
                         clock = dependencies.clock,
                         reminderSettings = dependencies.reminderSettings,
                         appReview = dependencies.appReview,
+                        bookmarks = dependencies.bookmarkRepository,
                         notificationsAllowed = dependencies::notificationsAllowed,
                     )
                 }

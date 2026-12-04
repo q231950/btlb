@@ -79,4 +79,10 @@
     <string name="renewal_failed_no_network">Please make sure you are connected and try again.</string>
     <!-- Packages/Accounts: "account creation error message" -->
     <string name="renewal_failed_unknown">Something went wrong.</string>
+
+    <!-- Bookmarks. "loan row action add bookmark" and "loan row action remove bookmark" -->
+    <string name="loan_add_bookmark">Add bookmark</string>
+    <string name="loan_remove_bookmark">Remove bookmark</string>
+    <!-- Android only: what TalkBack says about a bookmarked loan in a list, after its due status -->
+    <string name="loan_bookmarked">Bookmarked</string>
 </resources>

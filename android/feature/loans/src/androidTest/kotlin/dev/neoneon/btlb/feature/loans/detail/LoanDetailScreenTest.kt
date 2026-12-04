@@ -5,6 +5,7 @@ import android.os.Build
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.junit4.accessibility.enableAccessibilityChecks
@@ -16,6 +17,7 @@ import androidx.room3.Room
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import dev.neoneon.btlb.core.data.AccountRepository
+import dev.neoneon.btlb.core.data.BookmarkRepository
 import dev.neoneon.btlb.core.data.database.BtlbDatabase
 import dev.neoneon.btlb.core.data.review.AppReviewStore
 import dev.neoneon.btlb.core.data.settings.ReminderSettingsStore
@@ -114,6 +116,7 @@ class LoanDetailScreenTest {
         }
         val dependencies = object : LoansDependencies {
             override val accountRepository: AccountRepository = repository
+            override val bookmarkRepository: BookmarkRepository = BookmarkRepository(database.bookmarkDao(), clock)
             override val clock: Clock = this@LoanDetailScreenTest.clock
             override val reminderSettings: ReminderSettingsStore = FakeReminderSettings()
             override val appReview: AppReviewStore = FakeAppReviewStore()
@@ -141,6 +144,17 @@ class LoanDetailScreenTest {
 
     private fun formatted(date: LocalDate): String =
         formatDueDate(date, context.resources.configuration.locales[0] ?: Locale.getDefault())
+
+    @Test
+    fun theBookmarkButtonBookmarksTheLoanAndRemovesTheBookmarkAgain() {
+        showLoan()
+
+        composeTestRule.onNodeWithContentDescription(string(R.string.loan_add_bookmark)).performClick()
+        waitUntilShown(hasContentDescription(string(R.string.loan_remove_bookmark)))
+
+        composeTestRule.onNodeWithContentDescription(string(R.string.loan_remove_bookmark)).performClick()
+        waitUntilShown(hasContentDescription(string(R.string.loan_add_bookmark)))
+    }
 
     @Test
     fun showsTheLoanWithItsDetails() {

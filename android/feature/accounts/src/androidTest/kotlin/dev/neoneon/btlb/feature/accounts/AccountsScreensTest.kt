@@ -37,6 +37,7 @@ import androidx.room3.Room
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import dev.neoneon.btlb.core.data.AccountRepository
+import dev.neoneon.btlb.core.data.BookmarkRepository
 import dev.neoneon.btlb.core.data.database.BtlbDatabase
 import dev.neoneon.btlb.core.data.demo.DemoAccount
 import dev.neoneon.btlb.core.data.settings.ReminderSettingsStore
@@ -135,6 +136,7 @@ class AccountsScreensTest {
         gateway.addAccount(hamburg.identifier, credentials, TestData.account(name = "Max"))
         dependencies = object : AccountsDependencies {
             override val accountRepository: AccountRepository = repository
+            override val bookmarkRepository: BookmarkRepository = BookmarkRepository(database.bookmarkDao(), clock)
             override val paperGateway: PaperGateway = gateway
             override val clock: Clock = this@AccountsScreensTest.clock
             override val reminderSettings: ReminderSettingsStore = FakeReminderSettings()
