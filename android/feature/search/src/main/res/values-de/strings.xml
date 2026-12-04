@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="search_title">Suche</string>
+    <string name="search_placeholder">Suche im Bestand %1$s</string>
+    <string name="search_library_button">Katalog für die Suche auswählen</string>
+    <string name="search_libraries">Bibliotheken</string>
+    <string name="search_clear">Leeren</string>
+    <string name="search_recent_searches">Suchverlauf</string>
+    <string name="search_delete_history_entry">Suche nach %1$s löschen</string>
+    <string name="search_welcome">Hier erscheint dein Suchverlauf, sobald du eine Suche getätigt hast.\n\nSuch doch mal etwas!</string>
+    <plurals name="search_hits">
+        <item quantity="one">%d Treffer</item>
+        <item quantity="other">%d Treffer</item>
+    </plurals>
+
+    <plurals name="search_results_header">
+        <item quantity="one">%1$d Treffer für %2$s.</item>
+        <item quantity="other">%1$d Treffer für %2$s.</item>
+    </plurals>
+    <string name="search_no_results">Keine Treffer für %1$s.</string>
+    <string name="search_searching">Suche läuft</string>
+    <string name="search_loading_more">Weitere Treffer werden geladen</string>
+    <string name="search_load_more_failed">Weitere Treffer konnten nicht geladen werden.</string>
+    <string name="search_try_again">Noch einmal versuchen</string>
+
+    <string name="search_error_title">Technischer Fehler</string>
+    <string name="search_error_not_supported_title">Bibliothek nicht unterstützt</string>
+    <string name="search_error_not_supported">Die ausgewählte Bibliothek wird von dieser App derzeit nicht unterstützt. Bitte wähle eine unterstützte Bibliothek aus.</string>
+    <string name="search_error_library_unavailable">Der Katalog der Bibliothek antwortet nicht. Bitte versuche es später noch einmal.</string>
+    <string name="search_error_network">Bitte überprüfe deine Verbindung und versuche es noch einmal.</string>
+    <string name="search_error_unknown">Die Suche in dieser Bibliothek ist fehlgeschlagen.</string>
+
+    <string name="search_detail_loading">Details werden geladen</string>
+    <string name="search_detail_unavailable">Der Katalog hat keine weiteren Details zu diesem Medium.</string>
+    <string name="search_detail_availability">Verfügbarkeit</string>
+    <string name="search_availability_all">Alle Exemplare verfügbar</string>
+    <string name="search_availability_some">Einige Exemplare verfügbar</string>
+    <string name="search_availability_none">Kein Exemplar verfügbar</string>
+    <string name="search_availability_location_available">%1$s: verfügbar</string>
+    <string name="search_availability_location_not_available">%1$s: nicht verfügbar</string>
+    <string name="search_availability_location_unknown">%1$s: Verfügbarkeit nicht bekannt</string>
+    <string name="search_availability_no_information">Keine Informationen zur Verfügbarkeit vorhanden.</string>
+</resources>

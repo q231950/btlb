@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- English texts of the search screens. Where the iOS app has the same text, it is taken from its
+     catalogues (Packages/Search, table "Search") and the iOS key is noted; the others are Android
+     only (ADR 0012). -->
+<resources>
+    <!-- "SEARCH" -->
+    <string name="search_title">Search</string>
+    <!-- "Search in %@", %1$s is the library's name, for example "Berlin" -->
+    <string name="search_placeholder">Search in %1$s</string>
+    <!-- "search catalogue button accessibility label" -->
+    <string name="search_library_button">Set search catalogue</string>
+    <!-- "Libraries" -->
+    <string name="search_libraries">Libraries</string>
+    <!-- Android only: the button that empties the search field -->
+    <string name="search_clear">Clear</string>
+    <!-- "Recent Searches" -->
+    <string name="search_recent_searches">Recent Searches</string>
+    <!-- "delete search history entry %@" -->
+    <string name="search_delete_history_entry">Delete search for %1$s</string>
+    <!-- "Welcome to search", without the emoji, which TalkBack reads by name -->
+    <string name="search_welcome">Your search history will appear here once you\'ve entered something.\n\nGo on and have a try!</string>
+    <!-- "Number of results: %lld", for example "42 hits" -->
+    <plurals name="search_hits">
+        <item quantity="one">%d hit</item>
+        <item quantity="other">%d hits</item>
+    </plurals>
+
+    <!-- "search announcement %lld results %@", at the top of the results; TalkBack reads it when it
+         appears, as VoiceOver announces it on iOS. %2$s is what was searched for. -->
+    <plurals name="search_results_header">
+        <item quantity="one">%1$d result for %2$s.</item>
+        <item quantity="other">%1$d results for %2$s.</item>
+    </plurals>
+    <!-- "search announcement no results %@" -->
+    <string name="search_no_results">No results for %1$s.</string>
+    <!-- "searching accessibility label" -->
+    <string name="search_searching">Searching</string>
+    <!-- "loading more results accessibility label" -->
+    <string name="search_loading_more">Loading more results</string>
+    <!-- Android only: loading the next page of results failed -->
+    <string name="search_load_more_failed">More results couldn\'t be loaded.</string>
+    <string name="search_try_again">Try again</string>
+
+    <!-- "Technical Error" -->
+    <string name="search_error_title">Technical Error</string>
+    <!-- "Unsupported Library" -->
+    <string name="search_error_not_supported_title">Unsupported Library</string>
+    <!-- "The selected library is not supported by this app at this moment. Please select a supported library." -->
+    <string name="search_error_not_supported">The selected library is not supported by this app at this moment. Please select a supported library.</string>
+    <!-- Android only: the library's catalogue is down or sent something BTLB can't read -->
+    <string name="search_error_library_unavailable">The library\'s catalogue isn\'t answering. Please try again later.</string>
+    <!-- "error_no_network" of the accounts -->
+    <string name="search_error_network">Please make sure you are connected and try again.</string>
+    <!-- "Search failed in this library (%@).", without the technical details -->
+    <string name="search_error_unknown">Search failed in this library.</string>
+
+    <!-- The result's details -->
+    <!-- "loading details accessibility label" -->
+    <string name="search_detail_loading">Loading details</string>
+    <!-- Android only: the result has no address to load details from -->
+    <string name="search_detail_unavailable">The catalogue has no further details for this item.</string>
+    <!-- "Availabilities" -->
+    <string name="search_detail_availability">Availability</string>
+    <!-- "search result availability all available" -->
+    <string name="search_availability_all">All copies available</string>
+    <!-- "search result availability some available" -->
+    <string name="search_availability_some">Some copies available</string>
+    <!-- "search result availability none available" -->
+    <string name="search_availability_none">No copies available</string>
+    <!-- "%@: available", %1$s is the location -->
+    <string name="search_availability_location_available">%1$s: available</string>
+    <!-- "%@: not available" -->
+    <string name="search_availability_location_not_available">%1$s: not available</string>
+    <!-- "%@: unknown availability" -->
+    <string name="search_availability_location_unknown">%1$s: unknown availability</string>
+    <!-- "No availability information available." -->
+    <string name="search_availability_no_information">No availability information available.</string>
+</resources>
