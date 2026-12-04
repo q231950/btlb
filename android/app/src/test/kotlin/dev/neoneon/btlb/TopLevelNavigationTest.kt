@@ -2,10 +2,13 @@ package dev.neoneon.btlb
 
 import androidx.navigation3.runtime.NavKey
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * The destinations of the navigation bar and how the back stack changes when one is chosen.
+ * The destinations of the navigation bar and how the back stack changes when one is chosen or a
+ * search link is opened.
  */
 class TopLevelNavigationTest {
 
@@ -18,6 +21,77 @@ class TopLevelNavigationTest {
             assertEquals(TopLevel.ACCOUNTS, it.topLevel)
         }
     }
+
+    @Test
+    fun theSearchAndTheDetailsOfItsResultsBelongToSearch() {
+        listOf(SearchKey(), SearchKey(query = "faust", linkId = 3), searchResult()).forEach {
+            assertEquals(TopLevel.SEARCH, it.topLevel)
+        }
+    }
+
+    @Test
+    fun onlyTheFirstScreensOfTheDestinationsShowTheNavigationBar() {
+        listOf(AccountsKey, SearchKey(), SearchKey(query = "faust", linkId = 3), MoreKey).forEach {
+            assertTrue(it.showsNavigationBar)
+        }
+        listOf(AddAccountKey, LoanKey(2), searchResult(), SettingsKey).forEach {
+            assertFalse(it.showsNavigationBar)
+        }
+    }
+
+    @Test
+    fun searchIsOnTopOfTheAccountsSoBackLeadsThere() {
+        val backStack = mutableListOf<NavKey>(AccountsKey, MoreKey, SettingsKey)
+
+        backStack.goTo(TopLevel.SEARCH)
+
+        assertEquals(listOf(AccountsKey, SearchKey()), backStack)
+    }
+
+    @Test
+    fun choosingSearchAgainKeepsTheSearchAndItsResults() {
+        val backStack = mutableListOf<NavKey>(AccountsKey, SearchKey(query = "faust", linkId = 3))
+
+        backStack.goTo(TopLevel.SEARCH)
+
+        assertEquals(listOf(AccountsKey, SearchKey(query = "faust", linkId = 3)), backStack)
+    }
+
+    @Test
+    fun choosingSearchWhileLookingAtAResultGoesBackToTheSearchWithItsResults() {
+        val backStack = mutableListOf<NavKey>(AccountsKey, SearchKey(query = "faust", linkId = 3), searchResult())
+
+        backStack.goTo(TopLevel.SEARCH)
+
+        assertEquals(listOf(AccountsKey, SearchKey(query = "faust", linkId = 3)), backStack)
+    }
+
+    @Test
+    fun aSearchLinkOpensTheSearchOnTopOfTheAccountsFromWhereverTheAppIs() {
+        val backStack = mutableListOf<NavKey>(AccountsKey, MoreKey, SettingsKey)
+
+        backStack.openSearch(SearchLink(query = "effi briest", id = 5))
+
+        assertEquals(listOf(AccountsKey, SearchKey(query = "effi briest", linkId = 5)), backStack)
+    }
+
+    @Test
+    fun aSecondSearchLinkReplacesTheFirst() {
+        val backStack = mutableListOf<NavKey>(AccountsKey, SearchKey(query = "faust", linkId = 5), searchResult())
+
+        backStack.openSearch(SearchLink(query = "effi briest", id = 6))
+
+        assertEquals(listOf(AccountsKey, SearchKey(query = "effi briest", linkId = 6)), backStack)
+    }
+
+    private fun searchResult() = SearchResultKey(
+        libraryIdentifier = "BERLIN",
+        number = "T1",
+        title = "Effi Briest",
+        subtitle = "Fontane, Theodor",
+        detailUrl = "detail/T1",
+        coverUrl = null,
+    )
 
     @Test
     fun moreIsOnTopOfTheAccountsSoBackLeadsThere() {

@@ -10,6 +10,8 @@
     <!-- The navigation bar, StringTables/Tabbar: "Accounts", "More" -->
     <string name="navigation_accounts">Accounts</string>
     <string name="navigation_more">More</string>
+    <!-- StringTables/Tabbar: "Search" -->
+    <string name="navigation_search">Search</string>
 
     <!-- Notification channels, Android only: their names and descriptions in the system settings -->
     <string name="channel_reminders">Reminders</string>
