@@ -3,6 +3,9 @@ package dev.neoneon.btlb
 import android.app.Application
 import androidx.work.Configuration
 import dev.neoneon.btlb.core.model.Loan
+import dev.neoneon.btlb.widget.WidgetDependencies
+import dev.neoneon.btlb.widget.WidgetDependenciesProvider
+import dev.neoneon.btlb.widget.updateWidgetsOnChanges
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.map
@@ -16,12 +19,16 @@ import java.time.LocalDate
  *
  * When the process starts, the background work is enqueued (again, if it drifted, ADR 0009), and
  * from then on the reminders of today follow changes of the loans (updates, renewals, accounts
- * added or deleted) and of the settings.
+ * added or deleted) and of the settings, and the home screen widgets follow changes of the accounts
+ * and loans, whoever makes them: screens, background refreshes and the buttons of notifications.
  */
-class BtlbApplication : Application(), Configuration.Provider {
+class BtlbApplication : Application(), Configuration.Provider, WidgetDependenciesProvider {
 
     /** The app's dependencies, made on first use, so starting the process stays quick */
     val container: AppContainer by lazy { AppContainer(this) }
+
+    /** What home screen widgets read, which Android makes without the app's help */
+    override val widgetDependencies: WidgetDependencies get() = container
 
     override val workManagerConfiguration: Configuration
         get() = Configuration.Builder()
@@ -55,6 +62,7 @@ class BtlbApplication : Application(), Configuration.Provider {
                 .drop(1)
                 .collect { container.backgroundWork.postRemindersSoon() }
         }
+        scope.launch { container.updateWidgetsOnChanges(this@BtlbApplication) }
     }
 }
 

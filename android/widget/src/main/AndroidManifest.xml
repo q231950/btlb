@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <application>
+        <!-- BTLB's home screen widget (Step 9). Android's launcher sends it its updates, so it has
+             to be exported; it only draws what is in the app's own database. -->
+        <receiver
+            android:name=".BtlbWidgetReceiver"
+            android:exported="true"
+            android:label="@string/widget_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/btlb_widget_info" />
+        </receiver>
+    </application>
+
+</manifest>

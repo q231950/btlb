@@ -162,6 +162,28 @@ internal fun MutableList<NavKey>.openSearch(link: SearchLink) {
     add(SearchKey(query = link.query, linkId = link.id))
 }
 
+/** Opens the loan of a `btlb://loan?id=...` link, from wherever the app is: back leads to the accounts. */
+internal fun MutableList<NavKey>.openLoan(link: LoanLink) {
+    while (size > 1) removeAt(lastIndex)
+    if (isEmpty()) add(AccountsKey)
+    add(LoanKey(link.loanId))
+}
+
+/** Opens the list of accounts, from wherever the app is. */
+internal fun MutableList<NavKey>.openAccounts() {
+    while (size > 1) removeAt(lastIndex)
+    if (isEmpty()) add(AccountsKey)
+}
+
+/** Follows a link that was opened. */
+internal fun MutableList<NavKey>.open(link: AppLink) {
+    when (link) {
+        is SearchLink -> openSearch(link)
+        is LoanLink -> openLoan(link)
+        is AccountsLink -> openAccounts()
+    }
+}
+
 /**
  * The app's screens with Navigation 3 (ADR 0004): the back stack is a list of type-safe keys the
  * app owns and changes itself, and is saved across configuration changes and process death. Each
@@ -178,8 +200,8 @@ internal fun MutableList<NavKey>.openSearch(link: SearchLink) {
 fun BtlbNavigation(
     container: AppContainer,
     modifier: Modifier = Modifier,
-    searchLink: SearchLink? = null,
-    onSearchLinkOpened: () -> Unit = {},
+    link: AppLink? = null,
+    onLinkOpened: () -> Unit = {},
 ) {
     val backStack = rememberNavBackStack(AccountsKey)
     // The account just deleted in its settings, which the list says once it shows again
@@ -188,11 +210,11 @@ fun BtlbNavigation(
     val scope = rememberCoroutineScope()
     val current = backStack.lastOrNull() ?: AccountsKey
 
-    // A btlb://search?query=... link opens the search with its text
-    LaunchedEffect(searchLink) {
-        if (searchLink != null) {
-            backStack.openSearch(searchLink)
-            onSearchLinkOpened()
+    // A btlb:// link opens what it names: a search with its text, a loan, the accounts
+    LaunchedEffect(link) {
+        if (link != null) {
+            backStack.open(link)
+            onLinkOpened()
         }
     }
 

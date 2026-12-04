@@ -22,8 +22,8 @@ android {
         targetSdk = libs.versions.android.targetSdk.get().toInt()
         // Raised for every build that goes to testers; versionName is the milestone's version with
         // a testing suffix (ADR 0015)
-        versionCode = 8
-        versionName = "1.1.0-beta.3"
+        versionCode = 9
+        versionName = "1.2.0-beta.1"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
@@ -73,6 +73,8 @@ dependencies {
     implementation(project(":feature:loans"))
     implementation(project(":feature:more"))
     implementation(project(":feature:search"))
+    // The home screen widget, which BtlbApplication keeps up to date (Step 9)
+    implementation(project(":widget"))
 
     // Navigation 3 with a ViewModelStore per entry (ADR 0004)
     implementation(libs.navigation3.runtime)

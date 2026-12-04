@@ -7,7 +7,7 @@ import android.net.Uri
  * A `btlb://search?query=...` link that was opened: the text to search for. A new link has a new
  * [id], so the same text can be searched again.
  */
-data class SearchLink(val query: String, val id: Long)
+data class SearchLink(val query: String, override val id: Long) : AppLink
 
 /**
  * The text to search for in a `btlb://search?query=...` link, as iOS reads it (`BTLBApp`):

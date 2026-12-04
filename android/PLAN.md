@@ -183,7 +183,7 @@ A milestone goes to production when all its steps are done and:
 | 6 | 2 | Catalogue search | done, awaiting build and testing (stacked PR, Milestone 2) |
 | 7 | 2 | Bookmarks | done, awaiting build and testing (stacked PR, Milestone 2) |
 | 8 | 2 | Export | done, awaiting build and testing (stacked PR, Milestone 2) |
-| 9 | 3 | Home screen widgets | not started |
+| 9 | 3 | Home screen widgets | done, awaiting build and testing (stacked PR, Milestone 3) |
 | 10 | 3 | Launcher shortcuts and renewing several loans | not started |
 | 11 | 4 | AI recommender | not started |
 | 12 | 4 | Push refresh through neoneon | not started |
@@ -346,7 +346,9 @@ A milestone goes to production when all its steps are done and:
 
 **Implementation:** Jetpack Glance in a `widget` module (ADR 0017) with Glance's Material 3 theming; widget state built from Room like `WidgetState.swift`; `GlanceAppWidget.updateAll` after refresh and renewal; responsive sizes instead of iOS's families. Lock screen widgets have no phone counterpart on Android and are not ported.
 
-**Tests:** unit tests of the widget state (no account, inactive accounts, no loans, more loans than fit); Glance `runGlanceAppWidgetUnitTest` for each size; manual check on two launchers.
+**As built:** `widget` (new module) with one Glance widget, `BtlbWidget`, in `SizeMode.Responsive` with three sizes standing for iOS's families: small (about 2 by 2 cells: the days until the next due date with a short subtitle), medium (4 by 2: the days and two loans) and large (4 by 4: the days and four loans), each with "and N more" for the loans it doesn't list. `WidgetState` is plain Kotlin built from the stored accounts like `WidgetState.swift` and `WidgetSynchronisation`: no account, only inactive accounts (one asks to activate it, several to activate one), or the loans of the active accounts, the soonest due first, those without a due date last, at most 8 (iOS's `fetchLimit`); the next return is counted in days, "!" when it has passed (never a negative number) and the panda when there is no loan, as on iOS, and a screen reader gets a sentence instead ("3 days until the next return date", "No loans"). The widget reads Room each time it is drawn, through `WidgetDependencies` of the app's container, and `updateWidgetsOnChanges` (started by `BtlbApplication`) calls `updateAll` whenever that state changes: every refresh, renewal, added, activated, deactivated or deleted account writes to Room, whether it comes from a screen, a background refresh or the button of a notification, so following Room covers all of them with one rule; the day changing counts as a change while the app runs, and an hourly update period of the widget covers the time when it doesn't. Tapping a loan opens it in the app (`btlb://loan?id=...`, explicit to this app), tapping a hint or the small widget opens the accounts (`btlb://accounts`); the app reads both with the search links (`AppLink`: `SearchLink`, `LoanLink`, `AccountsLink`). The texts are iOS's widget texts in English and German; the due statuses come from `core/ui`. Lock screen widgets are not ported. Glance 1.1.1 and its testing artifact are from knowledge, not from a run (see Risks) and need checking when the step is built.
+
+**Tests:** unit tests of the widget state (no account, inactive accounts, no loans, more loans than fit); Glance `runGlanceAppWidgetUnitTest` for each size, in English and German; that the state changes after a refresh, a renewal and deactivating an account (a real repository on an in-memory database); the links the widget opens and how the app follows them; manual check on two launchers.
 
 **Done when:** the common criteria hold.
 
