@@ -3,7 +3,9 @@ package dev.neoneon.btlb
 import android.os.Build
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.and
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isSelectable
 import androidx.compose.ui.test.junit4.accessibility.enableAccessibilityChecks
 import androidx.compose.ui.test.junit4.v2.createEmptyComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -22,10 +24,11 @@ import org.junit.runner.RunWith
 import dev.neoneon.btlb.core.ui.R as UiR
 import dev.neoneon.btlb.feature.accounts.R as AccountsR
 import dev.neoneon.btlb.feature.more.R as MoreR
+import dev.neoneon.btlb.feature.search.R as SearchR
 
 /**
- * The navigation bar with Accounts and More and the screens of More, in the app as people get it,
- * without accounts.
+ * The navigation bar with Accounts, Search and More and the screens of More, in the app as people
+ * get it, without accounts.
  */
 @RunWith(AndroidJUnit4::class)
 class NavigationTest {
@@ -36,7 +39,7 @@ class NavigationTest {
     private val application: BtlbApplication = ApplicationProvider.getApplicationContext()
     private var scenario: ActivityScenario<MainActivity>? = null
 
-    private fun string(id: Int): String = application.getString(id)
+    private fun string(id: Int, vararg args: Any): String = application.getString(id, *args)
 
     @Before
     fun setUp() {
@@ -66,6 +69,21 @@ class NavigationTest {
         composeTestRule.onNodeWithText(string(R.string.navigation_more)).assertIsSelected()
 
         composeTestRule.onNodeWithText(string(R.string.navigation_accounts)).performClick()
+
+        waitUntilShown(hasText(string(AccountsR.string.no_accounts_hint)))
+    }
+
+    @Test
+    fun theSearchTabShowsTheSearchInBerlinAndBackLeadsToAccounts() {
+        // The title of the screen has the label's text too, so the tab is found by being selectable
+        val searchTab = hasText(string(R.string.navigation_search)) and isSelectable()
+
+        composeTestRule.onNode(searchTab).performClick()
+
+        waitUntilShown(hasText(string(SearchR.string.search_placeholder, "Berlin")))
+        composeTestRule.onNode(searchTab).assertIsSelected()
+
+        composeTestRule.onNode(hasText(string(R.string.navigation_accounts)) and isSelectable()).performClick()
 
         waitUntilShown(hasText(string(AccountsR.string.no_accounts_hint)))
     }

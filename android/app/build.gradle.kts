@@ -22,8 +22,8 @@ android {
         targetSdk = libs.versions.android.targetSdk.get().toInt()
         // Raised for every build that goes to testers; versionName is the milestone's version with
         // a testing suffix (ADR 0015)
-        versionCode = 5
-        versionName = "1.0.0-beta.5"
+        versionCode = 6
+        versionName = "1.1.0-beta.1"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
@@ -71,6 +71,7 @@ dependencies {
     implementation(project(":feature:accounts"))
     implementation(project(":feature:loans"))
     implementation(project(":feature:more"))
+    implementation(project(":feature:search"))
 
     // Navigation 3 with a ViewModelStore per entry (ADR 0004)
     implementation(libs.navigation3.runtime)
