@@ -50,6 +50,19 @@
             android:name=".background.NotificationActionReceiver"
             android:exported="false" />
 
+        <!-- Shares the RIS files of exported bookmarks and search results with Citavi, Zotero and
+             other apps, through the share sheet (BibliographyExporter); only cache/export, and
+             only for the apps that are sent the link. -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.fileprovider"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/export_file_paths" />
+        </provider>
+
         <!-- WorkManager is initialised on first use with BtlbApplication's configuration and its
              worker factory (ADR 0004), so its default initialiser is removed. -->
         <provider

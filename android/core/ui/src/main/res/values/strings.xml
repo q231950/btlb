@@ -41,4 +41,11 @@
     <string name="avatar_name_tiger">Reading Tiger</string>
     <string name="avatar_name_turtle">Reading Turtle</string>
     <string name="avatar_name_wolf">Reading Wolf</string>
+
+    <!-- Export. Packages/LibraryUI: "export menu", "export format text" and "export format ris hint" -->
+    <string name="export_menu">Export</string>
+    <string name="export_format_text">Text</string>
+    <string name="export_format_markdown" translatable="false">Markdown</string>
+    <string name="export_format_ris" translatable="false">RIS (Citavi, Zotero)</string>
+    <string name="export_format_ris_hint">Imports into Citavi and Zotero</string>
 </resources>
