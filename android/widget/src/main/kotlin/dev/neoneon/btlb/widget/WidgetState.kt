@@ -1,5 +1,6 @@
 package dev.neoneon.btlb.widget
 
+import dev.neoneon.btlb.core.model.Loan
 import dev.neoneon.btlb.core.model.SignedInAccount
 import java.time.LocalDate
 import java.time.temporal.ChronoUnit
@@ -98,7 +99,7 @@ sealed interface WidgetState {
             val loans = active.flatMap { it.account.loans }
             // The soonest due first, loans without a due date last; stable, so equal dates keep the
             // order of the accounts and their loans
-            val sorted = loans.sortedWith(compareBy(nullsLast()) { it.dueDate })
+            val sorted = loans.sortedWith(compareBy<Loan> { it.dueDate == null }.thenBy { it.dueDate })
             return Content(
                 today = today,
                 loanCount = loans.size,
