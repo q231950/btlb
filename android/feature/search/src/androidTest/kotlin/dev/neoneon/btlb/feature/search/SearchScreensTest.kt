@@ -2,6 +2,8 @@ package dev.neoneon.btlb.feature.search
 
 import android.content.Context
 import android.os.Build
+import androidx.compose.ui.test.assertIsEnabled
+import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.junit4.accessibility.enableAccessibilityChecks
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -28,6 +30,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import java.time.Instant
+import dev.neoneon.btlb.core.ui.R as UiR
 
 /**
  * The search screens with their states, with Compose's accessibility checks on Android 14 and
@@ -260,6 +263,30 @@ class SearchScreensTest {
         showDetail(SearchResultDetailUiState(result = result, isBookmarked = true))
 
         composeTestRule.onNodeWithContentDescription(string(R.string.search_remove_bookmark)).assertExists()
+    }
+
+    @Test
+    fun theExportMenuWaitsForTheDetails() {
+        showDetail(SearchResultDetailUiState(result = result, isLoading = true))
+
+        composeTestRule.onNodeWithContentDescription(string(UiR.string.export_menu)).assertIsNotEnabled()
+    }
+
+    @Test
+    fun withTheDetailsTheExportMenuOffersTextMarkdownAndRis() {
+        showDetail(
+            SearchResultDetailUiState(
+                result = result,
+                detail = TestData.searchResultDetail(),
+                libraryName = "Berlin",
+            ),
+        )
+
+        composeTestRule.onNodeWithContentDescription(string(UiR.string.export_menu)).assertIsEnabled().performClick()
+
+        composeTestRule.onNodeWithText(string(UiR.string.export_format_text)).assertExists()
+        composeTestRule.onNodeWithText(string(UiR.string.export_format_markdown)).assertExists()
+        composeTestRule.onNodeWithText(string(UiR.string.export_format_ris)).assertExists()
     }
 
     @Test
