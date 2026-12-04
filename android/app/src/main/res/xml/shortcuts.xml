@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The launcher shortcuts of long-pressing the app icon (Step 10, ADR 0017), the counterpart of iOS's
+     App Shortcuts: "Search" and "Renew Items". Each starts MainActivity with a btlb:// link, which
+     the app follows (AppLink): the Search tab, ready for a new search, and the screen where
+     renewable loans are chosen and renewed together. The target package is the application ID,
+     which can never change (ADR 0003); resources can't use ${applicationId}. -->
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:enabled="true"
+        android:icon="@drawable/ic_shortcut_search"
+        android:shortcutId="search"
+        android:shortcutLongLabel="@string/shortcut_search_long_label"
+        android:shortcutShortLabel="@string/shortcut_search_short_label">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:data="btlb://search"
+            android:targetClass="dev.neoneon.btlb.MainActivity"
+            android:targetPackage="dev.neoneon.btlb" />
+    </shortcut>
+    <shortcut
+        android:enabled="true"
+        android:icon="@drawable/ic_shortcut_renew"
+        android:shortcutId="renew"
+        android:shortcutLongLabel="@string/shortcut_renew_long_label"
+        android:shortcutShortLabel="@string/shortcut_renew_short_label">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:data="btlb://renew"
+            android:targetClass="dev.neoneon.btlb.MainActivity"
+            android:targetPackage="dev.neoneon.btlb" />
+    </shortcut>
+</shortcuts>

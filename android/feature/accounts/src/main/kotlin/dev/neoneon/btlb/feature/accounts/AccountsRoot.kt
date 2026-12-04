@@ -16,6 +16,7 @@ import dev.neoneon.btlb.feature.accounts.account.AccountsViewModel
  * @param onAddAccount opens the sign-in form, which the app navigates to
  * @param onEditAccount opens the settings of the account with the given ID
  * @param onLoanClick opens the loan with the given ID
+ * @param onRenewItems opens "Renew Items", which the hint about the launcher shortcuts offers
  * @param deletedAccountName the name of an account that was just deleted, to say so once
  */
 @Composable
@@ -24,6 +25,7 @@ fun AccountsRoot(
     onAddAccount: () -> Unit,
     onEditAccount: (accountId: Long) -> Unit,
     onLoanClick: (loanId: Long) -> Unit,
+    onRenewItems: () -> Unit,
     modifier: Modifier = Modifier,
     deletedAccountName: String? = null,
     onDeletedAccountShown: () -> Unit = {},
@@ -40,6 +42,7 @@ fun AccountsRoot(
         onAddAccount = onAddAccount,
         onEditAccount = onEditAccount,
         onLoanClick = onLoanClick,
+        onRenewItems = onRenewItems,
         onToggleBookmark = viewModel::onToggleBookmark,
         modifier = modifier,
         deletedAccountName = deletedAccountName,

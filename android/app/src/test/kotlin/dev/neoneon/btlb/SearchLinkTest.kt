@@ -43,11 +43,20 @@ class SearchLinkTest {
     }
 
     @Test
+    fun theSearchShortcutsLinkOpensTheSearchWithoutText() {
+        // btlb://search alone, and with a blank query, are links that search nothing (the iOS rule
+        // above) but still open the Search tab, which the launcher shortcut needs
+        assertEquals(SearchLink(query = null, id = 3), Intent(Intent.ACTION_VIEW, Uri.parse("btlb://search")).searchLink(id = 3))
+        assertEquals(SearchLink(query = null, id = 3), Intent(Intent.ACTION_VIEW, Uri.parse("btlb://search?query=")).searchLink(id = 3))
+    }
+
+    @Test
     fun anIntentOpensTheSearchOnlyToViewTheLink() {
         val link = Intent(Intent.ACTION_VIEW, Uri.parse("btlb://search?query=faust")).searchLink(id = 7)
 
         assertEquals(SearchLink(query = "faust", id = 7), link)
         assertNull(Intent(Intent.ACTION_MAIN, Uri.parse("btlb://search?query=faust")).searchLink())
+        assertNull(Intent(Intent.ACTION_VIEW, Uri.parse("btlb://accounts?query=faust")).searchLink())
         assertNull(Intent(Intent.ACTION_VIEW).searchLink())
     }
 }
