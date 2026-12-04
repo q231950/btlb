@@ -5,6 +5,8 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
+import dev.neoneon.btlb.core.data.BookmarkRepository
+import dev.neoneon.btlb.core.model.BookmarkDraft
 import dev.neoneon.btlb.core.model.LibraryError
 import dev.neoneon.btlb.core.model.LibraryException
 import dev.neoneon.btlb.core.model.SearchResult
@@ -13,8 +15,10 @@ import dev.neoneon.btlb.core.paper.PaperGateway
 import dev.neoneon.btlb.feature.search.SearchDependencies
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlin.coroutines.cancellation.CancellationException
 
@@ -27,17 +31,20 @@ import kotlin.coroutines.cancellation.CancellationException
  * if the result has no address to load them from
  * @property isLoading whether the details are loading
  * @property error why loading the details failed
+ * @property isBookmarked whether the result is bookmarked at its library
  */
 data class SearchResultDetailUiState(
     val result: SearchResult,
     val detail: SearchResultDetail? = null,
     val isLoading: Boolean = false,
     val error: LibraryError? = null,
+    val isBookmarked: Boolean = false,
 )
 
 /**
  * The details of a search result (ADR 0004), the counterpart of iOS's `SearchResultInfoViewModel`:
- * loads them from the library's catalogue, with the availability summed up.
+ * loads them from the library's catalogue, with the availability summed up. The result can be
+ * bookmarked with what is known of it, and the bookmark removed again (Step 7).
  *
  * @param libraryIdentifier the library the result is from
  */
@@ -45,12 +52,23 @@ class SearchResultDetailViewModel(
     private val result: SearchResult,
     private val libraryIdentifier: String,
     private val paperGateway: PaperGateway,
+    private val bookmarks: BookmarkRepository,
 ) : ViewModel() {
 
+    /** What loading the details has made of the screen; the bookmark is added to it below */
     private val _uiState = MutableStateFlow(
         SearchResultDetailUiState(result = result, isLoading = result.detailUrl != null),
     )
-    val uiState: StateFlow<SearchResultDetailUiState> = _uiState.asStateFlow()
+
+    val uiState: StateFlow<SearchResultDetailUiState> = combine(
+        _uiState,
+        bookmarks.observeIsBookmarked(libraryIdentifier, BookmarkDraft.identifierOf(result.number, result.title)),
+    ) { state, isBookmarked -> state.copy(isBookmarked = isBookmarked) }
+        .stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(stopTimeoutMillis = 5_000),
+            initialValue = _uiState.value,
+        )
 
     private var loadJob: Job? = null
 
@@ -62,6 +80,24 @@ class SearchResultDetailViewModel(
     fun onRetry() {
         if (_uiState.value.isLoading) return
         load()
+    }
+
+    /**
+     * Bookmarks the result with what is known of it, the details if they are loaded, or removes its
+     * bookmark if it has one.
+     */
+    fun onToggleBookmark() {
+        val draft = BookmarkDraft.fromSearchResult(result, libraryIdentifier, _uiState.value.detail)
+
+        viewModelScope.launch {
+            try {
+                bookmarks.toggle(draft)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                // The bookmark button shows what is stored, so it shows that nothing changed.
+            }
+        }
     }
 
     private fun load() {
@@ -96,6 +132,7 @@ class SearchResultDetailViewModel(
                     result = result,
                     libraryIdentifier = libraryIdentifier,
                     paperGateway = dependencies.paperGateway,
+                    bookmarks = dependencies.bookmarkRepository,
                 )
             }
         }

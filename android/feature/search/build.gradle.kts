@@ -22,6 +22,11 @@ android {
     buildFeatures {
         compose = true
     }
+
+    testOptions {
+        // The detail's view model bookmarks with an in-memory Room database on Robolectric (ADR 0013)
+        unitTests.isIncludeAndroidResources = true
+    }
 }
 
 dependencies {
@@ -39,10 +44,13 @@ dependencies {
     implementation(libs.coil.network.okhttp)
     debugImplementation(libs.compose.ui.tooling)
 
-    // The view models with the fake gateway and store
+    // The view models with the fake gateway and store, and an in-memory database for the bookmarks
     testImplementation(project(":core:testing"))
     testImplementation(libs.junit)
     testImplementation(libs.kotlinx.coroutines.test)
+    testImplementation(libs.robolectric)
+    testImplementation(libs.androidx.test.core)
+    testImplementation(libs.androidx.test.ext.junit)
 
     // Compose UI tests with accessibility checks, on an emulator (ADR 0013)
     androidTestImplementation(project(":core:testing"))

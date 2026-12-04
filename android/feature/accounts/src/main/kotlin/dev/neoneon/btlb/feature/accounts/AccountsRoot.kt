@@ -40,6 +40,7 @@ fun AccountsRoot(
         onAddAccount = onAddAccount,
         onEditAccount = onEditAccount,
         onLoanClick = onLoanClick,
+        onToggleBookmark = viewModel::onToggleBookmark,
         modifier = modifier,
         deletedAccountName = deletedAccountName,
         onDeletedAccountShown = onDeletedAccountShown,

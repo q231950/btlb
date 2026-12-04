@@ -23,7 +23,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -74,6 +76,7 @@ fun SearchResultDetailRoute(
         onBack = onBack,
         onRetry = viewModel::onRetry,
         modifier = modifier,
+        onToggleBookmark = viewModel::onToggleBookmark,
     )
 }
 
@@ -88,7 +91,10 @@ fun SearchResultDetailScreen(
     onBack: () -> Unit,
     onRetry: () -> Unit,
     modifier: Modifier = Modifier,
+    onToggleBookmark: () -> Unit = {},
 ) {
+    val haptic = LocalHapticFeedback.current
+
     Scaffold(
         modifier = modifier,
         topBar = {
@@ -99,6 +105,26 @@ fun SearchResultDetailScreen(
                         Icon(
                             painter = painterResource(UiR.drawable.ic_arrow_back),
                             contentDescription = stringResource(UiR.string.back),
+                        )
+                    }
+                },
+                actions = {
+                    // The label says what the button does now, as a toggle's state changes
+                    IconButton(
+                        onClick = {
+                            haptic.performHapticFeedback(
+                                if (state.isBookmarked) HapticFeedbackType.ToggleOff else HapticFeedbackType.ToggleOn,
+                            )
+                            onToggleBookmark()
+                        },
+                    ) {
+                        Icon(
+                            painter = painterResource(
+                                if (state.isBookmarked) UiR.drawable.ic_bookmark else UiR.drawable.ic_bookmark_border,
+                            ),
+                            contentDescription = stringResource(
+                                if (state.isBookmarked) R.string.search_remove_bookmark else R.string.search_add_bookmark,
+                            ),
                         )
                     }
                 },

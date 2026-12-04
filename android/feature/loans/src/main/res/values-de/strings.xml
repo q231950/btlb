@@ -33,4 +33,8 @@
     <string name="renewal_failed_library_unavailable">Bitte versuche es später erneut</string>
     <string name="renewal_failed_no_network">Bitte überprüfe deine Verbindung und versuche es noch einmal.</string>
     <string name="renewal_failed_unknown">Da ist etwas schief gelaufen.</string>
+
+    <string name="loan_add_bookmark">Lesezeichen hinzufügen</string>
+    <string name="loan_remove_bookmark">Lesezeichen entfernen</string>
+    <string name="loan_bookmarked">Mit Lesezeichen</string>
 </resources>

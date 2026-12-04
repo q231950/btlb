@@ -22,8 +22,8 @@ android {
         targetSdk = libs.versions.android.targetSdk.get().toInt()
         // Raised for every build that goes to testers; versionName is the milestone's version with
         // a testing suffix (ADR 0015)
-        versionCode = 6
-        versionName = "1.1.0-beta.1"
+        versionCode = 7
+        versionName = "1.1.0-beta.2"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
@@ -69,6 +69,7 @@ dependencies {
     implementation(project(":core:paper"))
     implementation(project(":core:ui"))
     implementation(project(":feature:accounts"))
+    implementation(project(":feature:bookmarks"))
     implementation(project(":feature:loans"))
     implementation(project(":feature:more"))
     implementation(project(":feature:search"))

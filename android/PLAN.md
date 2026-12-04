@@ -181,7 +181,7 @@ A milestone goes to production when all its steps are done and:
 | 4 | 1 | Several accounts | done, awaiting build and testing (#74, with #79 merged into it) |
 | 5 | 1 | Reminders, background refresh and the More tab | done, awaiting build and testing (#74, with #80 and #81 merged into it) |
 | 6 | 2 | Catalogue search | done, awaiting build and testing (stacked PR, Milestone 2) |
-| 7 | 2 | Bookmarks | not started |
+| 7 | 2 | Bookmarks | done, awaiting build and testing (stacked PR, Milestone 2) |
 | 8 | 2 | Export | not started |
 | 9 | 3 | Home screen widgets | not started |
 | 10 | 3 | Launcher shortcuts and renewing several loans | not started |
@@ -318,7 +318,9 @@ A milestone goes to production when all its steps are done and:
 
 **Implementation:** `bookmark` and `bookmark_info` tables (the fields of Core Data `EDItem` and `InfoPair` that are used: title, author, barcode, ISBN, shelf mark, image URL, library, created date, info pairs); `feature/bookmarks`; bookmark toggles in loans and search.
 
-**Tests:** repository tests (add, remove, toggle from loan and result, filter), Compose tests of list, filter, swipe delete, detail delete, migration test.
+**As built:** database version 5 with a migration from version 4: a `bookmark` table and a `bookmark_info` table (a label and value per row, in the library's order, removed with their bookmark). Bookmarks belong to no account and no loan, since loans get new IDs with every update; they keep what was known when they were saved, and an item is bookmarked once per library: `(library_identifier, identifier)` is unique, the identifier being a loan's barcode or a search result's number, as on iOS (an item without a number is identified by its title, where iOS compares empty identifiers with each other). Besides iOS's fields a bookmark has a `source` (loan or search result, iOS's `BookmarkType`, which iOS derives from the loan link) and, unlike iOS, the author of loans and search results, so they can be found by it. The list sorts by author, then title, ignoring case, bookmarks without an author first, and filters as iOS does (every word of the filter in the title, author or shelf mark, ignoring case). Bookmarks is the third destination of the navigation bar, after Search. A bookmark opens its saved details (cover, title and author, library, what the library said, then shelf mark, barcode and ISBN where not among that); it is removed after a confirmation from the detail, by swiping its row from the end (the row stays until confirmed) or, for TalkBack, with "Delete Bookmark" as an action of the row. Loans are bookmarked from the toggle in their detail and from their row in the list of accounts (a bookmark button; TalkBack gets "Add bookmark" or "Remove bookmark" as an action of the row, which it reads as one item, and hears "Bookmarked"); search results from their detail, with the catalogue's entries if they were loaded. The toggles give a haptic (`ToggleOn`, `ToggleOff`). Search result rows have no bookmark button: a bookmark made before the details load would lack them. A bookmark made from a loan before an update is still found after it, as it is looked up by barcode.
+
+**Tests:** repository tests with an in-memory Room database (add, once per library, toggle, remove with its information, order, keys, outliving the account); `BookmarkFilter`, drafts and order as pure unit tests; view model tests of the loan detail, the list of accounts, the search result detail, the bookmark list and its detail; Compose tests of the loan row's action, the loan and result toggles; the migration test from version 4 (instrumented). Compose tests of the bookmark screens (list, filter, swipe, detail) are in `BookmarksScreensTest`.
 
 **Done when:** the common criteria hold.
 

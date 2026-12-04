@@ -252,6 +252,12 @@ class AccountRepository(
     fun observeLoan(id: Long): Flow<Loan?> = accountDao.observeLoan(id).map { it?.toModel() }
 
     /**
+     * The identifier of the library of the account the loan with the given ID is on, `null` while
+     * there is no such loan, for example to bookmark the loan with its library
+     */
+    suspend fun libraryIdentifierOfLoan(loanId: Long): String? = accountDao.libraryIdentifierOfLoan(loanId)
+
+    /**
      * Renews the loan with the given ID at its account's library with the stored credentials, and
      * stores the new due date, renewal count and renewability in that loan only; everything else
      * about the loan, and every other loan, stays as it was. A due date the library sent but that

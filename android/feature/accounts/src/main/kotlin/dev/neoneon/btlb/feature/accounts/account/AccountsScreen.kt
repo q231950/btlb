@@ -50,6 +50,8 @@ import androidx.compose.ui.unit.dp
 import dev.neoneon.btlb.core.model.Account
 import dev.neoneon.btlb.core.model.Avatar
 import dev.neoneon.btlb.core.model.Balance
+import dev.neoneon.btlb.core.model.BookmarkDraft
+import dev.neoneon.btlb.core.model.BookmarkKey
 import dev.neoneon.btlb.core.model.Charge
 import dev.neoneon.btlb.core.model.Euros
 import dev.neoneon.btlb.core.model.Loan
@@ -77,6 +79,7 @@ private val HEADER_AVATAR_SIZE = 48.dp
  * accounts. How it went is shown in a snackbar, which TalkBack reads; the accounts that failed are
  * listed in a dialog instead.
  *
+ * @param onToggleBookmark bookmarks a loan from its row or removes its bookmark
  * @param deletedAccountName the name of an account that was just deleted, to say so once
  */
 @Composable
@@ -92,6 +95,7 @@ fun AccountsScreen(
     modifier: Modifier = Modifier,
     deletedAccountName: String? = null,
     onDeletedAccountShown: () -> Unit = {},
+    onToggleBookmark: (accountId: Long, loanId: Long) -> Unit = { _, _ -> },
 ) {
     val snackbarHostState = remember { SnackbarHostState() }
     val accounts = state as? AccountsUiState.Accounts
@@ -149,6 +153,7 @@ fun AccountsScreen(
                     onActivate = onActivate,
                     onEditAccount = onEditAccount,
                     onLoanClick = onLoanClick,
+                    onToggleBookmark = onToggleBookmark,
                     modifier = Modifier.fillMaxSize(),
                 )
             }
@@ -210,11 +215,19 @@ private fun AccountList(
     onActivate: (accountId: Long) -> Unit,
     onEditAccount: (accountId: Long) -> Unit,
     onLoanClick: (loanId: Long) -> Unit,
+    onToggleBookmark: (accountId: Long, loanId: Long) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     LazyColumn(modifier = modifier.testTag(ACCOUNT_LIST_TEST_TAG)) {
         state.active.forEach { item ->
-            activeAccount(item, today = state.today, onEditAccount, onLoanClick)
+            activeAccount(
+                item,
+                today = state.today,
+                bookmarked = state.bookmarked,
+                onEditAccount = onEditAccount,
+                onLoanClick = onLoanClick,
+                onToggleBookmark = onToggleBookmark,
+            )
         }
         state.inactive.forEach { item ->
             inactiveAccount(item, state.activations[item.account.id], onActivate, onEditAccount)
@@ -226,8 +239,10 @@ private fun AccountList(
 private fun LazyListScope.activeAccount(
     item: AccountItem,
     today: LocalDate,
+    bookmarked: Set<BookmarkKey>,
     onEditAccount: (accountId: Long) -> Unit,
     onLoanClick: (loanId: Long) -> Unit,
+    onToggleBookmark: (accountId: Long, loanId: Long) -> Unit,
 ) {
     val account = item.account
     val loans = account.account.loans
@@ -244,7 +259,16 @@ private fun LazyListScope.activeAccount(
         }
     }
     itemsIndexed(loans, key = { _, loan -> "loan-${loan.id}" }) { index, loan ->
-        LoanRow(loan = loan, today = today, onClick = { onLoanClick(loan.id) })
+        LoanRow(
+            loan = loan,
+            today = today,
+            onClick = { onLoanClick(loan.id) },
+            isBookmarked = BookmarkKey(
+                libraryIdentifier = account.libraryIdentifier,
+                identifier = BookmarkDraft.identifierOf(loan.barcode, loan.title),
+            ) in bookmarked,
+            onToggleBookmark = { onToggleBookmark(account.id, loan.id) },
+        )
         if (index < loans.lastIndex) {
             HorizontalDivider()
         }
