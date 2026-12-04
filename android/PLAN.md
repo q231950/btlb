@@ -182,7 +182,7 @@ A milestone goes to production when all its steps are done and:
 | 5 | 1 | Reminders, background refresh and the More tab | done, awaiting build and testing (#74, with #80 and #81 merged into it) |
 | 6 | 2 | Catalogue search | done, awaiting build and testing (stacked PR, Milestone 2) |
 | 7 | 2 | Bookmarks | done, awaiting build and testing (stacked PR, Milestone 2) |
-| 8 | 2 | Export | not started |
+| 8 | 2 | Export | done, awaiting build and testing (stacked PR, Milestone 2) |
 | 9 | 3 | Home screen widgets | not started |
 | 10 | 3 | Launcher shortcuts and renewing several loans | not started |
 | 11 | 4 | AI recommender | not started |
@@ -330,7 +330,9 @@ A milestone goes to production when all its steps are done and:
 
 **Implementation:** Kotlin ports of `BibliographicRecord`, `BibliographicRecordMapper`, `BibliographyFormatter` and `RISWriter` in `core/model` (ADR 0016), files in the cache directory shared through a `FileProvider`, MIME `application/x-research-info-systems` for RIS, the file name cleaning of `RISDocument`.
 
-**Tests:** the iOS test cases of `RISWriterTests`, `BibliographicRecordMapperTests`, `BibliographyFormatterTests` and the file name tests, ported with the same expected output, so both apps write the same files; manual import into Zotero and Citavi.
+**As built:** `BibliographicRecord`, `BibliographicRecordMapper`, `BibliographyFormatter`, `RisWriter` and `RisDocument` (file name and writing the file) are in `core/model`, ported rule by rule, with the iOS tests ported case by case. `Bookmark.toBibliographicRecord(libraryName)` and `SearchResultDetail.toBibliographicRecord(result, libraryName)` do what iOS's `Bookmark.bibliographicRecord` and `SearchResultInfoViewModel.bibliographicRecord` do (the bookmark also passes its author, ISBN and shelf mark as fallbacks, as iOS does; a search result passes its title and number). In `core/ui`, `BibliographyExporter` shares through Android's share sheet: text and Markdown as plain text (`text/plain`, as iOS shares Markdown as a plain string), RIS as a file below `cache/export` shared through a `FileProvider` (authority `<application ID>.fileprovider`, declared in the app's manifest with `export_file_paths.xml`, which makes only that folder reachable), MIME type `application/x-research-info-systems`, in a folder of its own per share so the file keeps its cleaned name; folders older than a day are removed at the next RIS share. `ExportMenu` is the share button of the top app bar with Text, Markdown and "RIS (Citavi, Zotero)" ("Imports into Citavi and Zotero" is read by TalkBack as its hint, iOS's accessibility hint). The menu is in the bookmark detail, in the bookmark list (the bookmarks the filter leaves, disabled when none) and in the search result detail, where it waits for the details, as on iOS, because the catalogue's entries are what the record is made of. iOS's RTF representation of the text share is not ported: Android's share sheet takes the plain text.
+
+**Tests:** the iOS test cases of `RISWriterTests`, `BibliographicRecordMapperTests`, `BibliographyFormatterTests` and the file name tests, ported with the same expected output, so both apps write the same files; the share intents and the file they point at (Robolectric, with its own URI instead of the FileProvider's); Compose tests that the menu is where it should be, disabled when it should be, and offers the three formats; manual import into Zotero and Citavi.
 
 **Done when:** the common criteria hold and a RIS file shared from the Android app was imported into Zotero.
 

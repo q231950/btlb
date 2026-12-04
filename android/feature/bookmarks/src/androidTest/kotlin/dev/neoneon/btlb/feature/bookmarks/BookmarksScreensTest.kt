@@ -4,6 +4,8 @@ import android.content.Context
 import android.os.Build
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.assertIsEnabled
+import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.junit4.accessibility.enableAccessibilityChecks
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
@@ -210,6 +212,31 @@ class BookmarksScreensTest {
         assertEquals(1, events.confirmed)
     }
 
+    @Test
+    fun theListExportsTheBookmarksItShows() {
+        showList(listState())
+
+        composeTestRule.onNodeWithContentDescription(string(UiR.string.export_menu)).assertIsEnabled().performClick()
+
+        composeTestRule.onNodeWithText(string(UiR.string.export_format_text)).assertExists()
+        composeTestRule.onNodeWithText(string(UiR.string.export_format_markdown)).assertExists()
+        composeTestRule.onNodeWithText(string(UiR.string.export_format_ris)).assertExists()
+    }
+
+    @Test
+    fun aFilterThatMatchesNothingLeavesNothingToExport() {
+        showList(listState(bookmarks = emptyList(), hasBookmarks = true, query = "zzzz"))
+
+        composeTestRule.onNodeWithContentDescription(string(UiR.string.export_menu)).assertIsNotEnabled()
+    }
+
+    @Test
+    fun withoutBookmarksThereIsNoExportMenu() {
+        showList(listState(bookmarks = emptyList()))
+
+        composeTestRule.onNodeWithContentDescription(string(UiR.string.export_menu)).assertDoesNotExist()
+    }
+
     // The detail
 
     private class DetailEvents {
@@ -250,6 +277,15 @@ class BookmarksScreensTest {
         // The shelf mark is among what the library said, so it isn't shown twice
         composeTestRule.onAllNodesWithText("DE 5 FON").assertCountEquals(1)
         composeTestRule.onNodeWithText("M1").assertExists()
+    }
+
+    @Test
+    fun theDetailExportsTheBookmark() {
+        showDetail(BookmarkDetailUiState.Loaded(bookmark = effi, libraryName = "Berlin"))
+
+        composeTestRule.onNodeWithContentDescription(string(UiR.string.export_menu)).performClick()
+
+        composeTestRule.onNodeWithText(string(UiR.string.export_format_ris)).assertExists()
     }
 
     @Test

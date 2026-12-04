@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- What the FileProvider may share: the RIS files of bibliographies, which BibliographyExporter
+     writes below cache/export (Step 8). Nothing else of BTLB's files is reachable. -->
+<paths xmlns:android="http://schemas.android.com/apk/res/android">
+    <cache-path
+        android:name="export"
+        android:path="export/" />
+</paths>

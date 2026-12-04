@@ -129,6 +129,15 @@ class SearchResultDetailViewModelTest {
         assertEquals(LibraryError.NotSupported, state.error)
     }
 
+    @Test
+    fun theStateKnowsTheNameOfTheLibraryToNameTheCatalogueInAnExport() = runTest {
+        gateway.addSearchResultDetail("BERLIN", result.detailUrl!!, TestData.searchResultDetail())
+
+        val state = viewModel().uiState.first { it.detail != null && it.libraryName != null }
+
+        assertEquals("Berlin", state.libraryName)
+    }
+
     // Bookmarks
 
     @Test

@@ -28,4 +28,8 @@
     <string name="avatar_name_tiger">Lesetiger</string>
     <string name="avatar_name_turtle">Hildi Leseschildi</string>
     <string name="avatar_name_wolf">Lesewolf</string>
+
+    <string name="export_menu">Exportieren</string>
+    <string name="export_format_text">Text</string>
+    <string name="export_format_ris_hint">Importierbar in Citavi und Zotero</string>
 </resources>

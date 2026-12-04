@@ -21,6 +21,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
@@ -46,6 +47,8 @@ import dev.neoneon.btlb.core.model.AvailabilityStatus
 import dev.neoneon.btlb.core.model.CatalogEntry
 import dev.neoneon.btlb.core.model.SearchResult
 import dev.neoneon.btlb.core.model.SearchResultDetail
+import dev.neoneon.btlb.core.model.toBibliographicRecord
+import dev.neoneon.btlb.core.ui.export.ExportMenu
 import dev.neoneon.btlb.core.ui.theme.BtlbTheme
 import dev.neoneon.btlb.feature.search.R
 import dev.neoneon.btlb.feature.search.SearchDependencies
@@ -83,7 +86,8 @@ fun SearchResultDetailRoute(
 /**
  * A search result with all the catalogue knows about it, the counterpart of iOS's
  * `SearchResultDetailView`: the cover, title and author from the list at once, then the
- * catalogue's entries and where the item is available.
+ * catalogue's entries and where the item is available. The top bar bookmarks the result and, once
+ * the details are loaded, exports it (Text, Markdown, RIS).
  */
 @Composable
 fun SearchResultDetailScreen(
@@ -109,6 +113,11 @@ fun SearchResultDetailScreen(
                     }
                 },
                 actions = {
+                    // Without the catalogue's entries there is little to export, as on iOS
+                    val records = remember(state.detail, state.result, state.libraryName) {
+                        listOfNotNull(state.detail?.toBibliographicRecord(state.result, state.libraryName))
+                    }
+                    ExportMenu(name = state.result.title, records = records)
                     // The label says what the button does now, as a toggle's state changes
                     IconButton(
                         onClick = {
