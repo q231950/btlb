@@ -1,5 +1,86 @@
 ## Changelog
 
+### 2.32.0
+
+• This release is mostly dedicated to accessibility
+• VoiceOver: every loan says whether it is overdue, due today or due in a few days
+• VoiceOver announces when your accounts have been updated and whether a renewal worked
+• A renewal that fails no longer keeps the renew button spinning
+• Sign-in messages scroll and stay readable at large text sizes
+• The export now creates RIS files instead of Zotero files, which import in Citavi, Zotero and other reference managers
+
+#### What's new (English)
+
+This release is mostly dedicated to accessibility, so that everyone at the Staatsbibliotheken in Hamburg and Berlin, and at so many other libraries in the GBV (Gemeinsamer Bibliotheksverbund), can use BTLB with joy and confidence.
+
+BTLB works better with VoiceOver: every loan tells you whether it is overdue, due today or due in a few days. After you refresh, VoiceOver tells you that your accounts are up to date and how many loans are due soon, and it announces whether a renewal worked.
+
+Renewing is more reliable, too: if a renewal fails, the renew button stops spinning and you can simply try again. Sign-in messages now scroll, so they stay readable at large text sizes.
+
+The export of your bookmarks and search results now creates RIS files. They import into Citavi, Zotero and other reference managers on your Mac (in Zotero via File > Import).
+
+Thanks for using BTLB, and good luck with your studies!
+
+#### Neu in dieser Version (Deutsch)
+
+Diese Version widmet sich vor allem der Barrierefreiheit, damit alle an den Staatsbibliotheken in Hamburg und Berlin und an so vielen weiteren Bibliotheken im GBV (Gemeinsamer Bibliotheksverbund) BTLB mit Freude und Zuversicht nutzen können.
+
+BTLB funktioniert jetzt besser mit VoiceOver: Jede Ausleihe sagt dir, ob sie überfällig ist, heute fällig wird oder in einigen Tagen. Nach dem Aktualisieren sagt dir VoiceOver, dass deine Konten auf dem neuesten Stand sind und wie viele Ausleihen bald fällig werden, und es kündigt an, ob eine Verlängerung geklappt hat.
+
+Auch das Verlängern ist zuverlässiger: Schlägt eine Verlängerung fehl, hört der Verlängern-Button auf sich zu drehen und du kannst es einfach noch einmal versuchen. Meldungen bei der Anmeldung lassen sich jetzt scrollen und bleiben so bei großen Schriftgrößen gut lesbar.
+
+Der Export deiner Lesezeichen und Suchergebnisse erstellt jetzt RIS-Dateien. Du importierst sie auf deinem Mac in Citavi, Zotero und andere Literaturverwaltungen (in Zotero über Datei > Importieren).
+
+Danke, dass du BTLB nutzt, und viel Erfolg im Studium!
+
+#### Novedades (Español)
+
+Esta versión está dedicada sobre todo a la accesibilidad, para que todas las personas de las Staatsbibliotheken de Hamburgo y Berlín, y de muchas otras bibliotecas del GBV (Gemeinsamer Bibliotheksverbund), puedan usar BTLB con alegría y confianza.
+
+BTLB funciona mejor con VoiceOver: cada préstamo te dice si está vencido, vence hoy o vence dentro de unos días. Después de actualizar, VoiceOver te indica que tus cuentas están al día y cuántos préstamos vencen pronto, y anuncia si una renovación ha funcionado.
+
+Renovar también es más fiable: si una renovación falla, el botón de renovar deja de girar y puedes volver a intentarlo. Los mensajes al iniciar sesión ahora se pueden desplazar, así que se leen bien con tamaños de texto grandes.
+
+La exportación de tus marcadores y resultados de búsqueda ahora crea archivos RIS. Se importan en tu Mac en Citavi, Zotero y otros gestores de referencias (en Zotero con Archivo > Importar).
+
+¡Gracias por usar BTLB y mucha suerte con tus estudios!
+
+#### Nouveautés (Français)
+
+Cette version est surtout consacrée à l'accessibilité, afin que toutes et tous, dans les Staatsbibliotheken de Hambourg et de Berlin comme dans tant d'autres bibliothèques du GBV (Gemeinsamer Bibliotheksverbund), puissent utiliser BTLB avec plaisir et en toute confiance.
+
+BTLB fonctionne mieux avec VoiceOver : chaque prêt indique s'il est en retard, à rendre aujourd'hui ou à rendre dans quelques jours. Après l'actualisation, VoiceOver vous indique que vos comptes sont à jour et combien de prêts arrivent bientôt à échéance, et il annonce si une prolongation a réussi.
+
+La prolongation est aussi plus fiable : si elle échoue, le bouton de prolongation cesse de tourner et vous pouvez simplement réessayer. Les messages de connexion défilent désormais et restent lisibles avec de grandes tailles de texte.
+
+L'export de vos signets et de vos résultats de recherche crée désormais des fichiers RIS. Ils s'importent sur votre Mac dans Citavi, Zotero et d'autres logiciels de gestion bibliographique (dans Zotero via Fichier > Importer).
+
+Merci d'utiliser BTLB, et bonne réussite dans vos études !
+
+#### Yenilikler (Türkçe)
+
+Bu sürüm ağırlıklı olarak erişilebilirliğe adanmıştır; böylece Hamburg ve Berlin Staatsbibliotheken'indeki ve GBV'deki (Gemeinsamer Bibliotheksverbund) pek çok başka kütüphanedeki herkes BTLB'yi keyifle ve güvenle kullanabilir.
+
+BTLB artık VoiceOver ile daha iyi çalışıyor: Her ödünç, gecikmiş mi, bugün mü yoksa birkaç gün içinde mi teslim edileceğini söylüyor. Yeniledikten sonra VoiceOver hesaplarınızın güncel olduğunu ve kaç ödüncün yakında teslim edileceğini bildiriyor, ayrıca bir uzatmanın başarılı olup olmadığını duyuruyor.
+
+Uzatma da daha güvenilir: Bir uzatma başarısız olursa uzat düğmesi dönmeyi bırakır ve yeniden deneyebilirsiniz. Giriş mesajları artık kaydırılabiliyor, bu yüzden büyük metin boyutlarında da rahat okunuyor.
+
+Yer işaretlerinizin ve arama sonuçlarınızın dışa aktarımı artık RIS dosyaları oluşturuyor. Bunlar Mac'inizde Citavi, Zotero ve diğer kaynak yöneticilerine aktarılabilir (Zotero'da Dosya > İçe Aktar ile).
+
+BTLB'yi kullandığınız için teşekkürler, derslerinizde başarılar!
+
+#### Що нового (Українська)
+
+Цей випуск здебільшого присвячений доступності, щоб усі в Staatsbibliotheken Гамбурга та Берліна й у багатьох інших бібліотеках GBV (Gemeinsamer Bibliotheksverbund) могли користуватися BTLB із задоволенням і впевнено.
+
+BTLB краще працює з VoiceOver: кожна позика повідомляє, чи вона прострочена, чи термін спливає сьогодні, чи через кілька днів. Після оновлення VoiceOver повідомляє, що ваші облікові записи актуальні та скільки позик незабаром потрібно повернути, а також оголошує, чи вдалося продовження.
+
+Продовження також стало надійнішим: якщо продовження не вдається, кнопка продовження перестає крутитися, і ви можете просто спробувати ще раз. Повідомлення під час входу тепер прокручуються, тож залишаються читабельними за великого розміру тексту.
+
+Експорт закладок і результатів пошуку тепер створює файли RIS. Їх можна імпортувати на вашому Mac в Citavi, Zotero та інші менеджери бібліографії (у Zotero через Файл > Імпорт).
+
+Дякуємо, що користуєтеся BTLB, і успіхів у навчанні!
+
 ### 2.31.0
 
 • Export a bookmark, all bookmarks or a search result: choose text, Markdown or RIS, then share it. The RIS file imports in Citavi, Zotero and other reference managers on your Mac

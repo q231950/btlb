@@ -9,15 +9,15 @@ MAHNGEBÜHREN IM BLICK
 Mit dem Widget hast du das nächste Rückgabedatum direkt auf dem Homescreen. Lass dich erinnern, wann immer es für dich passt, und verlängere deine Ausleihen direkt aus der Mitteilung heraus. Oder du sagst einfach „Hey Siri, verlängere Bücher mit |bɪtlɪb|“ – fertig. Und natürlich klappt das Verlängern auch in der App mit nur einem Tap.
 
 RECHERCHE LEICHT GEMACHT
-Durchsuche den Katalog in Sekunden und speichere Ausleihen und Suchergebnisse als Lesezeichen. So bleibt deine Literaturliste für die nächste Lernsession immer griffbereit. Dein Suchverlauf wird übrigens auf all deinen Geräten synchronisiert – vom iPhone in der Bib bis zum iPad am Schreibtisch.
+Durchsuche den Katalog in Sekunden und speichere Ausleihen und Suchergebnisse als Lesezeichen. So bleibt deine Literaturliste für die nächste Lernsession immer griffbereit. Dein Suchverlauf wird übrigens auf all deinen Geräten synchronisiert – vom iPhone in der Bib bis zum iPad am Schreibtisch. Exportiere Lesezeichen und Suchergebnisse als Text, Markdown oder RIS und importiere sie in Citavi, Zotero und andere Literaturverwaltungen.
 
 FÜR ALLE GEMACHT
-BTLB ist bewusst schlicht und klar gestaltet, damit du dich aufs Wesentliche konzentrieren kannst. Barrierefreiheit liegt uns am Herzen: Dynamische Schriftgrößen, Hell- und Dunkelmodus und die Bedienungshilfen von iOS werden unterstützt, damit sich wirklich alle in der App wohlfühlen.
+BTLB ist bewusst schlicht und klar gestaltet, damit du dich aufs Wesentliche konzentrieren kannst. Barrierefreiheit liegt uns am Herzen: Dynamische Schriftgrößen, Hell- und Dunkelmodus und die Bedienungshilfen von iOS werden unterstützt. VoiceOver sagt dir, wie bald jede Ausleihe fällig ist und ob eine Verlängerung geklappt hat, damit sich wirklich alle in der App wohlfühlen.
 
 DEINE DATEN BLEIBEN DEINE
 Kein Tracking, keine Nutzungsdaten. Deine Zugangsdaten bleiben sicher in deinem Schlüsselbund – und nirgendwo sonst.
 
-Die Staatsbibliothek zu Berlin unterstützt sowohl die Kontosynchronisation als auch die Suche. Für die weiteren Bibliotheken im GBV ist aktuell die Suche verfügbar – die Kontosynchronisation ist nicht für alle Bibliotheken implementiert.
+Anmelden und Suchen funktioniert bei der Staatsbibliothek zu Berlin und bei vielen weiteren Bibliotheken im GBV – die Kontosynchronisation ist noch nicht für alle Bibliotheken verfügbar.
 
 Schön, dass du da bist! Viel Erfolg im Studium und viel Freude beim Lesen mit BTLB | bɪtlɪb |!
 

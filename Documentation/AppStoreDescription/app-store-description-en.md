@@ -9,15 +9,15 @@ KEEP AN EYE ON LATE FEES
 The widget puts your next due date right on your Home Screen. Get reminders whenever it suits you and renew your loans straight from the notification. Or just say "Renew with |bɪtlɪb|" to Siri – done. And of course, renewing in the app takes just a single tap.
 
 RESEARCH MADE EASY
-Search the catalogue in seconds and bookmark loans and search results, so your reading list is ready for your next study session. Your search history syncs across all your devices – from your iPhone in the library to your iPad at your desk.
+Search the catalogue in seconds and bookmark loans and search results, so your reading list is ready for your next study session. Your search history syncs across all your devices – from your iPhone in the library to your iPad at your desk. Export bookmarks and search results as text, Markdown or RIS and import them into Citavi, Zotero and other reference managers.
 
 MADE FOR EVERYONE
-BTLB is designed to be clean and simple, so you can focus on what matters. Accessibility is close to our heart: Dynamic Type, Light and Dark Mode and iOS accessibility features are supported, so everyone can feel at home in the app.
+BTLB is designed to be clean and simple, so you can focus on what matters. Accessibility is close to our heart: Dynamic Type, Light and Dark Mode and iOS accessibility features are supported. VoiceOver tells you how soon each loan is due and whether a renewal worked, so everyone can feel at home in the app.
 
 YOUR DATA STAYS YOURS
 No tracking, no usage data. Your login details stay safely in your keychain – and nowhere else.
 
-The Staatsbibliothek zu Berlin supports both account sync and search. For the other libraries in the GBV, search is available right now – account sync isn't implemented for every library.
+Signing in and searching work at the Staatsbibliothek zu Berlin and at many other libraries in the GBV – account sync isn't available for every library yet.
 
 So glad to have you here! Good luck with your studies and happy reading with BTLB | bɪtlɪb |!
 

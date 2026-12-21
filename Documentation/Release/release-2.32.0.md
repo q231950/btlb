@@ -1,16 +1,12 @@
 # BTLB 2.32.0 – Release and App Review information
 
 First draft. Everything needed to submit BTLB 2.32.0 to App Store Connect and App Review, in one place.
-Facts come from `origin/main` (`267d564`). Anything that couldn't be checked in the repository is
+Facts come from `origin/main` (`ccc1356`). Anything that couldn't be checked in the repository is
 marked **Assumption**, **Check** or **TODO**.
 
 > **Assumption:** 2.31.0 has been built from tag `v2.31.0rc1` (`9abc9d1`, 29 Nov 2026). There is no
 > `v2.31.0` tag. Whether 2.31.0 was released to the App Store could not be checked here.
 > **TODO:** confirm in App Store Connect.
-
-> **TODO:** RIS export (PR #49, branch `citavi-export-plan`) is planned for this version but is
-> **not yet merged**. It replaces the Zotero export and also edits `release-2.31.0.md`. Once it is
-> merged, add it to sections 1 and 2 and to the changelog.
 
 ---
 
@@ -31,33 +27,38 @@ after archiving, and tag the release (e.g. `v2.32.0`).
 
 ### What's in the release (since `v2.31.0rc1`)
 
-Only one commit is on `main` after `v2.31.0rc1`:
+Facts from `origin/main` (`ccc1356`, 3 Dec 2026).
 
 | Change | PR | User-facing? |
 |---|---|---|
-| `Documentation/Accessibility-plan.md`: plan for accessibility work | #53 | No, docs only |
+| Export creates RIS files (Citavi, Zotero, other reference managers) instead of Zotero files | #49 | Yes |
+| Accounts tab accessibility: due status of every loan, VoiceOver announcements for refresh and renewal results, failed renewal stops spinning, scrollable sign-in sheets | #54 | Yes |
+| Fix renewal success count (used for the app review prompt) | #62 | Hardly |
+| Accessibility plan, version bump to 2.32.0, Android plan and Android app in `android/` | #53, #61, #72-#74 | No |
 
-So at the moment there is **no user-facing change** on `main` in 2.32.0 beyond the version number.
-The accessibility fixes are on other branches and are not described here until they are on `main`.
-`Changelog.md` has no 2.32.0 section yet for the same reason.
+The Android work doesn't touch the iOS app.
 
-**TODO:** list the user-facing changes once they are merged (RIS export, #49; accessibility work).
+> **Check:** #49 also changed the 2.31.0 texts (Zotero became RIS). If 2.31.0 was released with the
+> Zotero wording, those texts are history; the 2.32.0 texts below say what changed.
 
 ---
 
 ## 2. App Store "What's New" texts
 
-**TODO:** write the texts (en, de, es, fr, tr, uk) once the user-facing changes are known, and add
-the same bullets and texts to `Changelog.md` under `### 2.32.0`. Follow the format of
-`release-2.31.0.md` section 2. The Spanish, French, Turkish and Ukrainian texts need a check by a
-native speaker.
+The texts for en, de, es, fr, tr and uk are in `Changelog.md` under `### 2.32.0`, to be pasted
+verbatim. They open with a lead sentence: this release is mostly dedicated to accessibility, for everyone
+at the Staatsbibliotheken in Hamburg and Berlin and many other GBV libraries. All are far below the 4000-character limit. The App Store description
+(`Documentation/AppStoreDescription/`, en and de) was updated to match: export, VoiceOver and the
+libraries where signing in works.
+
+> **The Spanish, French, Turkish and Ukrainian texts need a check by a native speaker.**
 
 ---
 
 ## 3. App Review information
 
 - Sign-in: demo account `demo` / `demo`, unchanged from 2.31.0 (see `release-2.31.0.md` section 3).
-- **TODO:** review notes for the new features.
+- Review notes: the new features are accessibility changes without new screens; the 2.31.0 notes for the export (RIS) still apply.
 
 ## 4. Privacy and the App Privacy questionnaire
 
@@ -73,12 +74,12 @@ No change known so far. **TODO:** re-check once the 2.32.0 features are merged (
 
 ## 6. Pre-submission checklist
 
-- [ ] Merge the planned features (RIS export, #49; others) into `main`
+- [x] Features merged into `main` (RIS export #49, accessibility #54)
 - [ ] Archive 2.32.0 with Xcode Cloud from `main`; check the version is 2.32.0 and note the build number
 - [ ] Tag the release (e.g. `v2.32.0`)
 - [ ] TODO: test checklist and results (TestFlight on a real iOS 26 device)
-- [ ] TODO: native-speaker check of es / fr / tr / uk What's New texts
-- [ ] TODO: paste What's New for every language in App Store Connect
+- [ ] Native-speaker check of es / fr / tr / uk What's New texts
+- [ ] Paste What's New for every language in App Store Connect
 - [ ] TODO: App Review Information and review notes
 - [ ] TODO: App Privacy answers and privacy policy URL still match
 
