@@ -46,7 +46,8 @@ The Android work doesn't touch the iOS app.
 ## 2. App Store "What's New" texts
 
 The texts for en, de, es, fr, tr and uk are in `Changelog.md` under `### 2.32.0`, to be pasted
-verbatim. All are far below the 4000-character limit. The App Store description
+verbatim. They open with a lead sentence: this release is mostly dedicated to accessibility, for everyone
+at the Staatsbibliotheken in Hamburg and Berlin and many other GBV libraries. All are far below the 4000-character limit. The App Store description
 (`Documentation/AppStoreDescription/`, en and de) was updated to match: export, VoiceOver and the
 libraries where signing in works.
 
