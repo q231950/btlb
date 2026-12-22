@@ -1,6 +1,7 @@
 package dev.neoneon.btlb.feature.accounts
 
 import dev.neoneon.btlb.core.data.AccountRepository
+import dev.neoneon.btlb.core.data.BookmarkRepository
 import dev.neoneon.btlb.core.data.settings.ReminderSettingsStore
 import dev.neoneon.btlb.core.paper.PaperGateway
 import java.time.Clock
@@ -13,6 +14,9 @@ interface AccountsDependencies {
 
     /** The accounts on this device; the screens follow it */
     val accountRepository: AccountRepository
+
+    /** The bookmarks, which the loans of the accounts can be bookmarked in */
+    val bookmarkRepository: BookmarkRepository
 
     /** For paper's library list; everything else goes through [accountRepository] */
     val paperGateway: PaperGateway

@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- English texts of the bookmark screens. Where the iOS app has the same text, it is taken from its
+     catalogues (Packages/Bookmarks, Packages/Localization) and the iOS key is noted; the others are
+     Android only (ADR 0012). -->
+<resources>
+    <!-- Packages/Localization: "Bookmarks" -->
+    <string name="bookmarks_title">Bookmarks</string>
+    <!-- Android only: the label of the filter field, iOS's search field of the list -->
+    <string name="bookmarks_filter">Filter bookmarks</string>
+    <!-- Android only: the button that empties the filter -->
+    <string name="bookmarks_filter_clear">Clear</string>
+    <!-- "no bookmarks hint text", without the emoji, which TalkBack reads by name -->
+    <string name="bookmarks_empty_hint">Your bookmarks will appear here. Bookmarks can be set for search results as well as borrowed items.</string>
+    <!-- "empty search result hint text", without the emoji -->
+    <string name="bookmarks_no_match_hint">Nothing found. Every word of the filter is being looked up in the title, author and shelfmark fields of a bookmark.</string>
+    <!-- Android only: the list says that nothing matches the filter, which TalkBack reads when it
+         appears, as VoiceOver announces "bookmarks filter announcement no matches" on iOS -->
+    <string name="bookmarks_no_matches">No matching bookmarks.</string>
+
+    <!-- "bookmark from loan accessibility label" and "bookmark from search accessibility label",
+         the description of the badge that tells where a bookmark comes from -->
+    <string name="bookmark_from_loan">From a loan</string>
+    <string name="bookmark_from_search">From search</string>
+
+    <!-- "delete bookmark button" -->
+    <string name="bookmark_delete">Delete Bookmark</string>
+    <!-- "delete bookmark confirmation title" -->
+    <string name="bookmark_delete_confirmation_title">Are you sure you want to delete the bookmark?</string>
+
+    <!-- The bookmark's details -->
+    <!-- Android only: what the bookmark's detail says when the bookmark is gone -->
+    <string name="bookmark_not_found">This bookmark has been deleted.</string>
+    <!-- Packages/Search: "data signatur" -->
+    <string name="bookmark_shelf_mark">Shelfmark</string>
+    <!-- Packages/Search: "data isbn-ean" -->
+    <string name="bookmark_isbn">ISBN</string>
+    <!-- Packages/Loans: the loan's barcode, "Barcode" -->
+    <string name="bookmark_barcode">Barcode</string>
+    <!-- Android only: the name of the library the bookmark is from -->
+    <string name="bookmark_library">Library</string>
+</resources>

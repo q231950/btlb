@@ -7,10 +7,16 @@ import dev.neoneon.btlb.core.model.LibraryError
 import dev.neoneon.btlb.core.model.LibraryException
 import dev.neoneon.btlb.core.model.Loan
 import dev.neoneon.btlb.core.model.RenewedLoan
+import dev.neoneon.btlb.core.model.SearchResultDetail
+import dev.neoneon.btlb.core.model.SearchResultPage
+import dev.neoneon.paper.Api
 import dev.neoneon.paper.Configuration
 import dev.neoneon.paper.LibraryList
 import dev.neoneon.paper.LibraryScraper
 import dev.neoneon.paper.RenewalService
+import dev.neoneon.paper.SearchDetailScraper
+import dev.neoneon.paper.SearchScraper
+import dev.neoneon.paper.librarySearchApi
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -73,6 +79,61 @@ class NativePaperGateway(
         } catch (e: Exception) {
             throw LibraryException(e.toRenewalError(), cause = e)
         }
+    }
+
+    /**
+     * `SearchScraper` with the library's search API, as `SearchScraper` in `PaperMapper.swift` does
+     * on iOS. paper has no search for PAIA, whose libraries search with their `search_api`.
+     */
+    override suspend fun search(
+        libraryIdentifier: String,
+        text: String,
+        nextPageUrl: String?,
+    ): SearchResultPage = withContext(ioDispatcher) {
+        val api = searchApi(libraryIdentifier)
+
+        try {
+            SearchScraper(api).use { scraper -> scraper.search(text, nextPageUrl).toModel() }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            throw LibraryException(e.toLibraryError(), cause = e)
+        }
+    }
+
+    /**
+     * `SearchDetailScraper.detailsForUrl` and, on the same scraper, `status` of its availability,
+     * as `SearchResultDetailScraper` does on iOS.
+     */
+    override suspend fun searchResultDetail(
+        libraryIdentifier: String,
+        detailUrl: String,
+    ): SearchResultDetail = withContext(ioDispatcher) {
+        val api = searchApi(libraryIdentifier)
+
+        try {
+            SearchDetailScraper(api).use { scraper ->
+                val detail = scraper.detailsForUrl(detailUrl)
+                detail.toModel(status = scraper.status(detail.availability.availabilities))
+            }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            throw LibraryException(e.toLibraryError(), cause = e)
+        }
+    }
+
+    /**
+     * The API paper uses to search the library and to load result details: its `search_api` if it
+     * has one, otherwise its `api`.
+     *
+     * @throws LibraryException with [LibraryError.NotSupported] if the library isn't in paper's list
+     */
+    private fun searchApi(libraryIdentifier: String): Api {
+        val library = LibraryList().use { it.libraryForIdentifier(libraryIdentifier) }
+            ?: throw LibraryException(LibraryError.NotSupported)
+
+        return librarySearchApi(library)
     }
 
     /**

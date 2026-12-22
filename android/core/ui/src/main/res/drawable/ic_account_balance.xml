@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Material icon "Account balance" (Apache License 2.0), from material-icons 1.7.8 -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:autoMirrored="false"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="@android:color/black"
+        android:pathData="M4,10v7h3v-7L4,10ZM10,10v7h3v-7h-3ZM2,22h19v-3L2,19v3ZM16,10v7h3v-7h-3ZM11.5,1L2,6v2h19L21,6l-9.5,-5Z" />
+</vector>

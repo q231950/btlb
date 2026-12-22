@@ -1,7 +1,11 @@
 package dev.neoneon.btlb.core.paper
 
 import dev.neoneon.btlb.core.model.Account
+import dev.neoneon.btlb.core.model.Availability
+import dev.neoneon.btlb.core.model.AvailabilityState
+import dev.neoneon.btlb.core.model.AvailabilityStatus
 import dev.neoneon.btlb.core.model.Balance
+import dev.neoneon.btlb.core.model.CatalogEntry
 import dev.neoneon.btlb.core.model.Charge
 import dev.neoneon.btlb.core.model.DueDate
 import dev.neoneon.btlb.core.model.Euros
@@ -10,16 +14,24 @@ import dev.neoneon.btlb.core.model.LibraryError
 import dev.neoneon.btlb.core.model.Loan
 import dev.neoneon.btlb.core.model.LoanInfo
 import dev.neoneon.btlb.core.model.RenewedLoan
+import dev.neoneon.btlb.core.model.SearchResult
+import dev.neoneon.btlb.core.model.SearchResultDetail
+import dev.neoneon.btlb.core.model.SearchResultPage
 import dev.neoneon.paper.PaperException
 import java.time.DateTimeException
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
 import dev.neoneon.paper.Account as PaperAccount
+import dev.neoneon.paper.Availability as PaperAvailability
+import dev.neoneon.paper.AvailabilityStatus as PaperAvailabilityStatus
 import dev.neoneon.paper.Balance as PaperBalance
 import dev.neoneon.paper.Charge as PaperCharge
 import dev.neoneon.paper.Library as PaperLibrary
 import dev.neoneon.paper.Loan as PaperLoan
+import dev.neoneon.paper.SearchResultDetail as PaperSearchResultDetail
+import dev.neoneon.paper.SearchResultList as PaperSearchResultList
+import dev.neoneon.paper.SearchResultListItem as PaperSearchResultListItem
 
 // Maps paper's records and errors to core/model, like PaperMapper.swift does on iOS.
 
@@ -107,6 +119,71 @@ internal fun PaperLoan.toRenewedLoan(): RenewedLoan = RenewedLoan(
     renewalsCount = renewalsCount.toInt(),
     canRenew = canRenew,
 )
+
+/**
+ * A page of results as `SearchResultList.asSearchResultList` maps it on iOS. Missing texts become
+ * empty ones; addresses that are empty are none.
+ */
+internal fun PaperSearchResultList.toModel(): SearchResultPage = SearchResultPage(
+    text = text,
+    nextPageUrl = nextPageUrl?.takeIf { it.isNotBlank() },
+    resultCount = resultCount.toInt(),
+    results = items.map { it.toModel() },
+)
+
+internal fun PaperSearchResultListItem.toModel(): SearchResult = SearchResult(
+    identifier = identifier,
+    title = title.orEmpty().trim(),
+    subtitle = subtitle.orEmpty().trim(),
+    number = itemNumber.orEmpty().trim(),
+    detailUrl = detailUrl?.takeIf { it.isNotBlank() },
+    coverUrl = coverImageUrl?.takeIf { it.isNotBlank() },
+)
+
+/**
+ * The details of a search result as `SearchResultDetail.asSearchResultDetail` maps them on iOS,
+ * with the availability summed up by paper ([status]). Entries without a value are left out.
+ */
+internal fun PaperSearchResultDetail.toModel(status: PaperAvailabilityStatus): SearchResultDetail =
+    SearchResultDetail(
+        title = mediumTitle?.takeIf { it.isNotBlank() },
+        author = mediumAuthor?.takeIf { it.isNotBlank() },
+        fullTitle = fullTitle?.takeIf { it.isNotBlank() },
+        coverUrl = smallImageUrl?.takeIf { it.isNotBlank() },
+        shelfMark = signature?.takeIf { it.isNotBlank() },
+        entries = dataEntries
+            .filter { it.value.isNotBlank() }
+            .map { CatalogEntry(label = it.label, value = it.value) },
+        hint = hint?.takeIf { it.isNotBlank() },
+        availabilities = availability.availabilities.map { it.toModel() },
+        status = status.toModel(),
+    )
+
+internal fun PaperAvailability.toModel(): Availability = when (this) {
+    is PaperAvailability.Available -> Availability(v1.name, AvailabilityState.AVAILABLE)
+    is PaperAvailability.NotAvailable -> Availability(v1.name, AvailabilityState.NOT_AVAILABLE)
+    is PaperAvailability.Unknown -> Availability(v1.name, AvailabilityState.UNKNOWN)
+}
+
+/**
+ * paper's `AvailabilityStatus` has three variants without data. uniffi turns such an enum into a
+ * Kotlin enum class or a sealed class depending on how it is declared in Rust, which can't be told
+ * without the generated bindings, so the variant is read by name, whichever it is: `ALL_AVAILABLE`
+ * or `AllAvailable`. Like iOS, anything else is no availability. `NativePaperGatewayTest`
+ * checks it against the real bindings.
+ */
+internal fun PaperAvailabilityStatus.toModel(): AvailabilityStatus {
+    val variant: Any = this
+    val name = (if (variant is Enum<*>) variant.name else variant.javaClass.simpleName)
+        .replace("_", "")
+        .lowercase()
+
+    return when (name) {
+        "allavailable" -> AvailabilityStatus.ALL_AVAILABLE
+        "someavailable" -> AvailabilityStatus.SOME_AVAILABLE
+        else -> AvailabilityStatus.NONE_AVAILABLE
+    }
+}
 
 /**
  * The [LibraryError] for an error of a call into paper. Every case of paper's `PaperError` is

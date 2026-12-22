@@ -232,6 +232,100 @@ class BtlbDatabaseMigrationTest {
         }
     }
 
+    @Test
+    fun migrating4To5KeepsEverythingAndAddsEmptyBookmarkTables() = runTest {
+        createVersion4WithAnAccountALoanAndACharge()
+
+        helper.runMigrationsAndValidate(version = 5, migrations = listOf(MIGRATION_4_5)).use { db ->
+            db.prepare("SELECT username, display_name, avatar, is_active FROM account").use { statement ->
+                assertTrue(statement.step())
+                assertEquals("A123456789", statement.getText(0))
+                assertEquals("Reading Cat", statement.getText(1))
+                assertEquals("avatar-fox", statement.getText(2))
+                assertEquals(1L, statement.getLong(3))
+                assertFalse(statement.step())
+            }
+            db.prepare("SELECT title FROM loan").use { statement ->
+                assertTrue(statement.step())
+                assertEquals("Effi Briest", statement.getText(0))
+            }
+            db.prepare("SELECT reason FROM charge").use { statement ->
+                assertTrue(statement.step())
+                assertEquals("Säumnisgebühr", statement.getText(0))
+            }
+            for (table in listOf("bookmark", "bookmark_info")) {
+                db.prepare("SELECT COUNT(*) FROM $table").use { statement ->
+                    assertTrue(statement.step())
+                    assertEquals(table, 0L, statement.getLong(0))
+                }
+            }
+        }
+    }
+
+    @Test
+    fun theAppOpensADatabaseOfVersion4AndStoresBookmarks() = runTest {
+        createVersion4WithAnAccountALoanAndACharge()
+
+        val database = Room.databaseBuilder(context, BtlbDatabase::class.java, DATABASE_NAME)
+            .addMigrations(*BtlbDatabase.MIGRATIONS.toTypedArray())
+            .build()
+        try {
+            assertEquals("Effi Briest", database.accountDao().observeAccountsWithLoans().first().single().loans.single().title)
+
+            val dao = database.bookmarkDao()
+            val id = dao.insertIfAbsent(
+                BookmarkEntity(
+                    identifier = "M1",
+                    libraryIdentifier = "BERLIN",
+                    title = "Effi Briest",
+                    author = "Theodor Fontane",
+                    barcode = "M1",
+                    isbn = null,
+                    shelfMark = "DE 5 FON",
+                    imageUrl = null,
+                    createdAt = 1_000,
+                    source = "LOAN",
+                ),
+                listOf(BookmarkInfoEntity(bookmarkId = 0, position = 0, label = "Standort", value = "Freihand")),
+            )
+
+            val stored = dao.observeBookmark(id).first()
+            assertEquals("Effi Briest", stored?.bookmark?.title)
+            assertEquals(listOf("Standort"), stored?.infos?.map { it.label })
+
+            // The information goes with its bookmark
+            dao.deleteBookmark(id)
+            assertTrue(dao.observeBookmarks().first().isEmpty())
+        } finally {
+            database.close()
+        }
+    }
+
+    /**
+     * A database of version 4, as Step 5 left it (and Step 4 before it), with one account, one of
+     * its loans and one of its charges
+     */
+    private suspend fun createVersion4WithAnAccountALoanAndACharge() {
+        helper.createDatabase(version = 4).use { db ->
+            db.execSQL(
+                "INSERT INTO account (id, library_identifier, username, library_account_id, name, " +
+                    "balance_cents, display_name, avatar, is_active) VALUES (1, 'BERLIN', " +
+                    "'A123456789', 'A123456789', 'Erika Mustermann', 150, 'Reading Cat', " +
+                    "'avatar-fox', 1)",
+            )
+            db.execSQL(
+                "INSERT INTO loan (id, account_id, title, author, barcode, due_date, can_renew, " +
+                    "renewals_count, renewal_token, locked_by_preorder, shelf_mark, volume, " +
+                    "cover_url, extra_info) VALUES (1, 1, 'Effi Briest', 'Theodor Fontane', 'M1', " +
+                    "${DUE_DATE.toEpochDay()}, 1, 1, 'urn:item:1', 0, 'DE 5 FON', NULL, NULL, NULL)",
+            )
+            db.execSQL(
+                "INSERT INTO charge (id, account_id, reason, item, date, amount_cents) VALUES " +
+                    "(1, 1, 'Säumnisgebühr', 'Effi Briest', ${DUE_DATE.toEpochDay()}, 150)",
+            )
+        }
+    }
+
     /**
      * A database of version 3, as Step 3 left it, with one account, one of its loans and one of its
      * charges

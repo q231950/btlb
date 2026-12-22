@@ -1,14 +1,19 @@
 package dev.neoneon.btlb.core.testing
 
 import dev.neoneon.btlb.core.model.Account
+import dev.neoneon.btlb.core.model.Availability
+import dev.neoneon.btlb.core.model.AvailabilityStatus
 import dev.neoneon.btlb.core.model.Avatar
 import dev.neoneon.btlb.core.model.Balance
+import dev.neoneon.btlb.core.model.CatalogEntry
 import dev.neoneon.btlb.core.model.Charge
 import dev.neoneon.btlb.core.model.Credentials
 import dev.neoneon.btlb.core.model.Euros
 import dev.neoneon.btlb.core.model.Library
 import dev.neoneon.btlb.core.model.Loan
 import dev.neoneon.btlb.core.model.LoanInfo
+import dev.neoneon.btlb.core.model.SearchResult
+import dev.neoneon.btlb.core.model.SearchResultDetail
 import java.time.LocalDate
 
 /**
@@ -97,6 +102,47 @@ object TestData {
     fun balance(charges: List<Charge> = listOf(charge())) = Balance(
         total = charges.fold(Euros.ZERO) { sum, charge -> sum + charge.amount },
         charges = charges,
+    )
+
+    fun searchResult(
+        number: String = "T020861691",
+        title: String = "Effi Briest",
+        subtitle: String = "Fontane, Theodor",
+        detailUrl: String? = "suchergebnis-detail/medium/$number.html",
+        coverUrl: String? = null,
+    ) = SearchResult(
+        identifier = "result-$number",
+        title = title,
+        subtitle = subtitle,
+        number = number,
+        detailUrl = detailUrl,
+        coverUrl = coverUrl,
+    )
+
+    /** Results with numbers `T1`, `T2` and so on and the titles "Book 1", "Book 2" */
+    fun searchResults(count: Int): List<SearchResult> =
+        (1..count).map { searchResult(number = "T$it", title = "Book $it") }
+
+    fun searchResultDetail(
+        title: String? = "Effi Briest",
+        author: String? = "Theodor Fontane",
+        shelfMark: String? = "DE 5 FON",
+        entries: List<CatalogEntry> = listOf(
+            CatalogEntry("Verlag", "Insel"),
+            CatalogEntry("Sprache", "Deutsch"),
+        ),
+        availabilities: List<Availability> = emptyList(),
+        status: AvailabilityStatus = AvailabilityStatus.NONE_AVAILABLE,
+    ) = SearchResultDetail(
+        title = title,
+        author = author,
+        fullTitle = null,
+        coverUrl = null,
+        shelfMark = shelfMark,
+        entries = entries,
+        hint = null,
+        availabilities = availabilities,
+        status = status,
     )
 }
 

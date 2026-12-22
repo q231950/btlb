@@ -6,6 +6,8 @@ import dev.neoneon.btlb.core.model.Library
 import dev.neoneon.btlb.core.model.LibraryException
 import dev.neoneon.btlb.core.model.Loan
 import dev.neoneon.btlb.core.model.RenewedLoan
+import dev.neoneon.btlb.core.model.SearchResultDetail
+import dev.neoneon.btlb.core.model.SearchResultPage
 
 /**
  * Everything the app asks libraries, through paper (ADR 0005, ADR 0016).
@@ -45,4 +47,29 @@ interface PaperGateway {
      * the item isn't on loan any more, or another error if the library can't be reached
      */
     suspend fun renew(libraryIdentifier: String, credentials: Credentials, loan: Loan): RenewedLoan
+
+    /**
+     * Searches the catalogue of the library with the given identifier through paper's
+     * `SearchScraper`, with the library's search API (`library_search_api`), which can differ
+     * from the one used to sign in. No credentials are needed.
+     *
+     * @param nextPageUrl [SearchResultPage.nextPageUrl] of the page before, to load the page after
+     * it; `null` for the first page
+     * @throws LibraryException with [dev.neoneon.btlb.core.model.LibraryError.NotSupported] if the
+     * library isn't in paper's list or paper can't search it, or another error if the catalogue
+     * can't be reached or answers with something paper can't read
+     */
+    suspend fun search(
+        libraryIdentifier: String,
+        text: String,
+        nextPageUrl: String? = null,
+    ): SearchResultPage
+
+    /**
+     * Loads the details of a search result from its [dev.neoneon.btlb.core.model.SearchResult.detailUrl]
+     * through paper's `SearchDetailScraper`, with the availability summed up by its `status`.
+     *
+     * @throws LibraryException like [search]
+     */
+    suspend fun searchResultDetail(libraryIdentifier: String, detailUrl: String): SearchResultDetail
 }

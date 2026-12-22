@@ -2,6 +2,8 @@
 <resources>
     <string name="navigation_accounts">Konten</string>
     <string name="navigation_more">Mehr</string>
+    <string name="navigation_search">Suche</string>
+    <string name="navigation_bookmarks">Lesezeichen</string>
 
     <string name="channel_reminders">Erinnerungen</string>
     <string name="channel_reminders_description">Entleihungen, die bald oder heute fällig oder überfällig sind</string>
@@ -30,4 +32,9 @@
 
     <string name="notification_refreshing">Konten werden aktualisiert …</string>
     <string name="notification_renewing">Wird verlängert …</string>
+
+    <string name="shortcut_search_short_label">Suchen</string>
+    <string name="shortcut_search_long_label">In den Katalogen suchen</string>
+    <string name="shortcut_renew_short_label">Medien verlängern</string>
+    <string name="shortcut_renew_long_label">Mehrere Medien verlängern</string>
 </resources>

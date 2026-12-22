@@ -93,11 +93,12 @@ fun LoanDetailRoute(
         onRenewConfirmed = viewModel::onRenewConfirmed,
         onRenewalFeedbackGiven = viewModel::onRenewalFeedbackGiven,
         modifier = modifier,
+        onToggleBookmark = viewModel::onToggleBookmark,
     )
 }
 
 /**
- * A loan with its details, the counterpart of `LoanDetailView` on iOS: the cover, title and author,
+ * A loan with its details, the counterpart of `LoanDetailView` on iOS (with a bookmark toggle in the top bar): the cover, title and author,
  * renewal, due date with due status, renewals, reservations, volume, barcode, shelf mark and what
  * else the library says about it.
  *
@@ -114,8 +115,10 @@ fun LoanDetailScreen(
     onRenewConfirmed: () -> Unit,
     onRenewalFeedbackGiven: () -> Unit,
     modifier: Modifier = Modifier,
+    onToggleBookmark: () -> Unit = {},
 ) {
     val loaded = state as? LoanDetailUiState.Loaded
+    val haptic = LocalHapticFeedback.current
     RenewalFeedback(renewal = loaded?.renewal, onFeedbackGiven = onRenewalFeedbackGiven)
 
     Scaffold(
@@ -133,6 +136,28 @@ fun LoanDetailScreen(
                             painter = painterResource(UiR.drawable.ic_arrow_back),
                             contentDescription = stringResource(UiR.string.back),
                         )
+                    }
+                },
+                actions = {
+                    if (loaded != null) {
+                        // The label says what the button does now, as a toggle's state changes
+                        IconButton(
+                            onClick = {
+                                haptic.performHapticFeedback(
+                                    if (loaded.isBookmarked) HapticFeedbackType.ToggleOff else HapticFeedbackType.ToggleOn,
+                                )
+                                onToggleBookmark()
+                            },
+                        ) {
+                            Icon(
+                                painter = painterResource(
+                                    if (loaded.isBookmarked) UiR.drawable.ic_bookmark else UiR.drawable.ic_bookmark_border,
+                                ),
+                                contentDescription = stringResource(
+                                    if (loaded.isBookmarked) R.string.loan_remove_bookmark else R.string.loan_add_bookmark,
+                                ),
+                            )
+                        }
                     }
                 },
             )

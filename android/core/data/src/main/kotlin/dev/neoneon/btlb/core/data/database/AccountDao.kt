@@ -90,6 +90,16 @@ abstract class AccountDao {
         canRenew: Boolean,
     ): Int
 
+    /**
+     * The identifier of the library of the account the loan with the given ID is on, `null` if
+     * there is no such loan
+     */
+    @Query(
+        "SELECT account.library_identifier FROM loan INNER JOIN account ON loan.account_id = account.id " +
+            "WHERE loan.id = :loanId",
+    )
+    abstract suspend fun libraryIdentifierOfLoan(loanId: Long): String?
+
     /** The number of loans of all accounts */
     @Query("SELECT COUNT(*) FROM loan")
     abstract suspend fun loanCount(): Int
