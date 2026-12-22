@@ -23,6 +23,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -41,6 +42,8 @@ import coil3.compose.AsyncImage
 import dev.neoneon.btlb.core.model.Bookmark
 import dev.neoneon.btlb.core.model.BookmarkSource
 import dev.neoneon.btlb.core.model.CatalogEntry
+import dev.neoneon.btlb.core.model.toBibliographicRecord
+import dev.neoneon.btlb.core.ui.export.ExportMenu
 import dev.neoneon.btlb.core.ui.theme.BtlbTheme
 import dev.neoneon.btlb.feature.bookmarks.BookmarksDependencies
 import dev.neoneon.btlb.feature.bookmarks.R
@@ -86,8 +89,8 @@ fun BookmarkDetailRoute(
 
 /**
  * A bookmark as it was saved, the counterpart of iOS's `BookmarkDetailView`: the cover, title and
- * author, the library, and what the library said about the item. "Delete Bookmark" in the top bar
- * asks for a confirmation first.
+ * author, the library, and what the library said about the item. The top bar exports the bookmark
+ * (Text, Markdown, RIS) and "Delete Bookmark" asks for a confirmation first.
  */
 @Composable
 fun BookmarkDetailScreen(
@@ -119,6 +122,10 @@ fun BookmarkDetailScreen(
                 },
                 actions = {
                     if (loaded != null) {
+                        val records = remember(loaded.bookmark, loaded.libraryName) {
+                            listOf(loaded.bookmark.toBibliographicRecord(loaded.libraryName))
+                        }
+                        ExportMenu(name = loaded.bookmark.title, records = records)
                         IconButton(onClick = onDeleteRequested) {
                             Icon(
                                 painter = painterResource(UiR.drawable.ic_delete),

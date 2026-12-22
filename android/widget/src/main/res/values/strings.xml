@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- English texts of the home screen widget. Where the iOS app has the same text, it is taken from
+     its catalogue; the iOS key is noted (ADR 0012). -->
+<resources>
+    <!-- Localization: "widget configuration title" -->
+    <string name="widget_name">Remaining Days</string>
+    <!-- Android only: says what the widget shows beyond iOS's "widget configuration description" -->
+    <string name="widget_description">Shows the number of days until the next expiry date and the loans due soonest.</string>
+
+    <!-- Localization: "until next return date" -->
+    <string name="widget_until_next_return_date">until next expiry date</string>
+    <!-- Localization: "until next return date long" -->
+    <string name="widget_until_next_return_date_long">until upcoming expiry date</string>
+    <!-- Localization: "widget overdue" -->
+    <string name="widget_overdue">Overdue</string>
+    <!-- Localization: "widget overdue subtitle" -->
+    <string name="widget_overdue_subtitle">The next return date has passed</string>
+    <!-- Localization: "widget no loans", read by a screen reader instead of the panda -->
+    <string name="widget_no_loans">No loans</string>
+    <!-- Localization: "no item to return" -->
+    <string name="widget_nothing_loaned">Nothing loaned.</string>
+    <!-- Localization: "widget %lld days until next return date", read by a screen reader -->
+    <plurals name="widget_days_until_next_return_date">
+        <item quantity="one">%d day until the next return date</item>
+        <item quantity="other">%d days until the next return date</item>
+    </plurals>
+    <!-- Localization: "widget and %lld more" -->
+    <plurals name="widget_and_more">
+        <item quantity="one">and %d more</item>
+        <item quantity="other">and %d more</item>
+    </plurals>
+    <!-- Android only: a loan the library sent no due date for; the same text as the loan row's -->
+    <string name="widget_no_due_date">No due date</string>
+
+    <!-- Localization: "no account" and "no account long" -->
+    <string name="widget_no_account">Add your library account</string>
+    <string name="widget_no_account_long">No library account found. Add one now.</string>
+    <!-- Localization: "account not active" and "account not active long" -->
+    <string name="widget_account_not_active">No active library account. Activate it now.</string>
+    <string name="widget_account_not_active_long">No active library account. Activate it now.</string>
+    <!-- Localization: "no active accounts" and "no active accounts long" -->
+    <string name="widget_no_active_accounts">Activate a library account now.</string>
+    <string name="widget_no_active_accounts_long">None of the library accounts is activated. Activate one now.</string>
+</resources>

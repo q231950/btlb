@@ -32,6 +32,8 @@ import kotlin.coroutines.cancellation.CancellationException
  * @property isLoading whether the details are loading
  * @property error why loading the details failed
  * @property isBookmarked whether the result is bookmarked at its library
+ * @property libraryName the name of the library the result is from, `null` until paper's list is
+ * read or if the library isn't in it
  */
 data class SearchResultDetailUiState(
     val result: SearchResult,
@@ -39,12 +41,14 @@ data class SearchResultDetailUiState(
     val isLoading: Boolean = false,
     val error: LibraryError? = null,
     val isBookmarked: Boolean = false,
+    val libraryName: String? = null,
 )
 
 /**
  * The details of a search result (ADR 0004), the counterpart of iOS's `SearchResultInfoViewModel`:
  * loads them from the library's catalogue, with the availability summed up. The result can be
- * bookmarked with what is known of it, and the bookmark removed again (Step 7).
+ * bookmarked with what is known of it, and the bookmark removed again (Step 7), and exported once
+ * its details are loaded (Step 8).
  *
  * @param libraryIdentifier the library the result is from
  */
@@ -60,10 +64,13 @@ class SearchResultDetailViewModel(
         SearchResultDetailUiState(result = result, isLoading = result.detailUrl != null),
     )
 
+    private val libraryName = MutableStateFlow<String?>(null)
+
     val uiState: StateFlow<SearchResultDetailUiState> = combine(
         _uiState,
         bookmarks.observeIsBookmarked(libraryIdentifier, BookmarkDraft.identifierOf(result.number, result.title)),
-    ) { state, isBookmarked -> state.copy(isBookmarked = isBookmarked) }
+        libraryName,
+    ) { state, isBookmarked, libraryName -> state.copy(isBookmarked = isBookmarked, libraryName = libraryName) }
         .stateIn(
             scope = viewModelScope,
             started = SharingStarted.WhileSubscribed(stopTimeoutMillis = 5_000),
@@ -74,6 +81,16 @@ class SearchResultDetailViewModel(
 
     init {
         load()
+        viewModelScope.launch {
+            // Only for the library's name, which names the catalogue in an export
+            libraryName.value = try {
+                paperGateway.libraries().firstOrNull { it.identifier == libraryIdentifier }?.name
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                null
+            }
+        }
     }
 
     /** Loads the details again, after they failed to load. */

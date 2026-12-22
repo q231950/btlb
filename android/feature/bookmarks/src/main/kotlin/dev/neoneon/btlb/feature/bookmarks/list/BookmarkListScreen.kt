@@ -27,6 +27,7 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.rememberSwipeToDismissBoxState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -48,6 +49,8 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import coil3.compose.AsyncImage
 import dev.neoneon.btlb.core.model.Bookmark
 import dev.neoneon.btlb.core.model.BookmarkSource
+import dev.neoneon.btlb.core.model.toBibliographicRecord
+import dev.neoneon.btlb.core.ui.export.ExportMenu
 import dev.neoneon.btlb.core.ui.theme.BtlbTheme
 import dev.neoneon.btlb.feature.bookmarks.BookmarksDependencies
 import dev.neoneon.btlb.feature.bookmarks.R
@@ -86,7 +89,8 @@ fun BookmarkListRoute(
  * The bookmarks, the counterpart of iOS's bookmark list: each with its title, author (or shelf
  * mark, or barcode), library and where it comes from, filtered by what is typed. Swiping a
  * bookmark away asks for a confirmation first; TalkBack offers "Delete Bookmark" as an action of
- * the row instead of the swipe.
+ * the row instead of the swipe. The top bar exports the bookmarks in the list, that is, those that
+ * match the filter (Text, Markdown, RIS).
  */
 @Composable
 fun BookmarkListScreen(
@@ -100,7 +104,20 @@ fun BookmarkListScreen(
 ) {
     Scaffold(
         modifier = modifier,
-        topBar = { TopAppBar(title = { Text(stringResource(R.string.bookmarks_title)) }) },
+        topBar = {
+            val title = stringResource(R.string.bookmarks_title)
+            TopAppBar(
+                title = { Text(title) },
+                actions = {
+                    if (state.hasBookmarks) {
+                        val records = remember(state.bookmarks, state.libraryNames) {
+                            state.bookmarks.map { it.toBibliographicRecord(state.libraryNames[it.libraryIdentifier]) }
+                        }
+                        ExportMenu(name = title, records = records)
+                    }
+                },
+            )
+        },
     ) { padding ->
         val content = Modifier
             .fillMaxSize()

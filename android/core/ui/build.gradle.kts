@@ -37,6 +37,8 @@ dependencies {
     api(libs.compose.foundation)
     api(libs.compose.material3)
     api(libs.compose.ui.tooling.preview)
+    // FileProvider, which shares RIS files, and the share intents
+    implementation(libs.androidx.core)
     // Avatars are decoded off the main thread
     implementation(libs.kotlinx.coroutines.core)
     debugImplementation(libs.compose.ui.tooling)
