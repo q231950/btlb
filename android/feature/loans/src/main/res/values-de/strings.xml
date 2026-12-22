@@ -37,4 +37,34 @@
     <string name="loan_add_bookmark">Lesezeichen hinzufügen</string>
     <string name="loan_remove_bookmark">Lesezeichen entfernen</string>
     <string name="loan_bookmarked">Mit Lesezeichen</string>
+
+    <string name="renew_several_title">Medien verlängern</string>
+    <string name="renew_several_select_all">Alle auswählen</string>
+    <string name="renew_several_clear_selection">Auswahl aufheben</string>
+    <plurals name="renew_several_button">
+        <item quantity="one">%d Medium verlängern</item>
+        <item quantity="other">%d Medien verlängern</item>
+    </plurals>
+    <string name="renew_several_item_account">Konto: %s</string>
+    <string name="renew_several_nothing_renewable">Keine zu verlängernden Medien</string>
+    <string name="renew_several_nothing_renewable_hint">Hast du ein Konto hinzugefügt? Ist die Liste der Entleihungen aktuell?</string>
+    <string name="renew_several_none_selected">Es wurde kein Medium zur Verlängerung ausgewählt</string>
+    <string name="renew_several_none_selected_hint">Um die Leihfrist eines Medium zu verlängern muss dieses ausgewählt werden ☝️versuche es noch einmal oder verlängere deine Medien zu einem späteren Zeitpunkt.</string>
+    <plurals name="renew_several_renewing">
+        <item quantity="one">%d Medium wird verlängert …</item>
+        <item quantity="other">%d Medien werden verlängert …</item>
+    </plurals>
+    <plurals name="renew_several_all_renewed">
+        <item quantity="one">Das ausgewählte Medium wurde verlängert</item>
+        <item quantity="other">Alle %d ausgewählten Medien wurden verlängert</item>
+    </plurals>
+    <plurals name="renew_several_none_renewed">
+        <item quantity="one">Die ausgewählte Entleihung wurde nicht verlängert.</item>
+        <item quantity="other">Keine der %d ausgewählten Entleihungen wurde verlängert.</item>
+    </plurals>
+    <string name="renew_several_some_renewed">Nur %1$d der %2$d ausgewählten Entleihungen wurden verlängert.</string>
+    <string name="renew_several_renewed_heading">Verlängert</string>
+    <string name="renew_several_failed_heading">Nicht verlängert</string>
+    <string name="renew_several_done">Fertig</string>
+    <string name="renew_several_renew_more">Weitere Medien verlängern</string>
 </resources>

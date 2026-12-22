@@ -32,6 +32,7 @@ import dev.neoneon.btlb.feature.accounts.signin.SignInRoute
 import dev.neoneon.btlb.feature.bookmarks.detail.BookmarkDetailRoute
 import dev.neoneon.btlb.feature.bookmarks.list.BookmarkListRoute
 import dev.neoneon.btlb.feature.loans.detail.LoanDetailRoute
+import dev.neoneon.btlb.feature.loans.renew.RenewSeveralRoute
 import dev.neoneon.btlb.feature.more.MoreScreen
 import dev.neoneon.btlb.feature.more.about.AboutRoute
 import dev.neoneon.btlb.feature.more.opensource.OpenSourceRoute
@@ -52,6 +53,10 @@ data object AccountsKey : NavKey
 /** The sign-in form, which adds an account */
 @Serializable
 data object AddAccountKey : NavKey
+
+/** "Renew Items": the renewable loans of all accounts, chosen and renewed together */
+@Serializable
+data object RenewItemsKey : NavKey
 
 /** The settings of the account with the given ID on this device */
 @Serializable
@@ -175,12 +180,20 @@ internal fun MutableList<NavKey>.openAccounts() {
     if (isEmpty()) add(AccountsKey)
 }
 
+/** Opens "Renew Items" from wherever the app is: back leads to the accounts. */
+internal fun MutableList<NavKey>.openRenewItems() {
+    while (size > 1) removeAt(lastIndex)
+    if (isEmpty()) add(AccountsKey)
+    add(RenewItemsKey)
+}
+
 /** Follows a link that was opened. */
 internal fun MutableList<NavKey>.open(link: AppLink) {
     when (link) {
         is SearchLink -> openSearch(link)
         is LoanLink -> openLoan(link)
         is AccountsLink -> openAccounts()
+        is RenewItemsLink -> openRenewItems()
     }
 }
 
@@ -245,6 +258,7 @@ fun BtlbNavigation(
                             onAddAccount = { backStack.add(AddAccountKey) },
                             onEditAccount = { accountId -> backStack.add(AccountEditKey(accountId)) },
                             onLoanClick = { loanId -> backStack.add(LoanKey(loanId)) },
+                            onRenewItems = { backStack.add(RenewItemsKey) },
                             deletedAccountName = deletedAccountName,
                             onDeletedAccountShown = { deletedAccountName = null },
                         )
@@ -274,6 +288,9 @@ fun BtlbNavigation(
                             onBack = { backStack.removeLastOrNull() },
                             onRequestReview = { activity?.let { scope.launch { it.requestPlayReview() } } },
                         )
+                    }
+                    entry<RenewItemsKey> { key ->
+                        RenewSeveralRoute(dependencies = container, onBack = { backStack.leave(key) })
                     }
                     entry<SearchKey> { key ->
                         SearchRoute(

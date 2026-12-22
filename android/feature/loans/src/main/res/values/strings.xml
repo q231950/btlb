@@ -85,4 +85,46 @@
     <string name="loan_remove_bookmark">Remove bookmark</string>
     <!-- Android only: what TalkBack says about a bookmarked loan in a list, after its due status -->
     <string name="loan_bookmarked">Bookmarked</string>
+
+    <!-- Renew several loans (Step 10): iOS's "Renew items" Shortcut -->
+    <!-- "renew shortcut title" -->
+    <string name="renew_several_title">Renew Items</string>
+    <!-- Android only: select or deselect every loan in the list -->
+    <string name="renew_several_select_all">Select all</string>
+    <string name="renew_several_clear_selection">Deselect all</string>
+    <!-- Android only: the button under the list says how many loans it renews -->
+    <plurals name="renew_several_button">
+        <item quantity="one">Renew %d item</item>
+        <item quantity="other">Renew %d items</item>
+    </plurals>
+    <!-- Android only: what TalkBack says about a loan in the list of renewable loans, with its account -->
+    <string name="renew_several_item_account">Account: %s</string>
+    <!-- "no items available for renewal" and "renewal intent empty view hint" -->
+    <string name="renew_several_nothing_renewable">No renewable items</string>
+    <string name="renew_several_nothing_renewable_hint">Have you added an account? When did you last refresh the loans list?</string>
+    <!-- "no items selected for renewal" and "no items selected for renewal hint" -->
+    <string name="renew_several_none_selected">No item was selected for renewal</string>
+    <string name="renew_several_none_selected_hint">To renew an item you need to select it ☝️try once again or renew your items at a later point in time.</string>
+    <!-- Android only: shown while the library renews the chosen loans -->
+    <plurals name="renew_several_renewing">
+        <item quantity="one">Renewing %d item …</item>
+        <item quantity="other">Renewing %d items …</item>
+    </plurals>
+    <!-- "all %lld selected items have been renewed" -->
+    <plurals name="renew_several_all_renewed">
+        <item quantity="one">The selected item has been renewed</item>
+        <item quantity="other">All %d selected items have been renewed</item>
+    </plurals>
+    <!-- "none of the %lld selected items have been renewed" -->
+    <plurals name="renew_several_none_renewed">
+        <item quantity="one">The selected item has not been renewed.</item>
+        <item quantity="other">None of %d selected items have been renewed.</item>
+    </plurals>
+    <!-- "only %lld of the %lld selected items have been renewed", %1$d renewed of %2$d chosen -->
+    <string name="renew_several_some_renewed">Only %1$d out of the %2$d selected items have been renewed</string>
+    <!-- Android only: headings of the two lists in the result, and the buttons below it -->
+    <string name="renew_several_renewed_heading">Renewed</string>
+    <string name="renew_several_failed_heading">Not renewed</string>
+    <string name="renew_several_done">Done</string>
+    <string name="renew_several_renew_more">Renew more items</string>
 </resources>
