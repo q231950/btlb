@@ -31,6 +31,7 @@ import dev.neoneon.btlb.feature.bookmarks.BookmarksDependencies
 import dev.neoneon.btlb.feature.loans.LoansDependencies
 import dev.neoneon.btlb.feature.more.MoreDependencies
 import dev.neoneon.btlb.feature.search.SearchDependencies
+import dev.neoneon.btlb.widget.WidgetDependencies
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -40,7 +41,7 @@ import java.time.Clock
 /**
  * The app's dependencies, created once per process, when they are first needed (manual dependency
  * injection, ADR 0004). Screens get them through their view models' factories, workers through
- * [workerFactory]; widgets will get them from here too.
+ * [workerFactory], widgets through [WidgetDependencies] (BtlbApplication).
  */
 class AppContainer(context: Context) :
     AccountsDependencies,
@@ -48,6 +49,7 @@ class AppContainer(context: Context) :
     LoansDependencies,
     MoreDependencies,
     SearchDependencies,
+    WidgetDependencies,
     BackgroundDependencies {
 
     private val applicationContext = context.applicationContext

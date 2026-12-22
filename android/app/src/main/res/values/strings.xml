@@ -57,4 +57,11 @@
     <!-- Android only: shown on Android 11 and earlier while an action of a notification runs -->
     <string name="notification_refreshing">Updating accounts…</string>
     <string name="notification_renewing">Renewing…</string>
+
+    <!-- The launcher shortcuts of long-pressing the app icon, Android only (ADR 0017): iOS's App
+         Shortcuts "Search in BTLB" and "renew shortcut title" -->
+    <string name="shortcut_search_short_label">Search</string>
+    <string name="shortcut_search_long_label">Search the catalogues</string>
+    <string name="shortcut_renew_short_label">Renew Items</string>
+    <string name="shortcut_renew_long_label">Renew several items</string>
 </resources>

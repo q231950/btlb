@@ -32,6 +32,7 @@ import dev.neoneon.btlb.feature.accounts.signin.SignInRoute
 import dev.neoneon.btlb.feature.bookmarks.detail.BookmarkDetailRoute
 import dev.neoneon.btlb.feature.bookmarks.list.BookmarkListRoute
 import dev.neoneon.btlb.feature.loans.detail.LoanDetailRoute
+import dev.neoneon.btlb.feature.loans.renew.RenewSeveralRoute
 import dev.neoneon.btlb.feature.more.MoreScreen
 import dev.neoneon.btlb.feature.more.about.AboutRoute
 import dev.neoneon.btlb.feature.more.opensource.OpenSourceRoute
@@ -52,6 +53,10 @@ data object AccountsKey : NavKey
 /** The sign-in form, which adds an account */
 @Serializable
 data object AddAccountKey : NavKey
+
+/** "Renew Items": the renewable loans of all accounts, chosen and renewed together */
+@Serializable
+data object RenewItemsKey : NavKey
 
 /** The settings of the account with the given ID on this device */
 @Serializable
@@ -162,6 +167,36 @@ internal fun MutableList<NavKey>.openSearch(link: SearchLink) {
     add(SearchKey(query = link.query, linkId = link.id))
 }
 
+/** Opens the loan of a `btlb://loan?id=...` link, from wherever the app is: back leads to the accounts. */
+internal fun MutableList<NavKey>.openLoan(link: LoanLink) {
+    while (size > 1) removeAt(lastIndex)
+    if (isEmpty()) add(AccountsKey)
+    add(LoanKey(link.loanId))
+}
+
+/** Opens the list of accounts, from wherever the app is. */
+internal fun MutableList<NavKey>.openAccounts() {
+    while (size > 1) removeAt(lastIndex)
+    if (isEmpty()) add(AccountsKey)
+}
+
+/** Opens "Renew Items" from wherever the app is: back leads to the accounts. */
+internal fun MutableList<NavKey>.openRenewItems() {
+    while (size > 1) removeAt(lastIndex)
+    if (isEmpty()) add(AccountsKey)
+    add(RenewItemsKey)
+}
+
+/** Follows a link that was opened. */
+internal fun MutableList<NavKey>.open(link: AppLink) {
+    when (link) {
+        is SearchLink -> openSearch(link)
+        is LoanLink -> openLoan(link)
+        is AccountsLink -> openAccounts()
+        is RenewItemsLink -> openRenewItems()
+    }
+}
+
 /**
  * The app's screens with Navigation 3 (ADR 0004): the back stack is a list of type-safe keys the
  * app owns and changes itself, and is saved across configuration changes and process death. Each
@@ -178,8 +213,8 @@ internal fun MutableList<NavKey>.openSearch(link: SearchLink) {
 fun BtlbNavigation(
     container: AppContainer,
     modifier: Modifier = Modifier,
-    searchLink: SearchLink? = null,
-    onSearchLinkOpened: () -> Unit = {},
+    link: AppLink? = null,
+    onLinkOpened: () -> Unit = {},
 ) {
     val backStack = rememberNavBackStack(AccountsKey)
     // The account just deleted in its settings, which the list says once it shows again
@@ -188,11 +223,11 @@ fun BtlbNavigation(
     val scope = rememberCoroutineScope()
     val current = backStack.lastOrNull() ?: AccountsKey
 
-    // A btlb://search?query=... link opens the search with its text
-    LaunchedEffect(searchLink) {
-        if (searchLink != null) {
-            backStack.openSearch(searchLink)
-            onSearchLinkOpened()
+    // A btlb:// link opens what it names: a search with its text, a loan, the accounts
+    LaunchedEffect(link) {
+        if (link != null) {
+            backStack.open(link)
+            onLinkOpened()
         }
     }
 
@@ -223,6 +258,7 @@ fun BtlbNavigation(
                             onAddAccount = { backStack.add(AddAccountKey) },
                             onEditAccount = { accountId -> backStack.add(AccountEditKey(accountId)) },
                             onLoanClick = { loanId -> backStack.add(LoanKey(loanId)) },
+                            onRenewItems = { backStack.add(RenewItemsKey) },
                             deletedAccountName = deletedAccountName,
                             onDeletedAccountShown = { deletedAccountName = null },
                         )
@@ -252,6 +288,9 @@ fun BtlbNavigation(
                             onBack = { backStack.removeLastOrNull() },
                             onRequestReview = { activity?.let { scope.launch { it.requestPlayReview() } } },
                         )
+                    }
+                    entry<RenewItemsKey> { key ->
+                        RenewSeveralRoute(dependencies = container, onBack = { backStack.leave(key) })
                     }
                     entry<SearchKey> { key ->
                         SearchRoute(

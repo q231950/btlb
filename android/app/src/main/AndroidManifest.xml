@@ -31,6 +31,11 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
 
+            <!-- The launcher shortcuts "Search" and "Renew Items" of long-pressing the icon (Step 10) -->
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
+
             <!-- btlb://search?query=... opens the search with that text, as on iOS. One instance
                  takes the links (singleTask), so a link while BTLB is open doesn't start a second
                  one: it arrives in onNewIntent. -->
@@ -40,6 +45,25 @@
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data
                     android:host="search"
+                    android:scheme="btlb" />
+            </intent-filter>
+
+            <!-- btlb://loan?id=... and btlb://accounts: what a tap on the home screen widget opens
+                 (Step 9). The widget sends them to this app only (its intents set the package);
+                 an ID that isn't stored shows that the loan is gone. btlb://renew opens "Renew
+                 Items", which the launcher shortcut starts (Step 10). -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data
+                    android:host="loan"
+                    android:scheme="btlb" />
+                <data
+                    android:host="accounts"
+                    android:scheme="btlb" />
+                <data
+                    android:host="renew"
                     android:scheme="btlb" />
             </intent-filter>
         </activity>
