@@ -8,6 +8,7 @@
 import CoreData
 import SwiftUI
 
+import AccessibilityIdentifiers
 import LibraryCore
 import LibraryUI
 import Localization
@@ -181,6 +182,7 @@ struct SignInSuccessView: View {
             }) {
                 Text(Localization.CreateAccount.Success.doneButtonTitle)
             }
+            .accessibilityIdentifier(AccessibilityIdentifier.SignIn.startReading)
             .padding()
         }
     }

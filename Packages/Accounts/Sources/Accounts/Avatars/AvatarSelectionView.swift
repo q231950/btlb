@@ -8,6 +8,7 @@
 import Foundation
 import SwiftUI
 
+import AccessibilityIdentifiers
 import LibraryUI
 
 struct AvatarSelectionView: View {
@@ -68,6 +69,7 @@ struct AvatarSelectionView: View {
             }
             .accessibilityLabel(AccountTemplate.avatarName(imageName: avatarImageName) ?? "")
             .accessibilityAddTraits(isSelected ? .isSelected : [])
+            .accessibilityIdentifier(AccessibilityIdentifier.Avatars.item(imageName: avatarImageName))
             .padding(.top, 80)
 
             Spacer()

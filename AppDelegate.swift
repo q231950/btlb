@@ -26,6 +26,14 @@ class EDSyncAppDelegate: NSObject, UIApplicationDelegate {
 
     public func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey : Any]? = nil) -> Bool {
 
+        #if DEBUG
+        // before the store is loaded and anything reads the UserDefaults
+        UITestHooks.resetIfRequested()
+        UITestHooks.seedSettingsIfRequested()
+        // before the first scene connects
+        UITestHooks.overrideTraitsIfRequested()
+        #endif
+
         UNUserNotificationCenter.current().delegate = self
 
         registerDependencies()
@@ -44,6 +52,13 @@ class EDSyncAppDelegate: NSObject, UIApplicationDelegate {
                         libraryProvider: LibraryList()
                     )
             }
+
+            #if DEBUG
+            // once the libraries are loaded, since the seeded account belongs to one
+            if let dataStackProvider = self?.appViewModel.dataStackProvider {
+                UITestHooks.seedIfRequested(dataStackProvider: dataStackProvider)
+            }
+            #endif
         }
 
         return true

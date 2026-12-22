@@ -92,6 +92,24 @@
 		3B76381D213C555F00038D7B /* LoanControllerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B76381C213C555F00038D7B /* LoanControllerTests.swift */; };
 		3B7828932424CD38009820DB /* AppPageModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B7828922424CD38009820DB /* AppPageModel.swift */; };
 		4A11A0D17200000000000002 /* AccessibilityAuditTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4A11A0D17200000000000001 /* AccessibilityAuditTests.swift */; };
+		4A11A0D17200000000000004 /* UITestHooks.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4A11A0D17200000000000003 /* UITestHooks.swift */; };
+		4A11A0D17200000000000006 /* AccessibilityUITestCase.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4A11A0D17200000000000005 /* AccessibilityUITestCase.swift */; };
+		4A11A0D1720000000000000D /* AccountsListAccessibilityTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4A11A0D1720000000000000C /* AccountsListAccessibilityTests.swift */; };
+		4A11A0D1720000000000000F /* LoanDetailAccessibilityTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4A11A0D1720000000000000E /* LoanDetailAccessibilityTests.swift */; };
+		4A11A0D17200000000000011 /* AddAccountAccessibilityTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4A11A0D17200000000000010 /* AddAccountAccessibilityTests.swift */; };
+		4A11A0D17200000000000013 /* EditAccountAccessibilityTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4A11A0D17200000000000012 /* EditAccountAccessibilityTests.swift */; };
+		4A11A0D17200000000000015 /* BookmarksAccessibilityTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4A11A0D17200000000000014 /* BookmarksAccessibilityTests.swift */; };
+		4A11A0D17200000000000017 /* SearchHistoryAccessibilityTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4A11A0D17200000000000016 /* SearchHistoryAccessibilityTests.swift */; };
+		4A11A0D17200000000000019 /* SearchResultsAccessibilityTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4A11A0D17200000000000018 /* SearchResultsAccessibilityTests.swift */; };
+		4A11A0D1720000000000001B /* SearchResultDetailAccessibilityTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4A11A0D1720000000000001A /* SearchResultDetailAccessibilityTests.swift */; };
+		4A11A0D1720000000000001D /* SettingsAccessibilityTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4A11A0D1720000000000001C /* SettingsAccessibilityTests.swift */; };
+		4A11A0D1720000000000001F /* KnownAccessibilityIssues.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4A11A0D1720000000000001E /* KnownAccessibilityIssues.swift */; };
+		4A11A0D17200000000000021 /* AccountsListStatesAccessibilityTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4A11A0D17200000000000020 /* AccountsListStatesAccessibilityTests.swift */; };
+		4A11A0D17200000000000023 /* AIRecommenderAccessibilityTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4A11A0D17200000000000022 /* AIRecommenderAccessibilityTests.swift */; };
+		4A11A0D17200000000000025 /* CatalogueSelectionAccessibilityTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4A11A0D17200000000000024 /* CatalogueSelectionAccessibilityTests.swift */; };
+		4A11A0D17200000000000027 /* MoreAccessibilityTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4A11A0D17200000000000026 /* MoreAccessibilityTests.swift */; };
+		4A11A0D17200000000000009 /* AccessibilityIdentifiers in Frameworks */ = {isa = PBXBuildFile; productRef = 4A11A0D17200000000000008 /* AccessibilityIdentifiers */; };
+		4A11A0D1720000000000000B /* AccessibilityIdentifiers in Frameworks */ = {isa = PBXBuildFile; productRef = 4A11A0D1720000000000000A /* AccessibilityIdentifiers */; };
 		3B845CCC2B9BAAAF00C2BDF3 /* BTLBIntents in Frameworks */ = {isa = PBXBuildFile; productRef = 3B845CCB2B9BAAAF00C2BDF3 /* BTLBIntents */; };
 		3B84F2582B4DDCF000856681 /* Logger+tests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B84F2572B4DDCF000856681 /* Logger+tests.swift */; };
 		3B851A2D2131C3A20088583A /* profile.html in Resources */ = {isa = PBXBuildFile; fileRef = 3B851A2C2131C3A20088583A /* profile.html */; };
@@ -303,6 +321,23 @@
 		3B76381C213C555F00038D7B /* LoanControllerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoanControllerTests.swift; sourceTree = "<group>"; };
 		3B7828922424CD38009820DB /* AppPageModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppPageModel.swift; sourceTree = "<group>"; };
 		4A11A0D17200000000000001 /* AccessibilityAuditTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AccessibilityAuditTests.swift; sourceTree = "<group>"; };
+		4A11A0D17200000000000003 /* UITestHooks.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UITestHooks.swift; sourceTree = "<group>"; };
+		4A11A0D17200000000000005 /* AccessibilityUITestCase.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AccessibilityUITestCase.swift; sourceTree = "<group>"; };
+		4A11A0D1720000000000000C /* AccountsListAccessibilityTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AccountsListAccessibilityTests.swift; sourceTree = "<group>"; };
+		4A11A0D1720000000000000E /* LoanDetailAccessibilityTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoanDetailAccessibilityTests.swift; sourceTree = "<group>"; };
+		4A11A0D17200000000000010 /* AddAccountAccessibilityTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AddAccountAccessibilityTests.swift; sourceTree = "<group>"; };
+		4A11A0D17200000000000012 /* EditAccountAccessibilityTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EditAccountAccessibilityTests.swift; sourceTree = "<group>"; };
+		4A11A0D17200000000000014 /* BookmarksAccessibilityTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BookmarksAccessibilityTests.swift; sourceTree = "<group>"; };
+		4A11A0D17200000000000016 /* SearchHistoryAccessibilityTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SearchHistoryAccessibilityTests.swift; sourceTree = "<group>"; };
+		4A11A0D17200000000000018 /* SearchResultsAccessibilityTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SearchResultsAccessibilityTests.swift; sourceTree = "<group>"; };
+		4A11A0D1720000000000001A /* SearchResultDetailAccessibilityTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SearchResultDetailAccessibilityTests.swift; sourceTree = "<group>"; };
+		4A11A0D1720000000000001C /* SettingsAccessibilityTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsAccessibilityTests.swift; sourceTree = "<group>"; };
+		4A11A0D1720000000000001E /* KnownAccessibilityIssues.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KnownAccessibilityIssues.swift; sourceTree = "<group>"; };
+		4A11A0D17200000000000020 /* AccountsListStatesAccessibilityTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AccountsListStatesAccessibilityTests.swift; sourceTree = "<group>"; };
+		4A11A0D17200000000000022 /* AIRecommenderAccessibilityTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AIRecommenderAccessibilityTests.swift; sourceTree = "<group>"; };
+		4A11A0D17200000000000024 /* CatalogueSelectionAccessibilityTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CatalogueSelectionAccessibilityTests.swift; sourceTree = "<group>"; };
+		4A11A0D17200000000000026 /* MoreAccessibilityTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MoreAccessibilityTests.swift; sourceTree = "<group>"; };
+		4A11A0D17200000000000007 /* AccessibilityIdentifiers */ = {isa = PBXFileReference; lastKnownFileType = wrapper; name = AccessibilityIdentifiers; path = Packages/AccessibilityIdentifiers; sourceTree = "<group>"; };
 		3B84F2572B4DDCF000856681 /* Logger+tests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Logger+tests.swift"; sourceTree = "<group>"; };
 		3B851A2C2131C3A20088583A /* profile.html */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.html; path = profile.html; sourceTree = "<group>"; };
 		3BA11B5F21EB51FC00F8D16F /* BTLB.entitlements */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.entitlements; path = BTLB.entitlements; sourceTree = "<group>"; };
@@ -381,6 +416,7 @@
 				3B4B54D92A7C40DD00AE8E64 /* Accounts in Frameworks */,
 				3B8703882B5711B300A9D828 /* StubbornNetwork in Frameworks */,
 				3B322BA0298EEE3C00EE4E85 /* Networking in Frameworks */,
+				4A11A0D17200000000000009 /* AccessibilityIdentifiers in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -389,6 +425,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				3BB33DED2BAE2B3F007FD132 /* Rorschach in Frameworks */,
+				4A11A0D1720000000000000B /* AccessibilityIdentifiers in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -457,6 +494,7 @@
 				3B3EDF352D1F516300B79D89 /* PaperMapper.swift */,
 				3BAF8FEB2B0A6C0900D5AF81 /* BTLBAppViewModel.swift */,
 				3BBA8CAF23F2E8F000795358 /* AppDelegate.swift */,
+				4A11A0D17200000000000003 /* UITestHooks.swift */,
 				3BA4070B27B9982D00985343 /* Packages */,
 				3B668D492B7BFC5C00C5D420 /* Intents */,
 				39F108D512F9845200889BB7 /* Helpers + Constants */,
@@ -627,6 +665,21 @@
 			children = (
 				3B263C5D1F84D3B70032159A /* BTLBUITests.swift */,
 				4A11A0D17200000000000001 /* AccessibilityAuditTests.swift */,
+				4A11A0D17200000000000005 /* AccessibilityUITestCase.swift */,
+				4A11A0D1720000000000000C /* AccountsListAccessibilityTests.swift */,
+				4A11A0D17200000000000010 /* AddAccountAccessibilityTests.swift */,
+				4A11A0D17200000000000012 /* EditAccountAccessibilityTests.swift */,
+				4A11A0D1720000000000000E /* LoanDetailAccessibilityTests.swift */,
+				4A11A0D17200000000000014 /* BookmarksAccessibilityTests.swift */,
+				4A11A0D17200000000000016 /* SearchHistoryAccessibilityTests.swift */,
+				4A11A0D17200000000000018 /* SearchResultsAccessibilityTests.swift */,
+				4A11A0D1720000000000001A /* SearchResultDetailAccessibilityTests.swift */,
+				4A11A0D1720000000000001C /* SettingsAccessibilityTests.swift */,
+				4A11A0D1720000000000001E /* KnownAccessibilityIssues.swift */,
+				4A11A0D17200000000000020 /* AccountsListStatesAccessibilityTests.swift */,
+				4A11A0D17200000000000022 /* AIRecommenderAccessibilityTests.swift */,
+				4A11A0D17200000000000024 /* CatalogueSelectionAccessibilityTests.swift */,
+				4A11A0D17200000000000026 /* MoreAccessibilityTests.swift */,
 				3BCA517C2B52B5810017D5B6 /* Context.swift */,
 				3B84F2572B4DDCF000856681 /* Logger+tests.swift */,
 				3B7828922424CD38009820DB /* AppPageModel.swift */,
@@ -692,6 +745,7 @@
 		3BA4070B27B9982D00985343 /* Packages */ = {
 			isa = PBXGroup;
 			children = (
+				4A11A0D17200000000000007 /* AccessibilityIdentifiers */,
 				3BABA52B2A78BD170016129E /* Accounts */,
 				3BC569A82992E14500BDB211 /* Bookmarks */,
 				3B172CCA2B9BB434007D3CA7 /* BTLBIntents */,
@@ -792,6 +846,7 @@
 				3B0D30612BE25C87008C67E7 /* Paper */,
 				3BDC0CC32CB0117E001E9828 /* Paper */,
 				3B3EDF382D1F51CE00B79D89 /* Paper */,
+				4A11A0D17200000000000008 /* AccessibilityIdentifiers */,
 			);
 			productName = EDsync;
 			productReference = 39A1169A11A28B3600FDC9E5 /* BTLB α.app */;
@@ -813,6 +868,7 @@
 			name = BTLBUITests;
 			packageProductDependencies = (
 				3BB33DEC2BAE2B3F007FD132 /* Rorschach */,
+				4A11A0D1720000000000000A /* AccessibilityIdentifiers */,
 			);
 			productName = BTLBUITests;
 			productReference = 3B263C5B1F84D3B60032159A /* BTLBUITests.xctest */;
@@ -1110,6 +1166,7 @@
 				3B257D0D29A66F8B00B1CC0B /* 8to9.xcmappingmodel in Sources */,
 				3B257D0A29A66F8B00B1CC0B /* 10to11.xcmappingmodel in Sources */,
 				3B6487A32D200DD600D92A34 /* ValidateAccountUseCase.swift in Sources */,
+				4A11A0D17200000000000004 /* UITestHooks.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -1122,6 +1179,21 @@
 				3B263C5E1F84D3B70032159A /* BTLBUITests.swift in Sources */,
 				3B7828932424CD38009820DB /* AppPageModel.swift in Sources */,
 				4A11A0D17200000000000002 /* AccessibilityAuditTests.swift in Sources */,
+				4A11A0D17200000000000006 /* AccessibilityUITestCase.swift in Sources */,
+				4A11A0D1720000000000000D /* AccountsListAccessibilityTests.swift in Sources */,
+				4A11A0D1720000000000000F /* LoanDetailAccessibilityTests.swift in Sources */,
+				4A11A0D17200000000000011 /* AddAccountAccessibilityTests.swift in Sources */,
+				4A11A0D17200000000000013 /* EditAccountAccessibilityTests.swift in Sources */,
+				4A11A0D17200000000000015 /* BookmarksAccessibilityTests.swift in Sources */,
+				4A11A0D17200000000000017 /* SearchHistoryAccessibilityTests.swift in Sources */,
+				4A11A0D17200000000000019 /* SearchResultsAccessibilityTests.swift in Sources */,
+				4A11A0D1720000000000001B /* SearchResultDetailAccessibilityTests.swift in Sources */,
+				4A11A0D1720000000000001D /* SettingsAccessibilityTests.swift in Sources */,
+				4A11A0D1720000000000001F /* KnownAccessibilityIssues.swift in Sources */,
+				4A11A0D17200000000000021 /* AccountsListStatesAccessibilityTests.swift in Sources */,
+				4A11A0D17200000000000023 /* AIRecommenderAccessibilityTests.swift in Sources */,
+				4A11A0D17200000000000025 /* CatalogueSelectionAccessibilityTests.swift in Sources */,
+				4A11A0D17200000000000027 /* MoreAccessibilityTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -1961,6 +2033,14 @@
 		3BFABA8C29A558FC0030E114 /* Charges */ = {
 			isa = XCSwiftPackageProductDependency;
 			productName = Charges;
+		};
+		4A11A0D17200000000000008 /* AccessibilityIdentifiers */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = AccessibilityIdentifiers;
+		};
+		4A11A0D1720000000000000A /* AccessibilityIdentifiers */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = AccessibilityIdentifiers;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};

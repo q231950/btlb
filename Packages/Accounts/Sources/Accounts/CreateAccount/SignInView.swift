@@ -10,6 +10,7 @@ import CoreData
 import Foundation
 import SwiftUI
 
+import AccessibilityIdentifiers
 import Libraries
 import LibraryCore
 import LibraryUI
@@ -67,6 +68,7 @@ struct SignInView: View {
                         TextField(Localization.CreateAccount.SignIn.usernamePlaceholder, text: $username)
                             .textContentType(.username)
                             .focused($focusedField, equals: .username)
+                            .accessibilityIdentifier(AccessibilityIdentifier.SignIn.username)
                     }
                     .padding(.bottom)
 
@@ -76,6 +78,7 @@ struct SignInView: View {
                         SecureField(Localization.CreateAccount.SignIn.passwordPlaceholder, text: $password)
                             .textContentType(.password)
                             .focused($focusedField, equals: .password)
+                            .accessibilityIdentifier(AccessibilityIdentifier.SignIn.password)
                     }
 
                     Spacer()
@@ -142,12 +145,15 @@ struct SignInView: View {
         }) {
             Text(Localization.CreateAccount.SignIn.signInButtonTitle)
         }
+        .accessibilityIdentifier(AccessibilityIdentifier.SignIn.submit)
     }
 
     @ViewBuilder private var librarySelectionButton: some View {
         LibraryButton(name: viewModel.library?.name, subtitle: viewModel.library?.subtitle) {
             viewModel.isShowingLibrarySelection = true
         }
+        // Here rather than in `LibraryButton`, which the account editor uses as well.
+        .accessibilityIdentifier(AccessibilityIdentifier.SignIn.library)
     }
 
     @ViewBuilder private var librarySelectionView: some View {

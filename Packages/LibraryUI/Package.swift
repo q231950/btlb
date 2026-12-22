@@ -11,6 +11,7 @@ let package = Package(
             targets: ["LibraryUI"]),
     ],
     dependencies: [
+        .package(path: "../AccessibilityIdentifiers"),
         .package(path: "../LibraryCore"),
         .package(path: "../Persistence"),
         .package(path: "../Localization"),
@@ -19,7 +20,7 @@ let package = Package(
     targets: [
         .target(
             name: "LibraryUI",
-            dependencies: ["LibraryCore", "Localization", "Persistence", "Utilities"]),
+            dependencies: ["AccessibilityIdentifiers", "LibraryCore", "Localization", "Persistence", "Utilities"]),
         .testTarget(
             name: "LibraryUITests",
             dependencies: ["LibraryUI", "LibraryCore"]),

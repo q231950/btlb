@@ -7,6 +7,7 @@
 import SwiftUI
 import ArchitectureX
 
+import AccessibilityIdentifiers
 import LibraryCore
 import LibraryUI
 import Localization
@@ -96,6 +97,7 @@ struct AiRecommendationBookmarkSelectionCoordinatorView: View {
                         .accessibilityLabel(Text("recommender info button accessibility label", bundle: .module))
                         // A short name to say with Voice Control, the label works too.
                         .accessibilityInputLabels([Text("recommender info button input label", bundle: .module), Text("recommender info button accessibility label", bundle: .module)])
+                        .accessibilityIdentifier(AccessibilityIdentifier.Bookmarks.recommenderInfo)
                     }
                 }
                 .sheet(isPresented: $showInfo) {

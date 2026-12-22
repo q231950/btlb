@@ -8,6 +8,7 @@
 import Foundation
 import SwiftUI
 
+import AccessibilityIdentifiers
 import LibraryCore
 import LibraryUI
 import Localization
@@ -86,6 +87,7 @@ struct BookmarkList<ViewModel: BookmarkListViewModelProtocol>: View {
                     .accessibilityLabel(Text("recommender button accessibility label", bundle: .module))
                     // A short name to say with Voice Control, the label works too.
                     .accessibilityInputLabels([Text("recommender button input label", bundle: .module), Text("recommender button accessibility label", bundle: .module)])
+                    .accessibilityIdentifier(AccessibilityIdentifier.Bookmarks.recommender)
                 }
             }
         }
@@ -117,6 +119,7 @@ struct BookmarkList<ViewModel: BookmarkListViewModelProtocol>: View {
                 } label: {
                     BookmarkItemView(bookmark.objectID)
                 }
+                .accessibilityIdentifier(AccessibilityIdentifier.Bookmarks.listItem)
                 // VoiceOver offers the swipe action as an action of the row.
                 .swipeActions(edge: .trailing, allowsFullSwipe: false) {
                     Button {

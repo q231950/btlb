@@ -136,7 +136,7 @@ class AppViewModel: ObservableObject {
     @MainActor var bookmarksTitle: String = Localization.Titles.bookmarks
 
     lazy var widgetSynchronisation = WidgetSynchronisation(dataStackProvider: dataStackProvider)
-    @MainActor lazy var notificationSynchronisation = NotificationSynchronisation(scheduler: NotificationScheduler())
+    @MainActor lazy var notificationSynchronisation = NotificationSynchronisation(scheduler: makeNotificationScheduler())
     lazy var coreSpotlightSynchronisation = CoreSpotlightSynchronisation(dataStackProvider: dataStackProvider)
 
     @MainActor lazy var accountsCoordinator = AccountsSectionCoordinator { [accountUpdater, dataStackProvider] in
@@ -167,8 +167,8 @@ class AppViewModel: ObservableObject {
 
         let searchDependencies = SearchDependencies(
             databaseConnection: databaseConnection,
-            searchProvider: SearchScraper(),
-            detailsProvider: SearchResultDetailScraper(),
+            searchProvider: searchProvider,
+            detailsProvider: searchResultDetailsProvider,
             dataStackProvider: dataStackProvider
         )
 
@@ -198,8 +198,8 @@ class AppViewModel: ObservableObject {
 
         let searchDependencies = SearchDependencies(
             databaseConnection: databaseConnection,
-            searchProvider: SearchScraper(),
-            detailsProvider: SearchResultDetailScraper(),
+            searchProvider: searchProvider,
+            detailsProvider: searchResultDetailsProvider,
             dataStackProvider: dataStackProvider
         )
 
@@ -215,18 +215,54 @@ class AppViewModel: ObservableObject {
     
     var searchTitle: String = Localization.Titles.search
 
+    /// The search in the libraries' catalogues, or in `DEBUG` builds the UI tests' stub when they ask for it (see `UITestHooks`)
+    private var searchProvider: any LibraryCore.SearchScraping {
+        #if DEBUG
+        if let stub = UITestHooks.searchStub {
+            return stub
+        }
+        #endif
+
+        return SearchScraper()
+    }
+
+    /// The details of search results, or in `DEBUG` builds the UI tests' stub when they ask for it (see `UITestHooks`)
+    private var searchResultDetailsProvider: any LibraryCore.SearchResultDetailsProviding {
+        #if DEBUG
+        if let stub = UITestHooks.searchStub {
+            return stub
+        }
+        #endif
+
+        return SearchResultDetailScraper()
+    }
+
+    // MARK: Notifications
+
+    /// The notification scheduler, or in `DEBUG` builds the UI tests' stub with a fixed authorization when they ask for it
+    /// (see `UITestHooks`)
+    @MainActor private func makeNotificationScheduler() -> any NotificationScheduling {
+        #if DEBUG
+        if let stub = UITestHooks.notificationSchedulerStub {
+            return stub
+        }
+        #endif
+
+        return NotificationScheduler()
+    }
+
     // MARK: More Section
 
     @MainActor lazy var moreCoordinator = {
         let settingsService = SettingsService(
-            notificationScheduler: NotificationScheduler(),
+            notificationScheduler: makeNotificationScheduler(),
             accountService: accountRepository, userDefaults: UserDefaults.suite)
 
         return MoreSectionCoordinator(entries: [.about, .settings(settingsService), .openSource])
     }()
 
     @MainActor lazy var settingsService: LibraryCore.SettingsService = SettingsService(
-        notificationScheduler: NotificationScheduler(),
+        notificationScheduler: makeNotificationScheduler(),
         accountService: accountRepository, userDefaults: UserDefaults.suite)
 
     var moreTitle: String = Localization.Titles.more

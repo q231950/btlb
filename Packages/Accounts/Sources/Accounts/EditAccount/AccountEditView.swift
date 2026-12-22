@@ -9,6 +9,7 @@ import Combine
 import CoreData
 import SwiftUI
 
+import AccessibilityIdentifiers
 import Libraries
 import LibraryCore
 import LibraryUI
@@ -104,6 +105,7 @@ struct AccountEditView: View {
                 .accessibilityLabel(Localization.Detail.deleteButtonTitle)
                 // A short name to say with Voice Control, the label works too.
                 .accessibilityInputLabels([Text("delete account button input label", bundle: .module), Text(Localization.Detail.deleteButtonTitle)])
+                .accessibilityIdentifier(AccessibilityIdentifier.AccountEdit.delete)
             }
         }
         .navigationTitle(Text(Localization.Detail.title))

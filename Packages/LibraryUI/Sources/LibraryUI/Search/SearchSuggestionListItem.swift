@@ -56,6 +56,7 @@ public struct SearchSuggestionListItem: View {
                 }
                 .buttonStyle(BorderlessButtonStyle())
                 .accessibilityLabel(deleteButtonLabel)
+                // lint: allow no input labels, the search history row ignores its children and deletes with an action
             }
 
             // Side by side the date and the hits squeeze at accessibility text sizes, so they are stacked there.
