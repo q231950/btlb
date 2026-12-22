@@ -51,3 +51,29 @@ val MIGRATION_3_4: Migration = Migration(startVersion = 3, endVersion = 4) { con
     )
     connection.execSQL("ALTER TABLE `account` ADD COLUMN `is_active` INTEGER NOT NULL DEFAULT 1")
 }
+
+/**
+ * Version 5 (Step 7): bookmarks. Two new tables, one for bookmarks and one for what the library
+ * said about each; accounts, loans and charges keep everything they had.
+ */
+val MIGRATION_4_5: Migration = Migration(startVersion = 4, endVersion = 5) { connection ->
+    connection.execSQL(
+        "CREATE TABLE IF NOT EXISTS `bookmark` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, " +
+            "`identifier` TEXT NOT NULL, `library_identifier` TEXT NOT NULL, `title` TEXT NOT NULL, " +
+            "`author` TEXT, `barcode` TEXT, `isbn` TEXT, `shelf_mark` TEXT, `image_url` TEXT, " +
+            "`created_at` INTEGER NOT NULL, `source` TEXT NOT NULL)",
+    )
+    connection.execSQL(
+        "CREATE UNIQUE INDEX IF NOT EXISTS `index_bookmark_library_identifier_identifier` " +
+            "ON `bookmark` (`library_identifier`, `identifier`)",
+    )
+    connection.execSQL(
+        "CREATE TABLE IF NOT EXISTS `bookmark_info` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, " +
+            "`bookmark_id` INTEGER NOT NULL, `position` INTEGER NOT NULL, `label` TEXT NOT NULL, " +
+            "`value` TEXT NOT NULL, FOREIGN KEY(`bookmark_id`) REFERENCES `bookmark`(`id`) " +
+            "ON UPDATE NO ACTION ON DELETE CASCADE )",
+    )
+    connection.execSQL(
+        "CREATE INDEX IF NOT EXISTS `index_bookmark_info_bookmark_id` ON `bookmark_info` (`bookmark_id`)",
+    )
+}

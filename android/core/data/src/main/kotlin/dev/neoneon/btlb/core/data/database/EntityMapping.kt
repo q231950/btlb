@@ -3,6 +3,10 @@ package dev.neoneon.btlb.core.data.database
 import dev.neoneon.btlb.core.model.Account
 import dev.neoneon.btlb.core.model.Avatar
 import dev.neoneon.btlb.core.model.Balance
+import dev.neoneon.btlb.core.model.Bookmark
+import dev.neoneon.btlb.core.model.BookmarkDraft
+import dev.neoneon.btlb.core.model.BookmarkSource
+import dev.neoneon.btlb.core.model.CatalogEntry
 import dev.neoneon.btlb.core.model.Charge
 import dev.neoneon.btlb.core.model.Euros
 import dev.neoneon.btlb.core.model.Loan
@@ -11,6 +15,7 @@ import dev.neoneon.btlb.core.model.SignedInAccount
 import org.json.JSONArray
 import org.json.JSONException
 import org.json.JSONObject
+import java.time.Instant
 import java.time.LocalDate
 
 // Maps between Room's entities and core/model.
@@ -156,3 +161,46 @@ internal fun loanInfosFromJson(json: String?): List<LoanInfo> {
         emptyList()
     }
 }
+
+// Bookmarks
+
+internal fun BookmarkWithInfos.toModel(): Bookmark = Bookmark(
+    id = bookmark.id,
+    identifier = bookmark.identifier,
+    libraryIdentifier = bookmark.libraryIdentifier,
+    title = bookmark.title,
+    author = bookmark.author,
+    barcode = bookmark.barcode,
+    isbn = bookmark.isbn,
+    shelfMark = bookmark.shelfMark,
+    imageUrl = bookmark.imageUrl,
+    createdAt = Instant.ofEpochMilli(bookmark.createdAt),
+    source = BookmarkSource.entries.firstOrNull { it.name == bookmark.source } ?: BookmarkSource.SEARCH_RESULT,
+    infos = infos
+        .sortedBy { it.position }
+        .map { CatalogEntry(label = it.label, value = it.value) },
+)
+
+internal fun BookmarkDraft.toEntity(createdAt: Instant): BookmarkEntity = BookmarkEntity(
+    identifier = identifier,
+    libraryIdentifier = libraryIdentifier,
+    title = title,
+    author = author,
+    barcode = barcode,
+    isbn = isbn,
+    shelfMark = shelfMark,
+    imageUrl = imageUrl,
+    createdAt = createdAt.toEpochMilli(),
+    source = source.name,
+)
+
+/** The information of a bookmark in the library's order; the DAO sets the bookmark ID. */
+internal fun BookmarkDraft.infoEntities(): List<BookmarkInfoEntity> =
+    infos.mapIndexed { position, info ->
+        BookmarkInfoEntity(
+            bookmarkId = 0,
+            position = position,
+            label = info.label,
+            value = info.value,
+        )
+    }

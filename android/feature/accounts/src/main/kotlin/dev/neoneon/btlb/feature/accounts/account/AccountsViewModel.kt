@@ -7,8 +7,11 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import dev.neoneon.btlb.core.data.AccountRefreshResult
 import dev.neoneon.btlb.core.data.AccountRepository
+import dev.neoneon.btlb.core.data.BookmarkRepository
 import dev.neoneon.btlb.core.data.settings.ReminderSettingsStore
 import dev.neoneon.btlb.core.data.updates.UpdateTrigger
+import dev.neoneon.btlb.core.model.BookmarkDraft
+import dev.neoneon.btlb.core.model.BookmarkKey
 import dev.neoneon.btlb.core.model.Library
 import dev.neoneon.btlb.core.model.LibraryError
 import dev.neoneon.btlb.core.model.SignedInAccount
@@ -71,6 +74,8 @@ sealed interface AccountsUiState {
      * @property refreshFailures the accounts the last update failed for, until they were shown
      * @property announcement how the last update went when nothing failed, until it was shown
      * @property activations the inactive accounts being activated, or whose activation failed, by ID
+     * @property bookmarked the keys of the bookmarks, to tell which loans are bookmarked
+     * ([BookmarkDraft.key] of a loan's draft)
      */
     data class Accounts(
         val active: List<AccountItem>,
@@ -80,6 +85,7 @@ sealed interface AccountsUiState {
         val refreshFailures: List<AccountRefreshResult> = emptyList(),
         val announcement: RefreshAnnouncement? = null,
         val activations: Map<Long, Activation> = emptyMap(),
+        val bookmarked: Set<BookmarkKey> = emptySet(),
     ) : AccountsUiState
 }
 
@@ -88,6 +94,8 @@ sealed interface AccountsUiState {
  * `AccountsSectionViewModel` on iOS: follows the stored accounts, updates all active accounts when
  * the list is pulled down and says how it went, and activates inactive accounts.
  *
+ * Loans can be bookmarked from their rows (Step 7).
+ *
  * @param reminderSettings for the reminder days, within which loans count as due soon
  */
 class AccountsViewModel(
@@ -95,6 +103,7 @@ class AccountsViewModel(
     private val paperGateway: PaperGateway,
     private val clock: Clock,
     private val reminderSettings: ReminderSettingsStore,
+    private val bookmarks: BookmarkRepository,
 ) : ViewModel() {
 
     /** What happens on the screen that isn't stored */
@@ -112,7 +121,8 @@ class AccountsViewModel(
         accountRepository.observeAccounts(),
         libraries,
         screenState,
-    ) { accounts, libraries, screen ->
+        bookmarks.observeKeys(),
+    ) { accounts, libraries, screen, bookmarked ->
         if (accounts.isEmpty()) {
             AccountsUiState.NoAccounts
         } else {
@@ -135,6 +145,7 @@ class AccountsViewModel(
                 activations = screen.activations.filterKeys { id ->
                     accounts.any { it.id == id && !it.isActive }
                 },
+                bookmarked = bookmarked,
             )
         }
     }.stateIn(
@@ -189,6 +200,26 @@ class AccountsViewModel(
                     refreshFailures = failures,
                     announcement = announcement,
                 )
+            }
+        }
+    }
+
+    /**
+     * Bookmarks the loan with the given ID of the account with the given ID, or removes its
+     * bookmark if it has one.
+     */
+    fun onToggleBookmark(accountId: Long, loanId: Long) {
+        val state = uiState.value as? AccountsUiState.Accounts ?: return
+        val account = (state.active + state.inactive).firstOrNull { it.account.id == accountId }?.account ?: return
+        val loan = account.account.loans.firstOrNull { it.id == loanId } ?: return
+
+        viewModelScope.launch {
+            try {
+                bookmarks.toggle(BookmarkDraft.fromLoan(loan, account.libraryIdentifier))
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                // The rows show what is stored, so they show that nothing changed.
             }
         }
     }
@@ -260,6 +291,7 @@ class AccountsViewModel(
                         paperGateway = dependencies.paperGateway,
                         clock = dependencies.clock,
                         reminderSettings = dependencies.reminderSettings,
+                        bookmarks = dependencies.bookmarkRepository,
                     )
                 }
             }

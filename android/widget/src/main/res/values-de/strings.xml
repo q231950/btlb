@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_name">Verbleibende Tage</string>
+    <string name="widget_description">Zeigt die Anzahl der Tage bis zum nächsten Leihfristende und die als Nächstes fälligen Entleihungen an.</string>
+
+    <string name="widget_until_next_return_date">bis Leihfristende</string>
+    <string name="widget_until_next_return_date_long">bis zum nächsten Leihfristende</string>
+    <string name="widget_overdue">Überfällig</string>
+    <string name="widget_overdue_subtitle">Das nächste Leihfristende ist überschritten</string>
+    <string name="widget_no_loans">Keine Entleihungen</string>
+    <string name="widget_nothing_loaned">Keine Entleihungen</string>
+    <plurals name="widget_days_until_next_return_date">
+        <item quantity="one">Noch %d Tag bis zum nächsten Leihfristende</item>
+        <item quantity="other">Noch %d Tage bis zum nächsten Leihfristende</item>
+    </plurals>
+    <plurals name="widget_and_more">
+        <item quantity="one">und %d weitere</item>
+        <item quantity="other">und %d weitere</item>
+    </plurals>
+    <string name="widget_no_due_date">Kein Leihfristende</string>
+
+    <string name="widget_no_account">Log dich in dein Bibliothekskonto ein.</string>
+    <string name="widget_no_account_long">Kein Bibliothekskonto vorhanden. Füge jetzt eines hinzu.</string>
+    <string name="widget_account_not_active">Aktiviere dein Bibliothekskonto</string>
+    <string name="widget_account_not_active_long">Dein Bibliothekskonto ist nicht aktiviert. Aktiviere es jetzt.</string>
+    <string name="widget_no_active_accounts">Aktiviere ein Bibliothekskonto</string>
+    <string name="widget_no_active_accounts_long">Keines der Bibliothekskonten ist aktiviert. Aktiviere mindestens eines.</string>
+</resources>

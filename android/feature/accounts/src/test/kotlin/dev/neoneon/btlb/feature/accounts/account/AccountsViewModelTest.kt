@@ -6,8 +6,10 @@ import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import dev.neoneon.btlb.core.data.AccountRefreshResult
 import dev.neoneon.btlb.core.data.AccountRepository
+import dev.neoneon.btlb.core.data.BookmarkRepository
 import dev.neoneon.btlb.core.data.database.BtlbDatabase
 import dev.neoneon.btlb.core.model.Account
+import dev.neoneon.btlb.core.model.BookmarkKey
 import dev.neoneon.btlb.core.model.Credentials
 import dev.neoneon.btlb.core.model.LibraryError
 import dev.neoneon.btlb.core.model.ReminderSettings
@@ -59,6 +61,7 @@ class AccountsViewModelTest {
     private lateinit var gateway: FakePaperGateway
     private lateinit var credentialStore: FakeCredentialStore
     private lateinit var repository: AccountRepository
+    private lateinit var bookmarks: BookmarkRepository
     private val reminderSettings = FakeReminderSettings()
 
     @Before
@@ -67,6 +70,7 @@ class AccountsViewModelTest {
         database = Room.inMemoryDatabaseBuilder(context, BtlbDatabase::class.java).build()
         gateway = FakePaperGateway()
         credentialStore = FakeCredentialStore()
+        bookmarks = BookmarkRepository(database.bookmarkDao(), clock)
         repository = testAccountRepository(
             database.accountDao(),
             gateway,
@@ -82,7 +86,7 @@ class AccountsViewModelTest {
 
     /** The view model, with its state collected as a screen would */
     private fun TestScope.viewModel(): AccountsViewModel {
-        val viewModel = AccountsViewModel(repository, gateway, clock, reminderSettings)
+        val viewModel = AccountsViewModel(repository, gateway, clock, reminderSettings, bookmarks)
         backgroundScope.launch { viewModel.uiState.collect {} }
         return viewModel
     }
@@ -287,5 +291,40 @@ class AccountsViewModelTest {
         val state = viewModel.accounts { it.activations[id] == Activation.FAILED }
         assertEquals(listOf(id), state.inactive.map { it.account.id })
         assertFalse(repository.observeAccount(id).first()!!.isActive)
+    }
+
+    // Bookmarks
+
+    @Test
+    fun aLoanCanBeBookmarkedFromItsRowAndTheBookmarkRemovedAgain() = runTest {
+        val loans = listOf(TestData.loan(title = "Effi Briest", barcode = "M1"), TestData.loan(title = "Faust", barcode = "M2"))
+        val id = add(account = TestData.account(loans = loans))
+        val viewModel = viewModel()
+        val state = viewModel.accounts { it.active.isNotEmpty() }
+        assertTrue(state.bookmarked.isEmpty())
+        val effi = state.active.single().account.account.loans.first { it.title == "Effi Briest" }
+
+        viewModel.onToggleBookmark(accountId = id, loanId = effi.id)
+
+        val bookmarked = viewModel.accounts { it.bookmarked.isNotEmpty() }
+        assertEquals(setOf(BookmarkKey(berlin, "M1")), bookmarked.bookmarked)
+        assertEquals(listOf("Effi Briest"), bookmarks.observeBookmarks().first().map { it.title })
+
+        viewModel.onToggleBookmark(accountId = id, loanId = effi.id)
+
+        viewModel.accounts { it.bookmarked.isEmpty() }
+        assertTrue(bookmarks.observeBookmarks().first().isEmpty())
+    }
+
+    @Test
+    fun aLoanThatIsntThereIsNotBookmarked() = runTest {
+        val id = add()
+        val viewModel = viewModel()
+        viewModel.accounts { it.active.isNotEmpty() }
+
+        viewModel.onToggleBookmark(accountId = id, loanId = 12345)
+        viewModel.onToggleBookmark(accountId = 12345, loanId = 1)
+
+        assertTrue(bookmarks.observeBookmarks().first().isEmpty())
     }
 }

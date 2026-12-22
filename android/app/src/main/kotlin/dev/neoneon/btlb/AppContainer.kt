@@ -9,6 +9,7 @@ import dev.neoneon.btlb.background.BtlbWorkerFactory
 import dev.neoneon.btlb.background.ReminderPoster
 import dev.neoneon.btlb.background.canPostNotifications
 import dev.neoneon.btlb.core.data.AccountRepository
+import dev.neoneon.btlb.core.data.BookmarkRepository
 import dev.neoneon.btlb.core.data.credentials.CredentialStore
 import dev.neoneon.btlb.core.data.credentials.TinkCredentialStore
 import dev.neoneon.btlb.core.data.database.BtlbDatabase
@@ -26,9 +27,11 @@ import dev.neoneon.btlb.core.paper.NativePaperGateway
 import dev.neoneon.btlb.core.paper.PaperGateway
 import dev.neoneon.btlb.core.ui.nameRes
 import dev.neoneon.btlb.feature.accounts.AccountsDependencies
+import dev.neoneon.btlb.feature.bookmarks.BookmarksDependencies
 import dev.neoneon.btlb.feature.loans.LoansDependencies
 import dev.neoneon.btlb.feature.more.MoreDependencies
 import dev.neoneon.btlb.feature.search.SearchDependencies
+import dev.neoneon.btlb.widget.WidgetDependencies
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -38,13 +41,15 @@ import java.time.Clock
 /**
  * The app's dependencies, created once per process, when they are first needed (manual dependency
  * injection, ADR 0004). Screens get them through their view models' factories, workers through
- * [workerFactory]; widgets will get them from here too.
+ * [workerFactory], widgets through [WidgetDependencies] (BtlbApplication).
  */
 class AppContainer(context: Context) :
     AccountsDependencies,
+    BookmarksDependencies,
     LoansDependencies,
     MoreDependencies,
     SearchDependencies,
+    WidgetDependencies,
     BackgroundDependencies {
 
     private val applicationContext = context.applicationContext
@@ -106,6 +111,10 @@ class AppContainer(context: Context) :
             suggestedName = { avatar -> applicationContext.getString(avatar.nameRes) },
             clock = clock,
         )
+    }
+
+    override val bookmarkRepository: BookmarkRepository by lazy {
+        BookmarkRepository(bookmarkDao = database.bookmarkDao(), clock = clock)
     }
 
     override val notifier: AndroidNotifier by lazy { AndroidNotifier(applicationContext) }

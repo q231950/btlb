@@ -29,7 +29,10 @@ import dev.neoneon.btlb.feature.accounts.AccountsRoot
 import dev.neoneon.btlb.feature.accounts.edit.AccountEditRoute
 import dev.neoneon.btlb.feature.accounts.launch.LaunchRefresh
 import dev.neoneon.btlb.feature.accounts.signin.SignInRoute
+import dev.neoneon.btlb.feature.bookmarks.detail.BookmarkDetailRoute
+import dev.neoneon.btlb.feature.bookmarks.list.BookmarkListRoute
 import dev.neoneon.btlb.feature.loans.detail.LoanDetailRoute
+import dev.neoneon.btlb.feature.loans.renew.RenewSeveralRoute
 import dev.neoneon.btlb.feature.more.MoreScreen
 import dev.neoneon.btlb.feature.more.about.AboutRoute
 import dev.neoneon.btlb.feature.more.opensource.OpenSourceRoute
@@ -50,6 +53,10 @@ data object AccountsKey : NavKey
 /** The sign-in form, which adds an account */
 @Serializable
 data object AddAccountKey : NavKey
+
+/** "Renew Items": the renewable loans of all accounts, chosen and renewed together */
+@Serializable
+data object RenewItemsKey : NavKey
 
 /** The settings of the account with the given ID on this device */
 @Serializable
@@ -80,6 +87,14 @@ data class SearchResultKey(
     val coverUrl: String?,
 ) : NavKey
 
+/** The bookmarks tab: the list of bookmarks with its filter */
+@Serializable
+data object BookmarksKey : NavKey
+
+/** The saved details of the bookmark with the given ID on this device */
+@Serializable
+data class BookmarkKey(val bookmarkId: Long) : NavKey
+
 /** The More tab: Settings, About, Open Source */
 @Serializable
 data object MoreKey : NavKey
@@ -98,31 +113,34 @@ data object OpenSourceKey : NavKey
 data object ThirdPartyLicensesKey : NavKey
 
 /** The destinations of the navigation bar, like iOS's tabs */
-enum class TopLevel { ACCOUNTS, SEARCH, MORE }
+enum class TopLevel { ACCOUNTS, SEARCH, BOOKMARKS, MORE }
 
 /** The navigation bar's destination a screen belongs to */
 internal val NavKey.topLevel: TopLevel
     get() = when (this) {
         MoreKey, SettingsKey, AboutKey, OpenSourceKey, ThirdPartyLicensesKey -> TopLevel.MORE
         is SearchKey, is SearchResultKey -> TopLevel.SEARCH
+        BookmarksKey, is BookmarkKey -> TopLevel.BOOKMARKS
         else -> TopLevel.ACCOUNTS
     }
 
 /** The screens that show the navigation bar: the first screens of its destinations */
 internal val NavKey.showsNavigationBar: Boolean
-    get() = this == AccountsKey || this is SearchKey || this == MoreKey
+    get() = this == AccountsKey || this is SearchKey || this == BookmarksKey || this == MoreKey
 
 /**
  * Goes to a destination of the navigation bar: the list of accounts is always at the bottom of the
- * back stack, so back from Search or More leads there, as Material's navigation bar does; choosing
- * the destination that is shown goes back to its first screen. The search is the exception: its
- * first screen is the search itself, so choosing it again keeps the search with its results and
- * only leaves the details of a result.
+ * back stack, so back from Search, Bookmarks or More leads there, as Material's navigation bar
+ * does. Choosing the destination that is shown goes back to its first screen, which keeps what it
+ * shows: a search's results, a bookmark list's filter.
  */
 internal fun MutableList<NavKey>.goTo(destination: TopLevel) {
-    if (destination == TopLevel.SEARCH && lastOrNull()?.topLevel == TopLevel.SEARCH) {
-        while (isNotEmpty() && last() !is SearchKey) removeAt(lastIndex)
-        return
+    if (lastOrNull()?.topLevel == destination) {
+        val first = indexOfLast { it.isFirstScreenOf(destination) }
+        if (first >= 0) {
+            while (lastIndex > first) removeAt(lastIndex)
+            return
+        }
     }
 
     while (size > 1) removeAt(lastIndex)
@@ -130,8 +148,16 @@ internal fun MutableList<NavKey>.goTo(destination: TopLevel) {
     when (destination) {
         TopLevel.ACCOUNTS -> Unit
         TopLevel.SEARCH -> add(SearchKey())
+        TopLevel.BOOKMARKS -> add(BookmarksKey)
         TopLevel.MORE -> add(MoreKey)
     }
+}
+
+private fun NavKey.isFirstScreenOf(destination: TopLevel): Boolean = when (destination) {
+    TopLevel.ACCOUNTS -> this == AccountsKey
+    TopLevel.SEARCH -> this is SearchKey
+    TopLevel.BOOKMARKS -> this == BookmarksKey
+    TopLevel.MORE -> this == MoreKey
 }
 
 /** Opens the search for the text of a `btlb://search?query=...` link, from wherever the app is. */
@@ -141,14 +167,44 @@ internal fun MutableList<NavKey>.openSearch(link: SearchLink) {
     add(SearchKey(query = link.query, linkId = link.id))
 }
 
+/** Opens the loan of a `btlb://loan?id=...` link, from wherever the app is: back leads to the accounts. */
+internal fun MutableList<NavKey>.openLoan(link: LoanLink) {
+    while (size > 1) removeAt(lastIndex)
+    if (isEmpty()) add(AccountsKey)
+    add(LoanKey(link.loanId))
+}
+
+/** Opens the list of accounts, from wherever the app is. */
+internal fun MutableList<NavKey>.openAccounts() {
+    while (size > 1) removeAt(lastIndex)
+    if (isEmpty()) add(AccountsKey)
+}
+
+/** Opens "Renew Items" from wherever the app is: back leads to the accounts. */
+internal fun MutableList<NavKey>.openRenewItems() {
+    while (size > 1) removeAt(lastIndex)
+    if (isEmpty()) add(AccountsKey)
+    add(RenewItemsKey)
+}
+
+/** Follows a link that was opened. */
+internal fun MutableList<NavKey>.open(link: AppLink) {
+    when (link) {
+        is SearchLink -> openSearch(link)
+        is LoanLink -> openLoan(link)
+        is AccountsLink -> openAccounts()
+        is RenewItemsLink -> openRenewItems()
+    }
+}
+
 /**
  * The app's screens with Navigation 3 (ADR 0004): the back stack is a list of type-safe keys the
  * app owns and changes itself, and is saved across configuration changes and process death. Each
  * entry has its own view models, so every loan and account gets its own. Features don't know the
  * keys; they take callbacks.
  *
- * A Material 3 navigation bar with Accounts, Search and More shows on these three screens; the
- * screens they lead to cover it, as they have their own way back.
+ * A Material 3 navigation bar with Accounts, Search, Bookmarks and More shows on these four
+ * screens; the screens they lead to cover it, as they have their own way back.
  *
  * Before the screens, the accounts are updated if the last update is older than 12 hours
  * ([LaunchRefresh]).
@@ -157,8 +213,8 @@ internal fun MutableList<NavKey>.openSearch(link: SearchLink) {
 fun BtlbNavigation(
     container: AppContainer,
     modifier: Modifier = Modifier,
-    searchLink: SearchLink? = null,
-    onSearchLinkOpened: () -> Unit = {},
+    link: AppLink? = null,
+    onLinkOpened: () -> Unit = {},
 ) {
     val backStack = rememberNavBackStack(AccountsKey)
     // The account just deleted in its settings, which the list says once it shows again
@@ -167,11 +223,11 @@ fun BtlbNavigation(
     val scope = rememberCoroutineScope()
     val current = backStack.lastOrNull() ?: AccountsKey
 
-    // A btlb://search?query=... link opens the search with its text
-    LaunchedEffect(searchLink) {
-        if (searchLink != null) {
-            backStack.openSearch(searchLink)
-            onSearchLinkOpened()
+    // A btlb:// link opens what it names: a search with its text, a loan, the accounts
+    LaunchedEffect(link) {
+        if (link != null) {
+            backStack.open(link)
+            onLinkOpened()
         }
     }
 
@@ -202,6 +258,7 @@ fun BtlbNavigation(
                             onAddAccount = { backStack.add(AddAccountKey) },
                             onEditAccount = { accountId -> backStack.add(AccountEditKey(accountId)) },
                             onLoanClick = { loanId -> backStack.add(LoanKey(loanId)) },
+                            onRenewItems = { backStack.add(RenewItemsKey) },
                             deletedAccountName = deletedAccountName,
                             onDeletedAccountShown = { deletedAccountName = null },
                         )
@@ -231,6 +288,9 @@ fun BtlbNavigation(
                             onBack = { backStack.removeLastOrNull() },
                             onRequestReview = { activity?.let { scope.launch { it.requestPlayReview() } } },
                         )
+                    }
+                    entry<RenewItemsKey> { key ->
+                        RenewSeveralRoute(dependencies = container, onBack = { backStack.leave(key) })
                     }
                     entry<SearchKey> { key ->
                         SearchRoute(
@@ -265,6 +325,19 @@ fun BtlbNavigation(
                             onBack = { backStack.leave(key) },
                         )
                     }
+                    entry<BookmarksKey> {
+                        BookmarkListRoute(
+                            dependencies = container,
+                            onBookmarkClick = { bookmarkId -> backStack.add(BookmarkKey(bookmarkId)) },
+                        )
+                    }
+                    entry<BookmarkKey> { key ->
+                        BookmarkDetailRoute(
+                            bookmarkId = key.bookmarkId,
+                            dependencies = container,
+                            onBack = { backStack.leave(key) },
+                        )
+                    }
                     entry<MoreKey> {
                         MoreScreen(
                             onSettings = { backStack.add(SettingsKey) },
@@ -293,7 +366,7 @@ fun BtlbNavigation(
     }
 }
 
-/** The Material 3 navigation bar with Accounts, Search and More, like iOS's tab bar */
+/** The Material 3 navigation bar with Accounts, Search, Bookmarks and More, like iOS's tab bar */
 @Composable
 internal fun BtlbNavigationBar(selected: TopLevel, onSelect: (TopLevel) -> Unit, modifier: Modifier = Modifier) {
     NavigationBar(modifier = modifier) {
@@ -309,6 +382,12 @@ internal fun BtlbNavigationBar(selected: TopLevel, onSelect: (TopLevel) -> Unit,
             onClick = { onSelect(TopLevel.SEARCH) },
             icon = { Icon(painterResource(UiR.drawable.ic_search), contentDescription = null) },
             label = { Text(stringResource(R.string.navigation_search)) },
+        )
+        NavigationBarItem(
+            selected = selected == TopLevel.BOOKMARKS,
+            onClick = { onSelect(TopLevel.BOOKMARKS) },
+            icon = { Icon(painterResource(UiR.drawable.ic_bookmark), contentDescription = null) },
+            label = { Text(stringResource(R.string.navigation_bookmarks)) },
         )
         NavigationBarItem(
             selected = selected == TopLevel.MORE,

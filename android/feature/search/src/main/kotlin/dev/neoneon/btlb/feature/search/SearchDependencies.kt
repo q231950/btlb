@@ -1,5 +1,6 @@
 package dev.neoneon.btlb.feature.search
 
+import dev.neoneon.btlb.core.data.BookmarkRepository
 import dev.neoneon.btlb.core.data.search.SearchStore
 import dev.neoneon.btlb.core.paper.PaperGateway
 import java.time.Clock
@@ -15,6 +16,9 @@ interface SearchDependencies {
 
     /** The recent searches and the library searches are made in */
     val searchStore: SearchStore
+
+    /** The bookmarks, which a result's details bookmark the result in */
+    val bookmarkRepository: BookmarkRepository
 
     /** Dates the searches in the history */
     val clock: Clock

@@ -23,12 +23,13 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import dev.neoneon.btlb.core.ui.R as UiR
 import dev.neoneon.btlb.feature.accounts.R as AccountsR
+import dev.neoneon.btlb.feature.bookmarks.R as BookmarksR
 import dev.neoneon.btlb.feature.more.R as MoreR
 import dev.neoneon.btlb.feature.search.R as SearchR
 
 /**
- * The navigation bar with Accounts, Search and More and the screens of More, in the app as people
- * get it, without accounts.
+ * The navigation bar with Accounts, Search, Bookmarks and More and the screens of More, in the app
+ * as people get it, without accounts.
  */
 @RunWith(AndroidJUnit4::class)
 class NavigationTest {
@@ -86,6 +87,17 @@ class NavigationTest {
         composeTestRule.onNode(hasText(string(R.string.navigation_accounts)) and isSelectable()).performClick()
 
         waitUntilShown(hasText(string(AccountsR.string.no_accounts_hint)))
+    }
+
+    @Test
+    fun theBookmarksTabShowsTheHintWithoutBookmarks() {
+        // The title of the screen has the label's text too, so the tab is found by being selectable
+        val bookmarksTab = hasText(string(R.string.navigation_bookmarks)) and isSelectable()
+
+        composeTestRule.onNode(bookmarksTab).performClick()
+
+        waitUntilShown(hasText(string(BookmarksR.string.bookmarks_empty_hint)))
+        composeTestRule.onNode(bookmarksTab).assertIsSelected()
     }
 
     @Test

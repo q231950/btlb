@@ -37,6 +37,7 @@ import androidx.room3.Room
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import dev.neoneon.btlb.core.data.AccountRepository
+import dev.neoneon.btlb.core.data.BookmarkRepository
 import dev.neoneon.btlb.core.data.database.BtlbDatabase
 import dev.neoneon.btlb.core.data.demo.DemoAccount
 import dev.neoneon.btlb.core.data.settings.ReminderSettingsStore
@@ -106,6 +107,7 @@ class AccountsScreensTest {
     private lateinit var repository: AccountRepository
     private lateinit var dependencies: AccountsDependencies
     private val openedLoans = mutableListOf<Long>()
+    private var renewItemsOpened = 0
 
     /** The screens of the test's little app, as the app's back stack has them */
     private sealed interface Screen {
@@ -135,6 +137,7 @@ class AccountsScreensTest {
         gateway.addAccount(hamburg.identifier, credentials, TestData.account(name = "Max"))
         dependencies = object : AccountsDependencies {
             override val accountRepository: AccountRepository = repository
+            override val bookmarkRepository: BookmarkRepository = BookmarkRepository(database.bookmarkDao(), clock)
             override val paperGateway: PaperGateway = gateway
             override val clock: Clock = this@AccountsScreensTest.clock
             override val reminderSettings: ReminderSettingsStore = FakeReminderSettings()
@@ -177,6 +180,7 @@ class AccountsScreensTest {
                         onAddAccount = { screen = Screen.AddAccount },
                         onEditAccount = { screen = Screen.Edit(it) },
                         onLoanClick = { openedLoans += it },
+                        onRenewItems = { renewItemsOpened++ },
                         deletedAccountName = deletedAccountName,
                         onDeletedAccountShown = { deletedAccountName = null },
                     )
@@ -282,6 +286,39 @@ class AccountsScreensTest {
 
         val effi = storedAccounts().single().account.loans.single { it.title == "Effi Briest" }
         assertEquals(listOf(effi.id), openedLoans)
+    }
+
+    @Test
+    fun theListHintsAtTheLauncherShortcutsAndOffersToRenewItems() {
+        storeAccount(library.identifier)
+        showApp()
+        waitUntilShown(hasText(string(R.string.shortcuts_hint_title)))
+        composeTestRule.onNodeWithText(string(R.string.shortcuts_hint_message)).assertIsDisplayed()
+
+        composeTestRule.onNode(hasText(string(R.string.shortcuts_hint_renew)) and hasClickAction()).performClick()
+
+        assertEquals(1, renewItemsOpened)
+    }
+
+    @Test
+    fun theShortcutsHintCanBeDismissed() {
+        storeAccount(library.identifier)
+        showApp()
+        waitUntilShown(hasText(string(R.string.shortcuts_hint_title)))
+
+        composeTestRule.onNode(hasText(string(R.string.shortcuts_hint_dismiss)) and hasClickAction()).performClick()
+
+        composeTestRule.onAllNodesWithText(string(R.string.shortcuts_hint_title)).assertCountEquals(0)
+        // The accounts are still there
+        composeTestRule.onNodeWithContentDescription("Effi Briest", substring = true).assertIsDisplayed()
+    }
+
+    @Test
+    fun withoutAccountsThereIsNoShortcutsHint() {
+        showApp()
+
+        waitUntilShown(hasText(string(R.string.no_accounts_hint)))
+        composeTestRule.onAllNodesWithText(string(R.string.shortcuts_hint_title)).assertCountEquals(0)
     }
 
     @Test

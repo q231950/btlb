@@ -32,6 +32,8 @@
 
     <string name="search_detail_loading">Details werden geladen</string>
     <string name="search_detail_unavailable">Der Katalog hat keine weiteren Details zu diesem Medium.</string>
+    <string name="search_add_bookmark">Lesezeichen hinzufügen</string>
+    <string name="search_remove_bookmark">Lesezeichen entfernen</string>
     <string name="search_detail_availability">Verfügbarkeit</string>
     <string name="search_availability_all">Alle Exemplare verfügbar</string>
     <string name="search_availability_some">Einige Exemplare verfügbar</string>

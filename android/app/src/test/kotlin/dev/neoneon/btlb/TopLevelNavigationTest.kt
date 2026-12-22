@@ -30,11 +30,36 @@ class TopLevelNavigationTest {
     }
 
     @Test
+    fun theBookmarksAndTheirDetailsBelongToBookmarks() {
+        listOf(BookmarksKey, BookmarkKey(4)).forEach {
+            assertEquals(TopLevel.BOOKMARKS, it.topLevel)
+        }
+    }
+
+    @Test
+    fun bookmarksIsOnTopOfTheAccountsSoBackLeadsThere() {
+        val backStack = mutableListOf<NavKey>(AccountsKey, SearchKey(), searchResult())
+
+        backStack.goTo(TopLevel.BOOKMARKS)
+
+        assertEquals(listOf(AccountsKey, BookmarksKey), backStack)
+    }
+
+    @Test
+    fun choosingBookmarksAgainLeavesTheDetailAndKeepsTheList() {
+        val backStack = mutableListOf<NavKey>(AccountsKey, BookmarksKey, BookmarkKey(4))
+
+        backStack.goTo(TopLevel.BOOKMARKS)
+
+        assertEquals(listOf(AccountsKey, BookmarksKey), backStack)
+    }
+
+    @Test
     fun onlyTheFirstScreensOfTheDestinationsShowTheNavigationBar() {
-        listOf(AccountsKey, SearchKey(), SearchKey(query = "faust", linkId = 3), MoreKey).forEach {
+        listOf(AccountsKey, SearchKey(), SearchKey(query = "faust", linkId = 3), BookmarksKey, MoreKey).forEach {
             assertTrue(it.showsNavigationBar)
         }
-        listOf(AddAccountKey, LoanKey(2), searchResult(), SettingsKey).forEach {
+        listOf(AddAccountKey, LoanKey(2), searchResult(), BookmarkKey(4), SettingsKey).forEach {
             assertFalse(it.showsNavigationBar)
         }
     }

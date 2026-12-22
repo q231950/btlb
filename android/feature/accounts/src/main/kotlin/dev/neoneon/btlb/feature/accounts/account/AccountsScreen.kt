@@ -5,6 +5,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -23,10 +24,12 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
@@ -50,6 +53,8 @@ import androidx.compose.ui.unit.dp
 import dev.neoneon.btlb.core.model.Account
 import dev.neoneon.btlb.core.model.Avatar
 import dev.neoneon.btlb.core.model.Balance
+import dev.neoneon.btlb.core.model.BookmarkDraft
+import dev.neoneon.btlb.core.model.BookmarkKey
 import dev.neoneon.btlb.core.model.Charge
 import dev.neoneon.btlb.core.model.Euros
 import dev.neoneon.btlb.core.model.Loan
@@ -77,6 +82,12 @@ private val HEADER_AVATAR_SIZE = 48.dp
  * accounts. How it went is shown in a snackbar, which TalkBack reads; the accounts that failed are
  * listed in a dialog instead.
  *
+ * A hint card above the first account, the counterpart of iOS's Siri tip, says that pressing and
+ * holding the app icon offers "Search" and "Renew Items" (Step 10); it has a button that opens
+ * "Renew Items" and one that dismisses it, which holds until the app is closed.
+ *
+ * @param onToggleBookmark bookmarks a loan from its row or removes its bookmark
+ * @param onRenewItems opens "Renew Items"
  * @param deletedAccountName the name of an account that was just deleted, to say so once
  */
 @Composable
@@ -92,7 +103,10 @@ fun AccountsScreen(
     modifier: Modifier = Modifier,
     deletedAccountName: String? = null,
     onDeletedAccountShown: () -> Unit = {},
+    onToggleBookmark: (accountId: Long, loanId: Long) -> Unit = { _, _ -> },
+    onRenewItems: () -> Unit = {},
 ) {
+    var isHintDismissed by rememberSaveable { mutableStateOf(false) }
     val snackbarHostState = remember { SnackbarHostState() }
     val accounts = state as? AccountsUiState.Accounts
 
@@ -149,6 +163,10 @@ fun AccountsScreen(
                     onActivate = onActivate,
                     onEditAccount = onEditAccount,
                     onLoanClick = onLoanClick,
+                    onToggleBookmark = onToggleBookmark,
+                    showsShortcutsHint = !isHintDismissed,
+                    onDismissShortcutsHint = { isHintDismissed = true },
+                    onRenewItems = onRenewItems,
                     modifier = Modifier.fillMaxSize(),
                 )
             }
@@ -183,6 +201,31 @@ private fun OverflowMenu(onRefresh: () -> Unit) {
     }
 }
 
+/**
+ * Says that the app icon offers shortcuts, as iOS's Siri tip says that Siri can search: press and
+ * hold it to search or to renew several items. TalkBack finds the title as a heading.
+ */
+@Composable
+private fun ShortcutsHint(onRenewItems: () -> Unit, onDismiss: () -> Unit, modifier: Modifier = Modifier) {
+    OutlinedCard(modifier = modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)) {
+        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(
+                text = stringResource(R.string.shortcuts_hint_title),
+                style = MaterialTheme.typography.titleMedium,
+                modifier = Modifier.semantics { heading() },
+            )
+            Text(
+                text = stringResource(R.string.shortcuts_hint_message),
+                style = MaterialTheme.typography.bodyMedium,
+            )
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+                TextButton(onClick = onDismiss) { Text(stringResource(R.string.shortcuts_hint_dismiss)) }
+                TextButton(onClick = onRenewItems) { Text(stringResource(R.string.shortcuts_hint_renew)) }
+            }
+        }
+    }
+}
+
 /** No account on this device yet, as iOS's placeholder with its "Add Account" button */
 @Composable
 private fun EmptyState(onAddAccount: () -> Unit, modifier: Modifier = Modifier) {
@@ -210,11 +253,27 @@ private fun AccountList(
     onActivate: (accountId: Long) -> Unit,
     onEditAccount: (accountId: Long) -> Unit,
     onLoanClick: (loanId: Long) -> Unit,
+    onToggleBookmark: (accountId: Long, loanId: Long) -> Unit,
+    showsShortcutsHint: Boolean,
+    onDismissShortcutsHint: () -> Unit,
+    onRenewItems: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     LazyColumn(modifier = modifier.testTag(ACCOUNT_LIST_TEST_TAG)) {
+        if (showsShortcutsHint && state.active.isNotEmpty()) {
+            item(key = "shortcuts-hint") {
+                ShortcutsHint(onRenewItems = onRenewItems, onDismiss = onDismissShortcutsHint)
+            }
+        }
         state.active.forEach { item ->
-            activeAccount(item, today = state.today, onEditAccount, onLoanClick)
+            activeAccount(
+                item,
+                today = state.today,
+                bookmarked = state.bookmarked,
+                onEditAccount = onEditAccount,
+                onLoanClick = onLoanClick,
+                onToggleBookmark = onToggleBookmark,
+            )
         }
         state.inactive.forEach { item ->
             inactiveAccount(item, state.activations[item.account.id], onActivate, onEditAccount)
@@ -226,8 +285,10 @@ private fun AccountList(
 private fun LazyListScope.activeAccount(
     item: AccountItem,
     today: LocalDate,
+    bookmarked: Set<BookmarkKey>,
     onEditAccount: (accountId: Long) -> Unit,
     onLoanClick: (loanId: Long) -> Unit,
+    onToggleBookmark: (accountId: Long, loanId: Long) -> Unit,
 ) {
     val account = item.account
     val loans = account.account.loans
@@ -244,7 +305,16 @@ private fun LazyListScope.activeAccount(
         }
     }
     itemsIndexed(loans, key = { _, loan -> "loan-${loan.id}" }) { index, loan ->
-        LoanRow(loan = loan, today = today, onClick = { onLoanClick(loan.id) })
+        LoanRow(
+            loan = loan,
+            today = today,
+            onClick = { onLoanClick(loan.id) },
+            isBookmarked = BookmarkKey(
+                libraryIdentifier = account.libraryIdentifier,
+                identifier = BookmarkDraft.identifierOf(loan.barcode, loan.title),
+            ) in bookmarked,
+            onToggleBookmark = { onToggleBookmark(account.id, loan.id) },
+        )
         if (index < loans.lastIndex) {
             HorizontalDivider()
         }

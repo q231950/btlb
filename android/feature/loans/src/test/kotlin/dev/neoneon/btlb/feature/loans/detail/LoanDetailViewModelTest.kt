@@ -5,12 +5,16 @@ import androidx.room3.Room
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import dev.neoneon.btlb.core.data.AccountRepository
+import dev.neoneon.btlb.core.data.BookmarkRepository
 import dev.neoneon.btlb.core.data.database.BtlbDatabase
 import dev.neoneon.btlb.core.data.demo.DemoAccount
 import dev.neoneon.btlb.core.model.AppReviewCounts
+import dev.neoneon.btlb.core.model.BookmarkSource
 import dev.neoneon.btlb.core.model.Credentials
 import dev.neoneon.btlb.core.model.LibraryError
+import dev.neoneon.btlb.core.model.CatalogEntry
 import dev.neoneon.btlb.core.model.Loan
+import dev.neoneon.btlb.core.model.LoanInfo
 import dev.neoneon.btlb.core.model.NextReminder
 import dev.neoneon.btlb.core.model.ReminderKind
 import dev.neoneon.btlb.core.model.ReminderSettings
@@ -64,6 +68,7 @@ class LoanDetailViewModelTest {
     private lateinit var gateway: FakePaperGateway
     private lateinit var credentialStore: FakeCredentialStore
     private lateinit var repository: AccountRepository
+    private lateinit var bookmarks: BookmarkRepository
     private val reminderSettings = FakeReminderSettings()
     private val appReview = FakeAppReviewStore()
     private var notificationsAllowed = true
@@ -75,6 +80,7 @@ class LoanDetailViewModelTest {
         gateway = FakePaperGateway()
         credentialStore = FakeCredentialStore()
         repository = testAccountRepository(database.accountDao(), gateway, credentialStore, clock)
+        bookmarks = BookmarkRepository(database.bookmarkDao(), clock)
     }
 
     @After
@@ -94,7 +100,7 @@ class LoanDetailViewModelTest {
 
     /** The view model, with its state collected as a screen would */
     private fun TestScope.viewModel(loanId: Long): LoanDetailViewModel {
-        val viewModel = LoanDetailViewModel(loanId, repository, clock, reminderSettings, appReview) { notificationsAllowed }
+        val viewModel = LoanDetailViewModel(loanId, repository, clock, reminderSettings, appReview, bookmarks) { notificationsAllowed }
         backgroundScope.launch { viewModel.uiState.collect {} }
         return viewModel
     }
@@ -415,5 +421,62 @@ class LoanDetailViewModelTest {
 
         val state = viewModel.loaded { it.renewal is RenewalState.Renewed }
         assertEquals(RenewalState.Renewed(newDueDate = today.plusDays(30)), state.renewal)
+    }
+
+    // Bookmarks
+
+    @Test
+    fun aLoanIsNotBookmarkedUntilItIs() = runTest {
+        val loan = storedLoan()
+        val viewModel = viewModel(loan.id)
+
+        assertFalse(viewModel.loaded().isBookmarked)
+    }
+
+    @Test
+    fun bookmarkingTheLoanKeepsItsDetailsAndTogglingAgainRemovesTheBookmark() = runTest {
+        val loan = storedLoan(
+            TestData.loan(
+                barcode = "M1",
+                shelfMark = "DE 5 FON",
+                coverUrl = "https://example.com/cover.jpg",
+                extraInfo = listOf(LoanInfo(label = "Standort", value = "Freihand")),
+            ),
+        )
+        val viewModel = viewModel(loan.id)
+        viewModel.loaded()
+
+        viewModel.onToggleBookmark()
+
+        assertTrue(viewModel.loaded { it.isBookmarked }.isBookmarked)
+        val bookmark = bookmarks.observeBookmarks().first().single()
+        assertEquals("Effi Briest", bookmark.title)
+        assertEquals("Theodor Fontane", bookmark.author)
+        assertEquals("M1", bookmark.identifier)
+        assertEquals(library, bookmark.libraryIdentifier)
+        assertEquals("DE 5 FON", bookmark.shelfMark)
+        assertEquals("https://example.com/cover.jpg", bookmark.imageUrl)
+        assertEquals(listOf(CatalogEntry("Standort", "Freihand")), bookmark.infos)
+        assertEquals(BookmarkSource.LOAN, bookmark.source)
+
+        viewModel.onToggleBookmark()
+
+        assertFalse(viewModel.loaded { !it.isBookmarked }.isBookmarked)
+        assertTrue(bookmarks.observeBookmarks().first().isEmpty())
+    }
+
+    @Test
+    fun theBookmarkSurvivesAnUpdateOfTheAccountWhichGivesTheLoanANewId() = runTest {
+        val loan = storedLoan()
+        val viewModel = viewModel(loan.id)
+        viewModel.loaded()
+        viewModel.onToggleBookmark()
+        viewModel.loaded { it.isBookmarked }
+
+        repository.refresh(repository.observeAccounts().first().single().id)
+
+        val refreshed = repository.observeAccounts().first().single().account.loans.single()
+        val again = viewModel(refreshed.id)
+        assertTrue(again.loaded { it.isBookmarked }.isBookmarked)
     }
 }
